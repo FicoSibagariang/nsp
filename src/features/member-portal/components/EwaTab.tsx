@@ -125,7 +125,7 @@ export const EwaTab: React.FC<EwaTabProps> = ({
                 </Text>
               </VStack>
               <Text type="supporting" color="secondary" style={{ fontSize: 11, maxWidth: 360 }}>
-                Nominal ini adalah penarikan EWA periode lalu yang akan dipotong pada slip gaji tanggal 28 bulan berjalan.
+                Nominal ini adalah penarikan EWA periode lalu yang akan dipotong pada pembayaran gaji bulan berjalan.
               </Text>
             </HStack>
           </VStack>
