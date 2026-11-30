@@ -7,6 +7,8 @@ import { Badge } from '@astryxdesign/core/Badge';
 import { StatusBadge } from '../../../components/common/StatusBadge';
 import { Spinner } from '@astryxdesign/core/Spinner';
 import { formatRp } from '../../../utils/format';
+import { useDemoMode } from '../../../contexts/DemoModeContextDef';
+import { maskName, maskAccountNumber } from '../../../utils/privacyMask';
 import { Grid } from './Grid';
 import type { MemberProfile, EwaQuota, EwaHistoryItem } from '../types';
 import type { EwaFeeTier } from '@shared/types';
@@ -50,6 +52,7 @@ export const EwaTab: React.FC<EwaTabProps> = ({
   ewaSuccess,
   onApplyEwa,
 }) => {
+  const { isDemoMode } = useDemoMode();
   if (ewaLoading) {
     return <Spinner size="md" />;
   }
@@ -345,11 +348,22 @@ export const EwaTab: React.FC<EwaTabProps> = ({
                 </VStack>
                 <VStack gap={0}>
                   <Text type="supporting" color="secondary" style={{ fontSize: 11 }}>Nomor Rekening</Text>
-                  <Text type="body" weight="semibold">{ewaQuota?.employee?.bankAccountNumber || '-'}</Text>
+                  <Text type="body" weight="semibold">
+                    {isDemoMode && ewaQuota?.employee?.bankAccountNumber
+                      ? maskAccountNumber(ewaQuota.employee.bankAccountNumber, ewaQuota.employee.bankAccountNumber)
+                      : ewaQuota?.employee?.bankAccountNumber || '-'}
+                  </Text>
                 </VStack>
                 <VStack gap={0}>
                   <Text type="supporting" color="secondary" style={{ fontSize: 11 }}>Nama Pemilik Rekening</Text>
-                  <Text type="body" weight="medium">{ewaQuota?.employee?.bankAccountName || ewaQuota?.employee?.name || profile?.name || '-'}</Text>
+                  <Text type="body" weight="medium">
+                    {isDemoMode
+                      ? maskName(
+                          ewaQuota?.employee?.name || profile?.name,
+                          ewaQuota?.employee?.bankAccountName || ewaQuota?.employee?.name || profile?.name
+                        )
+                      : ewaQuota?.employee?.bankAccountName || ewaQuota?.employee?.name || profile?.name || '-'}
+                  </Text>
                 </VStack>
               </HStack>
             </VStack>
@@ -436,7 +450,9 @@ export const EwaTab: React.FC<EwaTabProps> = ({
                     <td style={{ padding: '10px 12px' }}>
                       {new Date(h.createdAt).toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' })}
                     </td>
-                    <td style={{ padding: '10px 12px' }}>{h.destinationBank} ({h.destinationAccount})</td>
+                    <td style={{ padding: '10px 12px' }}>
+                      {h.destinationBank} ({isDemoMode ? maskAccountNumber(h.destinationAccount, h.destinationAccount) : h.destinationAccount})
+                    </td>
                     <td style={{ padding: '10px 12px', textAlign: 'right', fontWeight: 600, color: 'var(--color-primary-500)' }}>
                       {formatRp(h.disbursedAmount)}
                     </td>

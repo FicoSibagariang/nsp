@@ -1,10 +1,12 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Card } from '@astryxdesign/core/Card';
 import { Heading, Text } from '@astryxdesign/core/Text';
 import { VStack, HStack } from '@astryxdesign/core/Stack';
 import { Button } from '@astryxdesign/core/Button';
 import { Selector } from '@astryxdesign/core/Selector';
 import { Spinner } from '@astryxdesign/core/Spinner';
+import { useDemoMode } from '../../../contexts/DemoModeContextDef';
+import { maskName } from '../../../utils/privacyMask';
 import { formatRp } from '../../../utils/format';
 import { Grid } from './Grid';
 import type { MemberProfile } from '../types';
@@ -38,12 +40,15 @@ export const DepositConfirmModal: React.FC<DepositConfirmModalProps> = ({
   initialSenderName = '',
   onSuccess,
 }) => {
+  const { isDemoMode } = useDemoMode();
+  const effectiveInitialSenderName = isDemoMode && initialSenderName ? maskName(initialSenderName, initialSenderName) : initialSenderName;
+
   const [depositSavingsType, setDepositSavingsType] = useState<'pokok' | 'wajib' | 'sukarela'>('wajib');
   const [depositAmount, setDepositAmount] = useState('');
   const [depositTransferDate, setDepositTransferDate] = useState(() => new Date().toISOString().slice(0, 10));
   const [depositSenderBank, setDepositSenderBank] = useState('');
   const [depositSenderAccount, setDepositSenderAccount] = useState('');
-  const [depositSenderName, setDepositSenderName] = useState(initialSenderName);
+  const [depositSenderName, setDepositSenderName] = useState(effectiveInitialSenderName);
   const [depositNotes, setDepositNotes] = useState('');
   const [depositProofUrl, setDepositProofUrl] = useState('');
   const [depositProofName, setDepositProofName] = useState('');
@@ -51,6 +56,12 @@ export const DepositConfirmModal: React.FC<DepositConfirmModalProps> = ({
   const [depositLoading, setDepositLoading] = useState(false);
   const [depositError, setDepositError] = useState('');
   const [depositSuccess, setDepositSuccess] = useState('');
+
+  useEffect(() => {
+    if (isOpen) {
+      setDepositSenderName(effectiveInitialSenderName);
+    }
+  }, [isOpen, effectiveInitialSenderName]);
 
   if (!isOpen) return null;
 

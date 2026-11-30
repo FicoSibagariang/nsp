@@ -9,6 +9,8 @@ import { Table, proportional, pixel } from '@astryxdesign/core/Table';
 import type { TableColumn } from '@astryxdesign/core/Table';
 import { formatRp } from '../../../utils/format';
 import { getAuthenticatedFileUrl } from '../../../utils/fileUrl';
+import { useDemoMode } from '../../../contexts/DemoModeContextDef';
+import { maskName, maskAccountNumber } from '../../../utils/privacyMask';
 import { Grid } from './Grid';
 import type { MemberProfile, SavingsTransaction, SavingsWithdrawal, SavingsDeposit } from '../types';
 
@@ -27,6 +29,8 @@ export const SavingsTab: React.FC<SavingsTabProps> = ({
   savingsDeposits,
   onOpenWithdrawForm,
 }) => {
+  const { isDemoMode } = useDemoMode();
+
   const txCols: TableColumn<SavingsTransaction>[] = [
     {
       key: 'createdAt',
@@ -92,10 +96,10 @@ export const SavingsTab: React.FC<SavingsTabProps> = ({
       renderCell: (i) => (
         <VStack gap={0}>
           <Text type="body" weight="medium">
-            {i.destinationBank} - {i.destinationAccount}
+            {i.destinationBank} - {isDemoMode ? maskAccountNumber(i.destinationAccount, i.destinationAccount) : i.destinationAccount}
           </Text>
           <Text type="supporting" color="secondary" style={{ fontSize: 11 }}>
-            a.n. {i.destinationName}
+            a.n. {isDemoMode ? maskName(i.destinationName, i.destinationName) : i.destinationName}
           </Text>
         </VStack>
       ),
@@ -164,11 +168,11 @@ export const SavingsTab: React.FC<SavingsTabProps> = ({
       renderCell: (i) => (
         <VStack gap={0}>
           <Text type="body" weight="medium">
-            {i.senderBank || '-'} {i.senderAccount ? `(${i.senderAccount})` : ''}
+            {i.senderBank || '-'} {i.senderAccount ? `(${isDemoMode ? maskAccountNumber(i.senderAccount, i.senderAccount) : i.senderAccount})` : ''}
           </Text>
           {i.senderName && (
             <Text type="supporting" color="secondary" style={{ fontSize: 11 }}>
-              a.n. {i.senderName}
+              a.n. {isDemoMode ? maskName(i.senderName, i.senderName) : i.senderName}
             </Text>
           )}
         </VStack>

@@ -1,8 +1,10 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { Card } from '@astryxdesign/core/Card';
 import { Heading, Text } from '@astryxdesign/core/Text';
 import { VStack, HStack } from '@astryxdesign/core/Stack';
 import { Button } from '@astryxdesign/core/Button';
+import { useDemoMode } from '../../../contexts/DemoModeContextDef';
+import { maskName, maskAccountNumber } from '../../../utils/privacyMask';
 import { formatRp } from '../../../utils/format';
 import { Grid } from './Grid';
 import type { MemberProfile } from '../types';
@@ -40,14 +42,26 @@ export const WithdrawSavingsModal: React.FC<WithdrawSavingsModalProps> = ({
   initialName = '',
   onSuccess,
 }) => {
+  const { isDemoMode } = useDemoMode();
+  const effectiveInitialAccount = isDemoMode && initialAccount ? maskAccountNumber(initialAccount, initialAccount) : initialAccount;
+  const effectiveInitialName = isDemoMode && initialName ? maskName(initialName, initialName) : initialName;
+
   const [withdrawAmount, setWithdrawAmount] = useState('');
   const [withdrawBank, setWithdrawBank] = useState(initialBank);
-  const [withdrawAccount, setWithdrawAccount] = useState(initialAccount);
-  const [withdrawName, setWithdrawName] = useState(initialName);
+  const [withdrawAccount, setWithdrawAccount] = useState(effectiveInitialAccount);
+  const [withdrawName, setWithdrawName] = useState(effectiveInitialName);
   const [withdrawNotes, setWithdrawNotes] = useState('');
   const [withdrawLoading, setWithdrawLoading] = useState(false);
   const [withdrawError, setWithdrawError] = useState('');
   const [withdrawSuccess, setWithdrawSuccess] = useState('');
+
+  useEffect(() => {
+    if (isOpen) {
+      setWithdrawBank(initialBank);
+      setWithdrawAccount(effectiveInitialAccount);
+      setWithdrawName(effectiveInitialName);
+    }
+  }, [isOpen, initialBank, effectiveInitialAccount, effectiveInitialName]);
 
   if (!isOpen) return null;
 
