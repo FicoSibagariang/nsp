@@ -1,6 +1,7 @@
 import { expect, test, describe, afterEach } from "bun:test";
 import { render, screen, cleanup } from "@testing-library/react";
 import { EwaTab } from "./EwaTab";
+import { DemoModeContext } from "../../../contexts/DemoModeContextDef";
 import type { MemberProfile, EwaQuota, EwaHistoryItem } from "../types";
 
 describe("EwaTab Component - Payroll Deduction Summary (#335)", () => {
@@ -176,5 +177,79 @@ describe("EwaTab Component - Payroll Deduction Summary (#335)", () => {
     expect(
       screen.queryByText(/Tagihan Potong Payroll Periode Sebelumnya \(Menunggu Pelunasan Gaji\)/i)
     ).toBeNull();
+  });
+
+  test("masks payroll account details and destination account when isDemoMode is true (#341)", () => {
+    const quotaWithPayrollInfo: EwaQuota = {
+      ...dummyQuota,
+      employee: {
+        name: "Budi Santoso",
+        bankName: "Bank Mandiri",
+        bankAccountNumber: "1234567890",
+        bankAccountName: "Budi Santoso",
+      },
+    };
+
+    render(
+      <DemoModeContext.Provider
+        value={{ isDemoMode: true, toggleDemoMode: () => {}, setDemoMode: () => {} }}
+      >
+        <EwaTab
+          profile={dummyProfile}
+          ewaQuota={quotaWithPayrollInfo}
+          ewaHistory={dummyHistory}
+          feeTiers={[]}
+          ewaLoading={false}
+          ewaAmount=""
+          setEwaAmount={() => {}}
+          ewaSubmitLoading={false}
+          ewaError=""
+          ewaSuccess=""
+          onApplyEwa={() => {}}
+        />
+      </DemoModeContext.Provider>
+    );
+
+    // Real bank account number and name should NOT be visible
+    expect(screen.queryByText("1234567890")).toBeNull();
+    expect(screen.queryByText("9988776655")).toBeNull();
+
+    // Masked bank account should be visible
+    expect(screen.getByText(/Bank BCA \(/i)).toBeDefined();
+  });
+
+  test("displays real payroll account details and destination account when isDemoMode is false (#341)", () => {
+    const quotaWithPayrollInfo: EwaQuota = {
+      ...dummyQuota,
+      employee: {
+        name: "Budi Santoso",
+        bankName: "Bank Mandiri",
+        bankAccountNumber: "1234567890",
+        bankAccountName: "Budi Santoso",
+      },
+    };
+
+    render(
+      <DemoModeContext.Provider
+        value={{ isDemoMode: false, toggleDemoMode: () => {}, setDemoMode: () => {} }}
+      >
+        <EwaTab
+          profile={dummyProfile}
+          ewaQuota={quotaWithPayrollInfo}
+          ewaHistory={dummyHistory}
+          feeTiers={[]}
+          ewaLoading={false}
+          ewaAmount=""
+          setEwaAmount={() => {}}
+          ewaSubmitLoading={false}
+          ewaError=""
+          ewaSuccess=""
+          onApplyEwa={() => {}}
+        />
+      </DemoModeContext.Provider>
+    );
+
+    expect(screen.getByText("1234567890")).toBeDefined();
+    expect(screen.getByText(/Bank BCA \(9988776655\)/i)).toBeDefined();
   });
 });

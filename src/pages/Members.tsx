@@ -219,6 +219,7 @@ export default function MembersTemplate() {
   /** Admin opens /portal as this member (short-lived impersonation token). */
   const handlePreviewPortal = useCallback(
     (member: MemberRow) => {
+      const displayName = isDemoMode ? maskName(member.id, member.name) : member.name;
       apiAction.execute(
         () =>
           api.post<{
@@ -228,19 +229,19 @@ export default function MembersTemplate() {
             expiresIn: number;
           }>(`/api/members/${member.id}/impersonate`),
         {
-          successMsg: `Pratinjau portal: ${member.name}`,
+          successMsg: `Pratinjau portal: ${displayName}`,
           errorMsg: 'Gagal membuka pratinjau portal',
           onSuccess: (data) => {
             // Keep admin JWT in localStorage; portal uses sessionStorage preview token
             sessionStorage.setItem('memberPreviewToken', data.token);
-            sessionStorage.setItem('memberPreviewName', data.memberName || member.name);
+            sessionStorage.setItem('memberPreviewName', isDemoMode ? maskName(member.id, data.memberName || member.name) : (data.memberName || member.name));
             sessionStorage.setItem('memberPreviewReturn', '/members');
             navigate('/portal');
           },
         }
       );
     },
-    [apiAction, navigate]
+    [apiAction, navigate, isDemoMode]
   );
 
 

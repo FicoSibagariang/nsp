@@ -8,6 +8,8 @@ import { IconButton } from '@astryxdesign/core/IconButton';
 import { Icon } from '@astryxdesign/core/Icon';
 import { SunIcon, MoonIcon } from '@heroicons/react/24/outline';
 import { useThemeMode } from '../../../hooks/useThemeMode';
+import { useDemoMode } from '../../../contexts/DemoModeContextDef';
+import { maskName } from '../../../utils/privacyMask';
 import type { MemberProfile } from '../types';
 
 interface PortalHeaderProps {
@@ -26,7 +28,16 @@ export const PortalHeader: React.FC<PortalHeaderProps> = ({
   onExitPreview,
 }) => {
   const { mode, setMode } = useThemeMode();
+  const { isDemoMode } = useDemoMode();
   const isDark = mode === 'dark';
+
+  const memberIdentifier = profile?.memberId || profile?.name;
+  const displayedName = isDemoMode
+    ? maskName(memberIdentifier, profile?.name)
+    : profile?.name;
+  const displayedPreviewName = isDemoMode
+    ? maskName(memberIdentifier, previewName || profile?.name)
+    : previewName;
 
   return (
     <>
@@ -42,7 +53,7 @@ export const PortalHeader: React.FC<PortalHeaderProps> = ({
           <StackItem size="fill">
             <VStack gap={1}>
               <Heading level={1} style={{ margin: 0, color: 'var(--color-text-primary)' }}>
-                Selamat Datang, {profile?.name}
+                Selamat Datang, {displayedName}
               </Heading>
               <Text type="supporting" color="secondary">
                 {profile?.memberId ? `No. Anggota: ${profile.memberId}` : 'Portal Layanan Mandiri Anggota'}
@@ -81,7 +92,7 @@ export const PortalHeader: React.FC<PortalHeaderProps> = ({
                 Mode pratinjau admin
               </Text>
               <Text type="supporting" color="secondary">
-                Anda melihat portal sebagai {previewName || profile?.name || 'anggota'}.
+                Anda melihat portal sebagai {displayedPreviewName || displayedName || 'anggota'}.
                 Perubahan tidak disimpan ke sesi anggota. Token pratinjau berlaku ~15 menit.
               </Text>
             </VStack>
