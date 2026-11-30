@@ -100,6 +100,12 @@ export const loanRowSchema = z.object({
   destinationName: strNull.optional(),
   rejectionReason: strNull.optional(),
   rejection_reason: strNull.optional(),
+  earlySettledAt: strNull.optional(),
+  early_settled_at: strNull.optional(),
+  waivedInterestAmount: numNull.optional(),
+  waived_interest_amount: numNull.optional(),
+  earlySettlementPenalty: numNull.optional(),
+  early_settlement_penalty: numNull.optional(),
 });
 export type LoanRow = z.infer<typeof loanRowSchema>;
 
@@ -114,6 +120,8 @@ export const loanPaymentRowSchema = z.object({
   paymentDate: str,
   method: str,
   type: z.enum(["pencairan", "angsuran"]).optional(),
+  paymentType: z.enum(["installment", "early_settlement"]).optional(),
+  payment_type: z.enum(["installment", "early_settlement"]).optional(),
   borrowerName: strNull,
 });
 export type LoanPaymentRow = z.infer<typeof loanPaymentRowSchema>;

@@ -45,6 +45,7 @@ import {
   getMemberCashflowStatement,
   getMemberShuPortal,
 } from '../services/memberPortalService';
+import { getEarlySettlementQuote } from '../services/loanService';
 import { audit, getActor, getClientIp } from '../lib/audit';
 
 const memberSelfService = new Hono();
@@ -336,6 +337,25 @@ memberSelfService.get('/loans/:loanId/payments', async (c) => {
   }
 
   return c.json({ success: true, data: payments });
+});
+
+// Get early settlement quote simulation for member's loan (#343)
+memberSelfService.get('/loans/:loanId/early-settlement-quote', async (c) => {
+  const payload = c.get('jwtPayload') as JwtPayload;
+  const memberId = payload.sub;
+  const loanId = c.req.param('loanId');
+  const dateQuery = c.req.query('date');
+
+  const loan = await db
+    .query('SELECT id, memberId FROM loans WHERE id = ? AND deletedAt IS NULL')
+    .get<{ id: string; memberId: string }>(loanId);
+
+  if (!loan || loan.memberId !== memberId) {
+    return c.json({ success: false, message: 'Pinjaman tidak ditemukan atau tidak memiliki akses' }, 404);
+  }
+
+  const quote = await getEarlySettlementQuote(db, loanId, dateQuery);
+  return c.json({ success: true, data: quote });
 });
 
 // Submit new loan application by member (accessible via /loans/apply and /loans)

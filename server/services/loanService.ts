@@ -8,14 +8,20 @@ import {
   calculateLoanInterest,
   getPaymentTolerance,
   buildAmortizationSchedule,
+  calculateEarlySettlementQuote,
   type AmortizationRow,
+  type EarlySettlementQuote,
+  type EarlySettlementScheduleInput,
 } from "../lib/calculations";
 
 export {
   calculateLoanInterest,
   getPaymentTolerance,
   buildAmortizationSchedule,
+  calculateEarlySettlementQuote,
   type AmortizationRow,
+  type EarlySettlementQuote,
+  type EarlySettlementScheduleInput,
 };
 
 export type CreateLoanInput = {
@@ -176,6 +182,9 @@ export type ScheduleRowInput = {
 function assertEditableApprovedLoan(loan: LoanRow | null): asserts loan is LoanRow {
   if (!loan || loan.deletedAt) {
     throw new ServiceError("Loan not found", 404);
+  }
+  if (loan.earlySettledAt) {
+    throw new ServiceError("Jadwal angsuran tidak dapat diubah karena pinjaman telah dilunasi dipercepat", 400);
   }
   if (loan.status !== "Disetujui" && loan.status !== "Lunas" && loan.status !== "Macet") {
     throw new ServiceError("Jadwal hanya bisa diubah untuk pinjaman yang sudah disetujui", 400);
@@ -550,6 +559,11 @@ export async function rebuildLoanPaymentAllocations(database: Db, loanId: string
     throw new ServiceError("Loan not found", 404);
   }
 
+  // Early settled loans must preserve their settled state and waived interest
+  if (loan.earlySettledAt) {
+    return;
+  }
+
   // Reset schedules
   await database.run(
     `UPDATE loan_schedules
@@ -793,6 +807,226 @@ export async function recordLoanPayment(
   return { id };
 }
 
+export interface RecordEarlySettlementInput {
+  paymentDate?: string;
+  method?: string;
+  paymentSourceAccountId?: string | null;
+  notes?: string | null;
+}
+
+export async function getEarlySettlementQuote(
+  database: Db,
+  loanId: string,
+  settlementDate?: string
+): Promise<EarlySettlementQuote> {
+  const loan = await database
+    .query("SELECT * FROM loans WHERE id = ? AND deletedAt IS NULL")
+    .get<LoanRow>(loanId);
+
+  if (!loan) {
+    throw new ServiceError("Pinjaman tidak ditemukan", 404);
+  }
+
+  if (loan.status !== "Disetujui" && loan.status !== "Macet") {
+    throw new ServiceError("Simulasi pelunasan dipercepat hanya berlaku untuk pinjaman aktif", 400);
+  }
+
+  const schedules = await database
+    .query(
+      `SELECT id, installmentNo, dueDate, principalAmount, interestAmount, paidAmount, status
+       FROM loan_schedules
+       WHERE loanId = ?
+       ORDER BY installmentNo ASC`
+    )
+    .all<LoanScheduleRow>(loanId);
+
+  if (schedules.length === 0) {
+    throw new ServiceError("Jadwal angsuran pinjaman belum dibuat", 400);
+  }
+
+  const penaltySetting = await database
+    .query("SELECT value FROM settings WHERE key = 'earlySettlementPenaltyPct'")
+    .get<{ value?: string }>();
+  const penaltyPercent = parseFloat(penaltySetting?.value || "0") || 0;
+
+  const dendaSetting = await database
+    .query("SELECT value FROM settings WHERE key = 'denda'")
+    .get<{ value?: string }>();
+  const dendaPercent = parseFloat(dendaSetting?.value || "0") || 0;
+
+  const dateStr = settlementDate ? resolveCalendarDateIso(settlementDate) : new Date().toISOString().slice(0, 10);
+
+  return calculateEarlySettlementQuote(schedules, dateStr, {
+    penaltyPercent,
+    dendaPercent,
+  });
+}
+
+export async function recordEarlySettlement(
+  database: Db,
+  loanId: string,
+  input: RecordEarlySettlementInput = {}
+): Promise<{ paymentId: string; payoffAmount: number; waivedInterestAmount: number }> {
+  const paymentId = crypto.randomUUID();
+
+  return database.transaction(async () => {
+    const loan = (await database.query(`
+      SELECT l.*, COALESCE(m.name, l.name) as borrower_name
+      FROM loans l
+      LEFT JOIN members m ON l.memberId = m.id
+      WHERE l.id = ? FOR UPDATE OF l
+    `).get(loanId)) as (LoanRow & { borrower_name: string }) | null;
+
+    if (!loan) {
+      throw new ServiceError("Pinjaman tidak ditemukan", 404);
+    }
+
+    if (loan.status !== "Disetujui" && loan.status !== "Macet") {
+      throw new ServiceError("Pelunasan dipercepat hanya dapat dilakukan pada pinjaman aktif", 400);
+    }
+
+    if (loan.earlySettledAt) {
+      throw new ServiceError("Pinjaman ini sudah dilunasi dipercepat sebelumnya", 400);
+    }
+
+    const schedules = await database
+      .query(
+        `SELECT id, installmentNo, dueDate, principalAmount, interestAmount, paidAmount, status
+         FROM loan_schedules
+         WHERE loanId = ?
+         ORDER BY installmentNo ASC`
+      )
+      .all<LoanScheduleRow>(loanId);
+
+    if (schedules.length === 0) {
+      throw new ServiceError("Jadwal angsuran pinjaman tidak ditemukan", 400);
+    }
+
+    const penaltySetting = await database
+      .query("SELECT value FROM settings WHERE key = 'earlySettlementPenaltyPct'")
+      .get<{ value?: string }>();
+    const penaltyPercent = parseFloat(penaltySetting?.value || "0") || 0;
+
+    const dendaSetting = await database
+      .query("SELECT value FROM settings WHERE key = 'denda'")
+      .get<{ value?: string }>();
+    const dendaPercent = parseFloat(dendaSetting?.value || "0") || 0;
+
+    const paymentDate = resolveCalendarDateIso(input.paymentDate || new Date().toISOString().slice(0, 10));
+
+    const quote = calculateEarlySettlementQuote(schedules, paymentDate, {
+      penaltyPercent,
+      dendaPercent,
+    });
+
+    if (quote.totalPayoffAmount <= 0 && quote.remainingPrincipal <= 0) {
+      throw new ServiceError("Pinjaman sudah tidak memiliki sisa kewajiban", 400);
+    }
+
+    // Determine kas/bank account code
+    let kasCode = input.method === "Cash" ? "11101" : "11102";
+    if (input.paymentSourceAccountId) {
+      const account = (await database
+        .query("SELECT code FROM accounting_accounts WHERE id = ?")
+        .get(input.paymentSourceAccountId)) as { code?: string } | null;
+      if (account?.code) kasCode = account.code;
+    }
+
+    // 1. Insert loan_payments record with paymentType = 'early_settlement'
+    await database.run(
+      `INSERT INTO loan_payments (id, loanId, amount, paymentDate, method, paymentType)
+       VALUES (?, ?, ?, ?, ?, 'early_settlement')`,
+      [paymentId, loanId, quote.totalPayoffAmount, paymentDate, input.method || "Transfer"]
+    );
+
+    // 2. Update loan_schedules
+    for (const d of quote.details) {
+      if (d.classification === "paid") continue;
+
+      if (d.classification === "future") {
+        const scheduleRow = schedules.find((s) => s.id === d.scheduleId);
+        const originalInterest = Number(scheduleRow?.interestAmount || 0);
+        const newInterest = Math.max(0, originalInterest - d.waivedInterest);
+        const principal = Number(scheduleRow?.principalAmount || 0);
+        await database.run(
+          `UPDATE loan_schedules
+           SET interestAmount = ?, paidAmount = ?, status = 'Paid', paidAt = ?, updatedAt = CURRENT_TIMESTAMP
+           WHERE id = ?`,
+          [newInterest, principal + newInterest, paymentDate, d.scheduleId]
+        );
+      } else {
+        const scheduleRow = schedules.find((s) => s.id === d.scheduleId);
+        const interest = Number(scheduleRow?.interestAmount || 0);
+        const principal = Number(scheduleRow?.principalAmount || 0);
+        await database.run(
+          `UPDATE loan_schedules
+           SET paidAmount = ?, status = 'Paid', paidAt = ?, updatedAt = CURRENT_TIMESTAMP
+           WHERE id = ?`,
+          [principal + interest, paymentDate, d.scheduleId]
+        );
+      }
+    }
+
+    // 3. Update loan record
+    const totals = await database
+      .query("SELECT SUM(interestAmount) as real_interest, SUM(principalAmount + interestAmount) as real_total FROM loan_schedules WHERE loanId = ?")
+      .get<{ real_interest?: number; real_total?: number }>(loanId);
+
+    const totalInstallments = schedules.length;
+
+    await database.run(
+      `UPDATE loans
+       SET status = 'Lunas',
+           paidInstallments = ?,
+           interestAmount = ?,
+           totalAmount = ?,
+           earlySettledAt = ?,
+           waivedInterestAmount = ?,
+           earlySettlementPenalty = ?
+       WHERE id = ?`,
+      [
+        totalInstallments,
+        Number(totals?.real_interest || 0),
+        Number(totals?.real_total || 0),
+        paymentDate,
+        quote.waivedInterestAmount,
+        quote.penaltyAmount,
+        loanId,
+      ]
+    );
+
+    // 4. Record auto journal for early settlement
+    const journalLines: Array<{ account_code: string; debit?: number; credit?: number }> = [
+      { account_code: kasCode, debit: quote.totalPayoffAmount },
+      { account_code: "11201", credit: quote.remainingPrincipal },
+    ];
+
+    if (quote.payableInterest > 0) {
+      journalLines.push({ account_code: "41101", credit: quote.payableInterest });
+    }
+    if (quote.penaltyAmount > 0) {
+      journalLines.push({ account_code: "41102", credit: quote.penaltyAmount });
+    }
+    if (quote.lateFeeAmount > 0) {
+      journalLines.push({ account_code: "42102", credit: quote.lateFeeAmount });
+    }
+
+    await recordAutoJournal({
+      transaction_date: paymentDate,
+      description: `Pelunasan Dipercepat Pinjaman — ${loan.borrower_name}`,
+      reference_type: "loan_payment",
+      reference_id: paymentId,
+      lines: journalLines,
+    });
+
+    return {
+      paymentId,
+      payoffAmount: quote.totalPayoffAmount,
+      waivedInterestAmount: quote.waivedInterestAmount,
+    };
+  })();
+}
+
 export async function updateLoanPayment(
   database: Db,
   loanId: string,
@@ -806,6 +1040,9 @@ export async function updateLoanPayment(
     const loan = await database.query("SELECT * FROM loans WHERE id = ? FOR UPDATE").get<LoanRow>(loanId);
     if (!loan) {
       throw new ServiceError("Loan not found", 404);
+    }
+    if (loan.earlySettledAt) {
+      throw new ServiceError("Pembayaran tidak dapat diubah karena pinjaman telah dilunasi dipercepat", 400);
     }
 
     const existing = await database
@@ -871,6 +1108,9 @@ export async function deleteLoanPayment(
     const loan = await database.query("SELECT * FROM loans WHERE id = ? FOR UPDATE").get<LoanRow>(loanId);
     if (!loan) {
       throw new ServiceError("Loan not found", 404);
+    }
+    if (loan.earlySettledAt) {
+      throw new ServiceError("Pembayaran tidak dapat dihapus karena pinjaman telah dilunasi dipercepat", 400);
     }
 
     const existing = await database

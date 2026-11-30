@@ -11,6 +11,7 @@ import {
   loanStatusSchema,
   paymentSchema,
   paymentUpdateSchema,
+  earlySettlementSchema,
 } from '../schemas'
 import { requirePermission } from '../middleware'
 import { parsePagination } from '../services/pagination'
@@ -20,6 +21,8 @@ import {
   deleteLoanPayment,
   getLoanSchedule,
   recordLoanPayment,
+  getEarlySettlementQuote,
+  recordEarlySettlement,
   regenerateLoanInstallmentSchedule,
   replaceLoanInstallmentSchedule,
   updateLoanDisbursementDate,
@@ -478,6 +481,45 @@ loans.post('/:id/payments', requirePermission('create:payments'), async (c) => {
 
   clearStatsCache()
   return c.json({ success: true, message: 'Payment recorded successfully', id }, 201)
+})
+
+loans.get('/:id/early-settlement-quote', requirePermission('read:loans'), async (c) => {
+  const id = requireRouteParam(c, 'id')
+  const dateQuery = c.req.query('date')
+  const quote = await getEarlySettlementQuote(db, id, dateQuery)
+  return c.json({ success: true, data: quote })
+})
+
+loans.post('/:id/early-settlement', requirePermission('create:payments'), async (c) => {
+  const body = await c.req.json().catch(() => ({}))
+  const parsed = earlySettlementSchema.safeParse(body)
+
+  if (!parsed.success) {
+    return c.json({ success: false, errors: parsed.error.format() }, 400)
+  }
+
+  const id = requireRouteParam(c, 'id')
+  const result = await recordEarlySettlement(db, id, parsed.data)
+
+  await audit(db, {
+    actor: getActor(c),
+    action: 'early_settle_loan',
+    entity: 'loans',
+    entityId: id,
+    after: {
+      paymentId: result.paymentId,
+      payoffAmount: result.payoffAmount,
+      waivedInterestAmount: result.waivedInterestAmount,
+    },
+    ip: getClientIp(c),
+  })
+
+  clearStatsCache()
+  return c.json({
+    success: true,
+    message: 'Pelunasan dipercepat berhasil diproses',
+    data: result,
+  })
 })
 
 loans.put('/:id/payments/:paymentId', requirePermission('create:payments'), async (c) => {

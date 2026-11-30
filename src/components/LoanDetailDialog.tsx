@@ -424,6 +424,10 @@ export function LoanDetailDialogContent({
               isLoadingPayments={isLoadingPayments}
               canManagePayments={canManagePayments}
               onSaved={refreshAll}
+              loanStatus={loan.status}
+              earlySettledAt={loan.earlySettledAt}
+              waivedInterestAmount={loan.waivedInterestAmount}
+              earlySettlementPenalty={loan.earlySettlementPenalty}
             />
           </VStack>
         </LayoutContent>

@@ -12,10 +12,12 @@ import { Table, proportional, pixel } from '@astryxdesign/core/Table';
 import type { TableColumn } from '@astryxdesign/core/Table';
 import { Spinner } from '@astryxdesign/core/Spinner';
 import { Center } from '@astryxdesign/core/Center';
+import { Dialog } from '@astryxdesign/core/Dialog';
 import { PencilSquareIcon, TrashIcon } from '@heroicons/react/24/outline';
 import { useToast } from '@astryxdesign/core/Toast';
 import { api, ApiError } from '../../services/api';
 import { formatAmountInput, formatRp, parseAmountInput } from '../../utils/format';
+import { EarlySettlementDialog } from './EarlySettlementDialog';
 
 interface Payment extends Record<string, unknown> {
   id: string;
@@ -23,6 +25,7 @@ interface Payment extends Record<string, unknown> {
   amount: number;
   paymentDate: string;
   method: string;
+  paymentType?: string | null;
 }
 
 function todayIsoDate(): string {
@@ -49,6 +52,10 @@ interface LoanPaymentSectionProps {
   isLoadingPayments: boolean;
   canManagePayments: boolean;
   onSaved: () => void;
+  loanStatus?: string;
+  earlySettledAt?: string | null;
+  waivedInterestAmount?: number;
+  earlySettlementPenalty?: number;
 }
 
 /**
@@ -62,6 +69,10 @@ export function LoanPaymentSection({
   isLoadingPayments,
   canManagePayments,
   onSaved,
+  loanStatus,
+  earlySettledAt,
+  waivedInterestAmount,
+  earlySettlementPenalty,
 }: LoanPaymentSectionProps) {
   const toast = useToast();
   const [payAmount, setPayAmount] = useState('');
@@ -70,6 +81,10 @@ export function LoanPaymentSection({
   const [editing, setEditing] = useState<Payment | null>(null);
   const [editAmount, setEditAmount] = useState('');
   const [editDate, setEditDate] = useState(todayIsoDate());
+  const [showEarlySettlement, setShowEarlySettlement] = useState(false);
+
+  const isEarlySettled = Boolean(earlySettledAt);
+  const canMutate = canManagePayments && !isEarlySettled && loanStatus !== 'Lunas';
 
   const totalPaid = useMemo(
     () => payments?.reduce((sum, p) => sum + Number(p.amount), 0) ?? 0,
@@ -171,8 +186,17 @@ export function LoanPaymentSection({
       {
         key: 'method',
         header: 'Metode',
-        width: pixel(100),
-        renderCell: (item: Payment) => <Text type="body">{item.method}</Text>,
+        width: pixel(130),
+        renderCell: (item: Payment) => (
+          <VStack gap={0}>
+            <Text type="body">{item.method || 'Transfer'}</Text>
+            {item.paymentType === 'early_settlement' && (
+              <Text type="supporting" size="sm" weight="bold" style={{ color: '#16a34a' }}>
+                Pelunasan Dipercepat
+              </Text>
+            )}
+          </VStack>
+        ),
       },
       {
         key: 'amount',
@@ -186,7 +210,7 @@ export function LoanPaymentSection({
       },
     ];
 
-    if (canManagePayments) {
+    if (canMutate) {
       cols.push({
         key: 'actions',
         header: 'Aksi',
@@ -214,16 +238,72 @@ export function LoanPaymentSection({
       });
     }
     return cols;
-  }, [canManagePayments, handleDelete, isSubmitting, startEdit]);
+  }, [canMutate, handleDelete, isSubmitting, startEdit]);
 
   return (
     <VStack gap={4}>
-      {remainingDebt > 0 && canManagePayments && (
+      {/* Early Settlement Notice if already settled */}
+      {isEarlySettled && (
+        <div
+          style={{
+            padding: '14px 16px',
+            borderRadius: '8px',
+            backgroundColor: 'rgba(34, 197, 94, 0.08)',
+            border: '1px solid rgba(34, 197, 94, 0.3)',
+          }}
+        >
+          <HStack hAlign="between" vAlign="center" wrap="wrap" gap={3}>
+            <VStack gap={1}>
+              <Text type="body" weight="bold" style={{ color: '#16a34a' }}>
+                Pinjaman Telah Dilunasi Dipercepat
+              </Text>
+              <Text type="supporting" color="secondary" size="sm">
+                Dilunasi pada {new Date(earlySettledAt!).toLocaleDateString('id-ID', {
+                  day: '2-digit',
+                  month: 'long',
+                  year: 'numeric',
+                })}
+              </Text>
+            </VStack>
+            <HStack gap={4} wrap="wrap">
+              {Boolean(waivedInterestAmount && waivedInterestAmount > 0) && (
+                <VStack gap={0} hAlign="end">
+                  <Text type="supporting" size="sm" color="secondary">Bunga Dihapuskan</Text>
+                  <Text type="body" weight="semibold" style={{ color: '#16a34a' }}>
+                    {formatRp(waivedInterestAmount!)}
+                  </Text>
+                </VStack>
+              )}
+              {Boolean(earlySettlementPenalty && earlySettlementPenalty > 0) && (
+                <VStack gap={0} hAlign="end">
+                  <Text type="supporting" size="sm" color="secondary">Penalti</Text>
+                  <Text type="body" weight="semibold">
+                    {formatRp(earlySettlementPenalty!)}
+                  </Text>
+                </VStack>
+              )}
+            </HStack>
+          </HStack>
+        </div>
+      )}
+
+      {/* Payment / Early Settlement Action Section */}
+      {remainingDebt > 0 && canManagePayments && !isEarlySettled && (
         <VStack gap={4}>
-          <Heading level={4}>Bayar Angsuran</Heading>
-          <Text type="supporting" color="secondary">
-            Angsuran per bulan yang disarankan: {formatRp(angsuranPerBulan)}
-          </Text>
+          <HStack hAlign="between" vAlign="center" wrap="wrap" gap={2}>
+            <VStack gap={0}>
+              <Heading level={4}>Bayar Angsuran</Heading>
+              <Text type="supporting" color="secondary">
+                Angsuran per bulan yang disarankan: {formatRp(angsuranPerBulan)}
+              </Text>
+            </VStack>
+            <Button
+              label="Pelunasan Dipercepat"
+              variant="secondary"
+              onClick={() => setShowEarlySettlement(true)}
+            />
+          </HStack>
+
           <VStack gap={3}>
             <TextInput
               label="Nominal Pembayaran (Rp)"
@@ -244,7 +324,8 @@ export function LoanPaymentSection({
             <HStack hAlign="end">
               <Button
                 label="Bayar"
-                onClick={handlePay} isDisabled={
+                onClick={handlePay}
+                isDisabled={
                   !payAmount ||
                   parseAmountInput(payAmount) <= 0 ||
                   !paymentDate ||
@@ -255,6 +336,24 @@ export function LoanPaymentSection({
           </VStack>
         </VStack>
       )}
+
+      {/* Early Settlement Dialog */}
+      <Dialog
+        isOpen={showEarlySettlement}
+        onOpenChange={(open) => setShowEarlySettlement(open)}
+        purpose="form"
+        width={540}
+        maxHeight="85vh"
+      >
+        <EarlySettlementDialog
+          loanId={loanId}
+          onClose={() => setShowEarlySettlement(false)}
+          onSuccess={() => {
+            setShowEarlySettlement(false);
+            onSaved();
+          }}
+        />
+      </Dialog>
 
       {editing && (
         <VStack

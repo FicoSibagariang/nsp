@@ -7,6 +7,7 @@ import {
   calculateShuDistribution,
   calculateEwaFeeFromTiers,
   calculateEwaWithdrawalLimit,
+  calculateEarlySettlementQuote,
   type ShuConfigPercentages,
   type MemberShuParticipation,
   type EwaFeeTierItem,
@@ -241,6 +242,126 @@ describe("Pure Calculation Logic (Database-Independent)", () => {
       );
 
       expect(limit.availableLimit).toBe(0);
+    });
+  });
+
+  describe("Early Settlement Calculation (#343)", () => {
+    // 3 installments schedule: total principal 3,000,000, interest 100,000 per month
+    const mockSchedules = [
+      {
+        id: "s-1",
+        installmentNo: 1,
+        dueDate: "2026-11-10",
+        principalAmount: 1_000_000,
+        interestAmount: 100_000,
+        paidAmount: 0,
+        status: "Pending",
+      },
+      {
+        id: "s-2",
+        installmentNo: 2,
+        dueDate: "2026-12-10",
+        principalAmount: 1_000_000,
+        interestAmount: 100_000,
+        paidAmount: 0,
+        status: "Pending",
+      },
+      {
+        id: "s-3",
+        installmentNo: 3,
+        dueDate: "2027-01-10",
+        principalAmount: 1_000_000,
+        interestAmount: 100_000,
+        paidAmount: 0,
+        status: "Pending",
+      },
+    ];
+
+    test("waives remaining future interest and keeps active period interest full", () => {
+      // Settlement on 2026-11-05 (before due date of installment 1)
+      // Installment 1 is the active/current period (dueDate >= settlementDate)
+      // Installment 2 & 3 are future installments whose interest is waived
+      const quote = calculateEarlySettlementQuote(mockSchedules, "2026-11-05", {
+        penaltyPercent: 0,
+        dendaPercent: 0.5,
+      });
+
+      expect(quote.remainingPrincipal).toBe(3_000_000);
+      expect(quote.payableInterest).toBe(100_000); // Only installment 1 interest
+      expect(quote.waivedInterestAmount).toBe(200_000); // Installment 2 & 3 interest waived
+      expect(quote.lateFeeAmount).toBe(0);
+      expect(quote.penaltyAmount).toBe(0);
+      expect(quote.totalPayoffAmount).toBe(3_100_000);
+      expect(quote.futureInstallmentsCount).toBe(2);
+      expect(quote.overdueInstallmentsCount).toBe(0);
+    });
+
+    test("charges late fee for overdue installments while waiving future periods", () => {
+      // Settlement on 2026-11-20 (installment 1 is overdue since 2026-11-10, 10 days late)
+      // Installment 2 (dueDate 2026-12-10) is active current period
+      // Installment 3 is future period (waived)
+      const quote = calculateEarlySettlementQuote(mockSchedules, "2026-11-20", {
+        penaltyPercent: 0,
+        dendaPercent: 0.5,
+      });
+
+      expect(quote.remainingPrincipal).toBe(3_000_000);
+      // Payable interest = installment 1 (overdue) + installment 2 (current) = 200,000
+      expect(quote.payableInterest).toBe(200_000);
+      // Waived interest = installment 3 = 100,000
+      expect(quote.waivedInterestAmount).toBe(100_000);
+      // Late fee = 10 days late * (0.5% of 1,000,000) = 5,000
+      expect(quote.lateFeeAmount).toBe(5_000);
+      expect(quote.totalPayoffAmount).toBe(3_205_000); // 3,000,000 + 200,000 + 5,000
+      expect(quote.overdueInstallmentsCount).toBe(1);
+      expect(quote.futureInstallmentsCount).toBe(1);
+    });
+
+    test("calculates early settlement penalty from remaining principal", () => {
+      const quote = calculateEarlySettlementQuote(mockSchedules, "2026-11-05", {
+        penaltyPercent: 2, // 2% penalty on remaining principal
+        dendaPercent: 0.5,
+      });
+
+      expect(quote.remainingPrincipal).toBe(3_000_000);
+      expect(quote.penaltyPercent).toBe(2);
+      expect(quote.penaltyAmount).toBe(60_000); // 2% of 3,000,000
+      expect(quote.totalPayoffAmount).toBe(3_160_000); // 3,000,000 + 100,000 + 60,000
+    });
+
+    test("handles partial payment on current schedule with interest-first rule", () => {
+      const schedulesWithPartial = [
+        {
+          id: "s-1",
+          installmentNo: 1,
+          dueDate: "2026-11-10",
+          principalAmount: 1_000_000,
+          interestAmount: 100_000,
+          paidAmount: 50_000, // Partial payment covers 50,000 of interest
+          status: "Pending",
+        },
+        {
+          id: "s-2",
+          installmentNo: 2,
+          dueDate: "2026-12-10",
+          principalAmount: 1_000_000,
+          interestAmount: 100_000,
+          paidAmount: 0,
+          status: "Pending",
+        },
+      ];
+
+      const quote = calculateEarlySettlementQuote(schedulesWithPartial, "2026-11-05", {
+        penaltyPercent: 0,
+      });
+
+      // Remaining principal: 2,000,000 (none was reduced by the 50,000 partial payment)
+      expect(quote.remainingPrincipal).toBe(2_000_000);
+      // Remaining interest on installment 1: 50,000
+      expect(quote.payableInterest).toBe(50_000);
+      // Waived interest on installment 2: 100,000
+      expect(quote.waivedInterestAmount).toBe(100_000);
+      expect(quote.totalPayoffAmount).toBe(2_050_000);
     });
   });
 });

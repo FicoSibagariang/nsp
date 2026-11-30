@@ -1,4 +1,4 @@
-import React, { useMemo, useState } from 'react';
+import React, { useMemo, useState, useEffect } from 'react';
 import { VStack, HStack } from '@astryxdesign/core/Stack';
 import { Heading, Text } from '@astryxdesign/core/Text';
 import { Button } from '@astryxdesign/core/Button';
@@ -10,6 +10,7 @@ import type { TableColumn } from '@astryxdesign/core/Table';
 import { formatRp } from '../../../utils/format';
 import { LoanAttachmentsModal } from './LoanAttachmentsModal';
 import type { PortalLoan, ScheduleRow, PaymentRow } from '../types';
+import type { EarlySettlementQuote } from '@shared/types';
 
 interface LoansTabProps {
   loans: PortalLoan[];
@@ -23,6 +24,149 @@ interface LoansTabProps {
   setSchedule: (sched: ScheduleRow[]) => void;
   portalToken?: string | null;
   onReloadLoans?: () => void;
+}
+
+function EarlySettlementSimulationCard({
+  loanId,
+  portalToken,
+}: {
+  loanId: string;
+  portalToken?: string | null;
+}) {
+  const [quote, setQuote] = useState<EarlySettlementQuote | null>(null);
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  useEffect(() => {
+    let mounted = true;
+    const fetchQuote = async () => {
+      setLoading(true);
+      setError(null);
+      try {
+        const token =
+          portalToken ||
+          (typeof localStorage !== 'undefined' ? localStorage.getItem('portal_token') : null);
+        const headers: Record<string, string> = {};
+        if (token) headers['Authorization'] = `Bearer ${token}`;
+
+        const res = await fetch(`/api/v1/portal/loans/${loanId}/early-settlement-quote`, {
+          credentials: 'omit',
+          headers,
+        });
+        const json = await res.json();
+        if (mounted) {
+          if (res.ok && json.success) {
+            setQuote(json.data);
+          } else {
+            setError(json.error || 'Gagal memuat simulasi pelunasan');
+          }
+        }
+      } catch (err: unknown) {
+        if (mounted) {
+          setError(
+            err instanceof Error ? err.message : 'Gagal memuat simulasi pelunasan'
+          );
+        }
+      } finally {
+        if (mounted) setLoading(false);
+      }
+    };
+
+    fetchQuote();
+    return () => {
+      mounted = false;
+    };
+  }, [loanId, portalToken]);
+
+  return (
+    <VStack
+      gap={3}
+      style={{
+        padding: '16px',
+        borderRadius: '8px',
+        border: '1px solid var(--color-border-primary)',
+        backgroundColor: 'var(--color-background-secondary)',
+      }}
+    >
+      <HStack justify="between" vAlign="center" wrap="wrap" gap={2}>
+        <VStack gap={0}>
+          <Heading level={5}>Simulasi Pelunasan Dipercepat</Heading>
+          <Text type="supporting" color="secondary" size="sm">
+            Estimasi pelunasan sisa pokok dengan penghapusan bunga sisa tenor yang belum berjalan.
+          </Text>
+        </VStack>
+      </HStack>
+
+      {loading ? (
+        <HStack gap={2} vAlign="center" style={{ padding: '8px 0' }}>
+          <Spinner size="sm" />
+          <Text type="supporting" color="secondary">Menghitung simulasi pelunasan...</Text>
+        </HStack>
+      ) : error ? (
+        <Text type="supporting" style={{ color: 'var(--color-text-error)' }}>
+          {error}
+        </Text>
+      ) : quote ? (
+        <VStack gap={2}>
+          <HStack justify="between" style={{ width: '100%' }}>
+            <Text type="supporting" color="secondary">Sisa Pokok</Text>
+            <Text type="body" weight="semibold">{formatRp(quote.remainingPrincipal)}</Text>
+          </HStack>
+          <HStack justify="between" style={{ width: '100%' }}>
+            <Text type="supporting" color="secondary">Bunga Berjalan (Periode Aktif)</Text>
+            <Text type="body" weight="semibold">{formatRp(quote.payableInterest)}</Text>
+          </HStack>
+          {quote.lateFeeAmount > 0 && (
+            <HStack justify="between" style={{ width: '100%' }}>
+              <Text type="supporting" style={{ color: 'var(--color-text-error)' }}>Denda Keterlambatan</Text>
+              <Text type="body" weight="semibold" style={{ color: 'var(--color-text-error)' }}>
+                {formatRp(quote.lateFeeAmount)}
+              </Text>
+            </HStack>
+          )}
+          {quote.penaltyAmount > 0 && (
+            <HStack justify="between" style={{ width: '100%' }}>
+              <Text type="supporting" color="secondary">Penalti Pelunasan ({quote.penaltyPercent}%)</Text>
+              <Text type="body" weight="semibold">{formatRp(quote.penaltyAmount)}</Text>
+            </HStack>
+          )}
+
+          {/* Waived Interest Saving Badge */}
+          <div
+            style={{
+              padding: '8px 12px',
+              borderRadius: '6px',
+              backgroundColor: 'rgba(34, 197, 94, 0.1)',
+              border: '1px solid rgba(34, 197, 94, 0.3)',
+              display: 'flex',
+              justifyContent: 'space-between',
+              alignItems: 'center',
+            }}
+          >
+            <Text type="supporting" weight="bold" style={{ color: '#16a34a' }}>
+              Hemat Bunga (Dihapuskan):
+            </Text>
+            <Text type="body" weight="bold" style={{ color: '#16a34a' }}>
+              - {formatRp(quote.waivedInterestAmount)}
+            </Text>
+          </div>
+
+          <div style={{ height: '1px', backgroundColor: 'var(--color-border-primary)', margin: '2px 0' }} />
+
+          <HStack justify="between" style={{ width: '100%' }}>
+            <Text type="body" weight="bold">Total Estimasi Pelunasan</Text>
+            <Text type="body" weight="bold" color="accent" style={{ fontSize: '16px' }}>
+              {formatRp(quote.totalPayoffAmount)}
+            </Text>
+          </HStack>
+
+          <Text type="supporting" color="secondary" size="sm" style={{ fontStyle: 'italic', marginTop: '4px' }}>
+            Catatan: Ingin melunasi pinjaman lebih awal? Hubungi pengurus / bendahara koperasi dengan rincian di atas untuk memproses pelunasan dipercepat.
+          </Text>
+        </VStack>
+      ) : null}
+    </VStack>
+  );
 }
 
 export const LoansTab: React.FC<LoansTabProps> = ({
@@ -269,6 +413,52 @@ export const LoansTab: React.FC<LoansTabProps> = ({
               </Text>
             </HStack>
           </VStack>
+
+          {/* Status Pelunasan Dipercepat jika sudah lunas dipercepat */}
+          {Boolean(selectedLoan.earlySettledAt) && (
+            <div
+              style={{
+                padding: '12px 16px',
+                borderRadius: '8px',
+                backgroundColor: 'rgba(34, 197, 94, 0.08)',
+                border: '1px solid rgba(34, 197, 94, 0.3)',
+              }}
+            >
+              <HStack justify="between" vAlign="center" wrap="wrap" gap={2}>
+                <VStack gap={1}>
+                  <Text type="body" weight="bold" style={{ color: '#16a34a' }}>
+                    Pinjaman Telah Dilunasi Dipercepat
+                  </Text>
+                  <Text type="supporting" color="secondary" size="sm">
+                    Dilunasi pada{' '}
+                    {new Date(selectedLoan.earlySettledAt as string).toLocaleDateString('id-ID', {
+                      day: '2-digit',
+                      month: 'long',
+                      year: 'numeric',
+                    })}
+                  </Text>
+                </VStack>
+                {Boolean(
+                  selectedLoan.waivedInterestAmount && Number(selectedLoan.waivedInterestAmount) > 0
+                ) && (
+                  <VStack gap={0} align="end">
+                    <Text type="supporting" size="sm" color="secondary">
+                      Bunga Dihapuskan
+                    </Text>
+                    <Text type="body" weight="semibold" style={{ color: '#16a34a' }}>
+                      {formatRp(Number(selectedLoan.waivedInterestAmount))}
+                    </Text>
+                  </VStack>
+                )}
+              </HStack>
+            </div>
+          )}
+
+          {/* Simulasi Pelunasan Dipercepat untuk pinjaman aktif */}
+          {(selectedLoan.status === 'Disetujui' || selectedLoan.status === 'Macet') &&
+            !selectedLoan.earlySettledAt && (
+              <EarlySettlementSimulationCard loanId={selectedLoan.id} portalToken={portalToken} />
+            )}
 
           {/* Riwayat Pembayaran Masuk */}
           <VStack gap={2}>

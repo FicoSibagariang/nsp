@@ -50,13 +50,14 @@ const SETTINGS_ITEMS: SearchableItem[] = [
   {id: '5', label: 'Bunga Pinjaman (% per Tahun)'},
   {id: '6', label: 'Bunga Simpanan (%)'},
   {id: '7', label: 'Denda Keterlambatan'},
-  {id: '8', label: 'Izinkan Anggota Melihat Laporan'},
-  {id: '9', label: 'Notifikasi WhatsApp'},
-  {id: '10', label: 'URL Webhook Gateway'},
-  {id: '11', label: 'Nomor WhatsApp Pengurus'},
-  {id: '12', label: 'Alokasi SHU (AD/ART)'},
-  {id: '13', label: 'Persentase Cadangan & Pengurus SHU'},
-  {id: '14', label: 'Porsi Jasa Simpanan & Pinjaman SHU'},
+  {id: '8', label: 'Penalti Pelunasan Dipercepat (%)'},
+  {id: '9', label: 'Izinkan Anggota Melihat Laporan'},
+  {id: '10', label: 'Notifikasi WhatsApp'},
+  {id: '11', label: 'URL Webhook Gateway'},
+  {id: '12', label: 'Nomor WhatsApp Pengurus'},
+  {id: '13', label: 'Alokasi SHU (AD/ART)'},
+  {id: '14', label: 'Persentase Cadangan & Pengurus SHU'},
+  {id: '15', label: 'Porsi Jasa Simpanan & Pinjaman SHU'},
 ];
 
 const settingsSearchSource: SearchSource<SearchableItem> = {
@@ -84,6 +85,7 @@ export default function SettingsTemplate() {
   const [bungaPinjaman, setBungaPinjaman] = useState('1.5');
   const [bungaSimpanan, setBungaSimpanan] = useState('4.0');
   const [denda, setDenda] = useState('0.5');
+  const [earlySettlementPenaltyPct, setEarlySettlementPenaltyPct] = useState('0');
   
   const [viewReports, setViewReports] = useState(false);
   const [viewMemberShu, setViewMemberShu] = useState(true);
@@ -122,6 +124,7 @@ export default function SettingsTemplate() {
       if (settingsData.bungaPinjaman) setBungaPinjaman(settingsData.bungaPinjaman);
       if (settingsData.bungaSimpanan) setBungaSimpanan(settingsData.bungaSimpanan);
       if (settingsData.denda) setDenda(settingsData.denda);
+      if (settingsData.earlySettlementPenaltyPct !== undefined) setEarlySettlementPenaltyPct(settingsData.earlySettlementPenaltyPct);
       if (settingsData.viewReports !== undefined) setViewReports(settingsData.viewReports === 'true' || settingsData.viewReports === true);
       if (settingsData.viewMemberShu !== undefined) setViewMemberShu(settingsData.viewMemberShu === 'true' || settingsData.viewMemberShu === true);
       if (settingsData.selfRegister !== undefined) setSelfRegister(settingsData.selfRegister === 'true' || settingsData.selfRegister === true);
@@ -147,7 +150,7 @@ export default function SettingsTemplate() {
       () => api.put('/api/settings', {
         koperasiName, alamat, telepon, email,
         coopBankName, coopBankAccountNumber, coopBankAccountName,
-        bungaPinjaman, bungaSimpanan, denda,
+        bungaPinjaman, bungaSimpanan, denda, earlySettlementPenaltyPct,
         viewReports: String(viewReports),
         viewMemberShu: String(viewMemberShu),
         selfRegister: String(selfRegister),
@@ -322,10 +325,12 @@ export default function SettingsTemplate() {
                   bungaPinjaman={bungaPinjaman}
                   bungaSimpanan={bungaSimpanan}
                   denda={denda}
+                  earlySettlementPenaltyPct={earlySettlementPenaltyPct}
                   canUpdate={hasPermission('update:settings')}
                   onBungaPinjamanChange={setBungaPinjaman}
                   onBungaSimpananChange={setBungaSimpanan}
                   onDendaChange={setDenda}
+                  onEarlySettlementPenaltyPctChange={setEarlySettlementPenaltyPct}
                   onSave={saveSettings}
                 />
 

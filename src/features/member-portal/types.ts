@@ -24,6 +24,9 @@ export type PortalLoan = {
     createdAt: string;
   }>;
   attachmentCount?: number;
+  earlySettledAt?: string | null;
+  waivedInterestAmount?: number;
+  earlySettlementPenalty?: number;
   [key: string]: unknown;
 };
 
