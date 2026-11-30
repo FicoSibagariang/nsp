@@ -378,3 +378,207 @@ export function calculateEwaWithdrawalLimit(
     availableLimit,
   };
 }
+
+// ---------------------------------------------------------------------------
+// 5. Early Settlement (Pelunasan Dipercepat) Calculations (#343)
+// ---------------------------------------------------------------------------
+
+export interface EarlySettlementScheduleInput {
+  id: string;
+  installmentNo: number;
+  dueDate: string;
+  principalAmount: number;
+  interestAmount: number;
+  paidAmount?: number | null;
+  status?: string | null;
+}
+
+export interface EarlySettlementDetailRow {
+  scheduleId: string;
+  installmentNo: number;
+  dueDate: string;
+  classification: "overdue" | "current" | "future" | "paid";
+  remainingPrincipal: number;
+  remainingInterest: number;
+  payablePrincipal: number;
+  payableInterest: number;
+  waivedInterest: number;
+  lateFee: number;
+}
+
+export interface EarlySettlementQuote {
+  settlementDate: string;
+  remainingPrincipal: number;
+  payableInterest: number;
+  lateFeeAmount: number;
+  penaltyPercent: number;
+  penaltyAmount: number;
+  waivedInterestAmount: number;
+  totalPayoffAmount: number;
+  schedulesCount: number;
+  overdueInstallmentsCount: number;
+  futureInstallmentsCount: number;
+  currentInstallmentNo?: number;
+  details: EarlySettlementDetailRow[];
+}
+
+/**
+ * Calculates the early settlement quote for a loan.
+ * Waives interest for installments after the current active period,
+ * charges full interest for the current active period and any overdue periods,
+ * calculates late fees for overdue installments, and applies any early settlement penalty.
+ */
+export function calculateEarlySettlementQuote(
+  schedules: EarlySettlementScheduleInput[],
+  settlementDate: string,
+  options: {
+    penaltyPercent?: number;
+    dendaPercent?: number;
+  } = {}
+): EarlySettlementQuote {
+  const penaltyPercent = Math.max(0, Number(options.penaltyPercent) || 0);
+  const dendaPercent = Math.max(0, Number(options.dendaPercent) || 0);
+  const toIsoDateString = (d: unknown): string => {
+    if (d instanceof Date) return d.toISOString().slice(0, 10);
+    return String(d || '').slice(0, 10);
+  };
+  const settlementDateStr = toIsoDateString(settlementDate);
+
+  const sorted = [...schedules].sort((a, b) => a.installmentNo - b.installmentNo);
+
+  const parsedRows = sorted.map((s) => {
+    const principalAmount = Math.max(0, Math.round(Number(s.principalAmount) || 0));
+    const interestAmount = Math.max(0, Math.round(Number(s.interestAmount) || 0));
+    const paidAmount = Math.max(0, Math.round(Number(s.paidAmount) || 0));
+
+    let remainingPrincipal = 0;
+    let remainingInterest = 0;
+
+    if (s.status !== "Paid") {
+      const alreadyPaidInterest = Math.min(interestAmount, paidAmount);
+      const alreadyPaidPrincipal = Math.max(0, Math.min(principalAmount, paidAmount - interestAmount));
+      remainingPrincipal = Math.max(0, principalAmount - alreadyPaidPrincipal);
+      remainingInterest = Math.max(0, interestAmount - alreadyPaidInterest);
+    }
+
+    return {
+      schedule: s,
+      principalAmount,
+      interestAmount,
+      paidAmount,
+      remainingPrincipal,
+      remainingInterest,
+      isFullyPaid: s.status === "Paid" || (remainingPrincipal === 0 && remainingInterest === 0),
+    };
+  });
+
+  const unpaidRows = parsedRows.filter((r) => !r.isFullyPaid);
+
+  // Find index of the first unpaid schedule with dueDate >= settlementDate
+  const currentIndex = unpaidRows.findIndex((r) => toIsoDateString(r.schedule.dueDate) >= settlementDateStr);
+
+  let totalRemainingPrincipal = 0;
+  let totalPayableInterest = 0;
+  let totalLateFee = 0;
+  let totalWaivedInterest = 0;
+  let overdueCount = 0;
+  let futureCount = 0;
+  let currentInstallmentNo: number | undefined;
+
+  const details: EarlySettlementDetailRow[] = [];
+
+  for (const r of parsedRows) {
+    const rowDueDateStr = toIsoDateString(r.schedule.dueDate);
+    if (r.isFullyPaid) {
+      details.push({
+        scheduleId: r.schedule.id,
+        installmentNo: r.schedule.installmentNo,
+        dueDate: rowDueDateStr,
+        classification: "paid",
+        remainingPrincipal: 0,
+        remainingInterest: 0,
+        payablePrincipal: 0,
+        payableInterest: 0,
+        waivedInterest: 0,
+        lateFee: 0,
+      });
+      continue;
+    }
+
+    const unpaidIdx = unpaidRows.indexOf(r);
+    let classification: "overdue" | "current" | "future" = "future";
+    let lateFee = 0;
+    let payableInterest = 0;
+    let waivedInterest = 0;
+
+    if (currentIndex !== -1) {
+      if (unpaidIdx < currentIndex) {
+        classification = "overdue";
+        overdueCount++;
+        payableInterest = r.remainingInterest;
+        const dueDateObj = new Date(rowDueDateStr);
+        const settleDateObj = new Date(settlementDateStr);
+        const diffMs = settleDateObj.getTime() - dueDateObj.getTime();
+        const daysLate = Math.max(0, Math.floor(diffMs / (1000 * 60 * 60 * 24)));
+        lateFee = daysLate > 0 ? Math.round(r.remainingPrincipal * (dendaPercent / 100)) : 0;
+      } else if (unpaidIdx === currentIndex) {
+        classification = "current";
+        currentInstallmentNo = r.schedule.installmentNo;
+        payableInterest = r.remainingInterest;
+      } else {
+        classification = "future";
+        futureCount++;
+        payableInterest = 0;
+        waivedInterest = r.remainingInterest;
+      }
+    } else {
+      // All unpaid rows have dueDate < settlementDate (all overdue)
+      classification = "overdue";
+      overdueCount++;
+      payableInterest = r.remainingInterest;
+      const dueDateObj = new Date(rowDueDateStr);
+      const settleDateObj = new Date(settlementDateStr);
+      const diffMs = settleDateObj.getTime() - dueDateObj.getTime();
+      const daysLate = Math.max(0, Math.floor(diffMs / (1000 * 60 * 60 * 24)));
+      lateFee = daysLate > 0 ? Math.round(r.remainingPrincipal * (dendaPercent / 100)) : 0;
+    }
+
+    const payablePrincipal = r.remainingPrincipal;
+    totalRemainingPrincipal += payablePrincipal;
+    totalPayableInterest += payableInterest;
+    totalLateFee += lateFee;
+    totalWaivedInterest += waivedInterest;
+
+    details.push({
+      scheduleId: r.schedule.id,
+      installmentNo: r.schedule.installmentNo,
+      dueDate: rowDueDateStr,
+      classification,
+      remainingPrincipal: r.remainingPrincipal,
+      remainingInterest: r.remainingInterest,
+      payablePrincipal,
+      payableInterest,
+      waivedInterest,
+      lateFee,
+    });
+  }
+
+  const penaltyAmount = Math.round(totalRemainingPrincipal * (penaltyPercent / 100));
+  const totalPayoffAmount = totalRemainingPrincipal + totalPayableInterest + totalLateFee + penaltyAmount;
+
+  return {
+    settlementDate: settlementDateStr,
+    remainingPrincipal: totalRemainingPrincipal,
+    payableInterest: totalPayableInterest,
+    lateFeeAmount: totalLateFee,
+    penaltyPercent,
+    penaltyAmount,
+    waivedInterestAmount: totalWaivedInterest,
+    totalPayoffAmount,
+    schedulesCount: sorted.length,
+    overdueInstallmentsCount: overdueCount,
+    futureInstallmentsCount: futureCount,
+    currentInstallmentNo,
+    details,
+  };
+}

@@ -280,6 +280,16 @@ export const paymentSchema = z.object({
     .optional(),
 })
 
+export const earlySettlementSchema = z.object({
+  paymentDate: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/, "Format tanggal harus YYYY-MM-DD")
+    .optional(),
+  method: z.string().min(1).default("Transfer").transform(sanitize),
+  paymentSourceAccountId: z.string().optional().nullable(),
+  notes: z.string().max(500).optional().nullable(),
+})
+
 export const paymentUpdateSchema = z
   .object({
     amount: z.number().positive().optional(),
@@ -382,6 +392,7 @@ export const ALLOWED_SETTINGS_KEYS = [
   'shu_jasa_simpanan_pct',
   'shu_jasa_pinjaman_pct',
   'shu_include_inactive_members',
+  'earlySettlementPenaltyPct',
 ];
 
 export const shuConfigSchema = z.object({

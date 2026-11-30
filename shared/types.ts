@@ -196,6 +196,12 @@ export interface LoanRow extends Record<string, unknown> {
   /** Daftar berkas lampiran pendukung */
   attachments?: LoanAttachmentItem[];
   attachmentCount?: number;
+  /** Timestamp pelunasan dipercepat (ISO) jika dilunasi lebih awal */
+  earlySettledAt?: string | null;
+  /** Nominal bunga sisa tenor yang dihapuskan */
+  waivedInterestAmount?: number;
+  /** Nominal penalti pelunasan dipercepat */
+  earlySettlementPenalty?: number;
 }
 
 export interface LoanAttachmentItem extends Record<string, unknown> {
@@ -214,6 +220,44 @@ export interface PaginatedResponse<T> {
   total: number;
   page: number;
   limit: number;
+}
+
+export interface EarlySettlementScheduleInput {
+  id: string;
+  installmentNo: number;
+  dueDate: string;
+  principalAmount: number;
+  interestAmount: number;
+  paidAmount?: number | null;
+  status?: string | null;
+}
+
+export interface EarlySettlementDetailRow {
+  scheduleId: string;
+  installmentNo: number;
+  dueDate: string;
+  classification: "overdue" | "current" | "future" | "paid";
+  remainingPrincipal: number;
+  remainingInterest: number;
+  payablePrincipal: number;
+  payableInterest: number;
+  waivedInterest: number;
+  lateFee: number;
+}
+
+export interface EarlySettlementQuote {
+  settlementDate: string;
+  remainingPrincipal: number;
+  payableInterest: number;
+  lateFeeAmount: number;
+  penaltyPercent: number;
+  penaltyAmount: number;
+  waivedInterestAmount: number;
+  totalPayoffAmount: number;
+  schedulesCount: number;
+  overdueInstallmentsCount: number;
+  futureInstallmentsCount: number;
+  details: EarlySettlementDetailRow[];
 }
 
 export interface SettingsData {
@@ -243,6 +287,7 @@ export interface SettingsData {
   shu_jasa_simpanan_pct?: string;
   shu_jasa_pinjaman_pct?: string;
   shu_include_inactive_members?: string | boolean;
+  earlySettlementPenaltyPct?: string;
 }
 
 export interface ShuConfig {
@@ -276,6 +321,7 @@ export interface LoanPaymentRow extends Record<string, unknown> {
   paymentDate: string;
   method: string;
   type?: 'pencairan' | 'angsuran';
+  paymentType?: 'installment' | 'early_settlement';
 }
 
 export interface CashflowRow extends Record<string, unknown> {
