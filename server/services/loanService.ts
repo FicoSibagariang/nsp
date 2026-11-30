@@ -9,6 +9,7 @@ import {
   getPaymentTolerance,
   buildAmortizationSchedule,
   calculateEarlySettlementQuote,
+  calculateScheduleRemainingSplit,
   type AmortizationRow,
   type EarlySettlementQuote,
   type EarlySettlementScheduleInput,
@@ -1807,8 +1808,9 @@ export async function settleLoanPayroll(
       const p = Number(schedule.principal_amount || 0);
       const i = Number(schedule.interest_amount || 0);
       const installmentTotal = p + i;
-      const alreadyPaid = Number(schedule.paid_amount || 0);
-      const remainingAmount = Math.max(0, installmentTotal - alreadyPaid);
+      const alreadyPaid = Math.max(0, Number(schedule.paid_amount || 0));
+      const { remainingPrincipal, remainingInterest, remainingTotal: remainingAmount } =
+        calculateScheduleRemainingSplit(p, i, alreadyPaid);
 
       if (remainingAmount > 0) {
         const paymentId = crypto.randomUUID();
@@ -1817,8 +1819,8 @@ export async function settleLoanPayroll(
           VALUES (?, ?, ?, ?, 'Transfer')
         `).run(paymentId, schedule.loan_id, remainingAmount, effectiveDate);
 
-        totalPrincipal += p;
-        totalInterest += i;
+        totalPrincipal += remainingPrincipal;
+        totalInterest += remainingInterest;
         totalSettledAmount += remainingAmount;
       }
 
@@ -1826,7 +1828,7 @@ export async function settleLoanPayroll(
         UPDATE loan_schedules
         SET paidamount = ?, status = 'Paid', paidat = ?, updatedat = CURRENT_TIMESTAMP
         WHERE id = ?
-      `).run(installmentTotal, effectiveDate, schedule.schedule_id);
+      `).run(Math.max(installmentTotal, alreadyPaid), effectiveDate, schedule.schedule_id);
 
       affectedLoanIds.add(schedule.loan_id);
       uniqueBorrowers.add(schedule.member_id || schedule.borrower_name);
@@ -1874,18 +1876,21 @@ export async function settleLoanPayroll(
     // 6. Buat entri jurnal akuntansi konsolidasi atomik
     let journalEntryId: string | null = null;
     if (totalSettledAmount > 0) {
-      const lines = [
+      const lines: Array<{ account_code: string; debit?: number; credit?: number; description?: string }> = [
         {
           account_code: kasCode,
           debit: totalSettledAmount,
           description: `Penerimaan Pelunasan Payroll Angsuran Pinjaman Periode ${periodMonth}`,
         },
-        {
+      ];
+
+      if (totalPrincipal > 0) {
+        lines.push({
           account_code: '11201',
           credit: totalPrincipal,
           description: `Pelunasan Pokok Pinjaman Payroll Periode ${periodMonth}`,
-        },
-      ];
+        });
+      }
 
       if (totalInterest > 0) {
         lines.push({

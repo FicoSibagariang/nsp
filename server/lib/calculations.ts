@@ -422,6 +422,38 @@ export interface EarlySettlementQuote {
   details: EarlySettlementDetailRow[];
 }
 
+export interface ScheduleRemainingSplit {
+  remainingPrincipal: number;
+  remainingInterest: number;
+  remainingTotal: number;
+}
+
+/**
+ * Splits remaining unpaid amount of a single installment schedule into principal and interest
+ * using the cooperative's interest-first allocation rule.
+ * Guarantees remainingPrincipal + remainingInterest === remainingTotal.
+ */
+export function calculateScheduleRemainingSplit(
+  principalAmount: number,
+  interestAmount: number,
+  paidAmount: number
+): ScheduleRemainingSplit {
+  const p = Math.max(0, Math.round(Number(principalAmount) || 0));
+  const i = Math.max(0, Math.round(Number(interestAmount) || 0));
+  const paid = Math.max(0, Math.round(Number(paidAmount) || 0));
+
+  const alreadyPaidInterest = Math.min(i, paid);
+  const alreadyPaidPrincipal = Math.max(0, Math.min(p, paid - i));
+  const remainingPrincipal = Math.max(0, p - alreadyPaidPrincipal);
+  const remainingInterest = Math.max(0, i - alreadyPaidInterest);
+
+  return {
+    remainingPrincipal,
+    remainingInterest,
+    remainingTotal: remainingPrincipal + remainingInterest,
+  };
+}
+
 /**
  * Calculates the early settlement quote for a loan.
  * Waives interest for installments after the current active period,
@@ -455,10 +487,11 @@ export function calculateEarlySettlementQuote(
     let remainingInterest = 0;
 
     if (s.status !== "Paid") {
-      const alreadyPaidInterest = Math.min(interestAmount, paidAmount);
-      const alreadyPaidPrincipal = Math.max(0, Math.min(principalAmount, paidAmount - interestAmount));
-      remainingPrincipal = Math.max(0, principalAmount - alreadyPaidPrincipal);
-      remainingInterest = Math.max(0, interestAmount - alreadyPaidInterest);
+      ({ remainingPrincipal, remainingInterest } = calculateScheduleRemainingSplit(
+        principalAmount,
+        interestAmount,
+        paidAmount
+      ));
     }
 
     return {

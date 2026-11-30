@@ -243,4 +243,98 @@ describe("Loans Payroll Deductions API Endpoint", () => {
       expect(body.message).toContain("sudah lunas dibukukan");
     });
   });
+
+  describe("POST /api/v1/loans/payroll/settle with partial paidAmount", () => {
+    const partialPeriod = "2039-12";
+    const partialMemberId = "member-payroll-partial-test";
+    const partialLoanId1 = "loan-payroll-partial-1";
+    const partialLoanId2 = "loan-payroll-partial-2";
+
+    async function cleanupPartialFixtures() {
+      const db = (await import("../db")).default;
+      await db.run(
+        "DELETE FROM journal_lines WHERE journal_entry_id IN (SELECT id FROM journal_entries WHERE reference_id = ?)",
+        [partialPeriod]
+      );
+      await db.run("DELETE FROM journal_entries WHERE reference_id = ?", [partialPeriod]);
+      await db.run("DELETE FROM loan_payments WHERE loanId IN (?, ?)", [partialLoanId1, partialLoanId2]);
+      await db.run("DELETE FROM loan_schedules WHERE loanId IN (?, ?)", [partialLoanId1, partialLoanId2]);
+      await db.run("DELETE FROM loans WHERE id IN (?, ?)", [partialLoanId1, partialLoanId2]);
+      await db.run("DELETE FROM members WHERE id = ?", [partialMemberId]);
+    }
+
+    beforeAll(async () => {
+      const db = (await import("../db")).default;
+      await cleanupPartialFixtures();
+
+      await db.run(
+        `INSERT INTO members (id, name, status, role, nik, joindate) VALUES (?, ?, 'Aktif', 'Anggota', '3201019999990002', '2039-01-01')`,
+        [partialMemberId, "Siti Partial Payroll"]
+      );
+      await db.run(
+        `INSERT INTO loans (id, memberId, name, amount, tenor, purpose, status, createdAt)
+         VALUES (?, ?, ?, 5000000, 10, 'Pinjaman Partial 1', 'Disetujui', '2039-01-01')`,
+        [partialLoanId1, partialMemberId, "Siti Partial Payroll"]
+      );
+      await db.run(
+        `INSERT INTO loans (id, memberId, name, amount, tenor, purpose, status, createdAt)
+         VALUES (?, ?, ?, 3000000, 6, 'Pinjaman Partial 2', 'Disetujui', '2039-01-01')`,
+        [partialLoanId2, partialMemberId, "Siti Partial Payroll"]
+      );
+
+      // Schedule 1: paidAmount = 1 (rounding spillover < interest)
+      await db.run(
+        `INSERT INTO loan_schedules (id, loanId, installmentNo, dueDate, principalAmount, interestAmount, paidAmount, status)
+         VALUES (?, ?, 1, '2039-12-25', 500000, 50000, 1, 'Pending')`,
+        ["sch-payroll-partial-1", partialLoanId1]
+      );
+      // Schedule 2: paidAmount = 100000 (> interest, so partial principal + all interest already paid)
+      await db.run(
+        `INSERT INTO loan_schedules (id, loanId, installmentNo, dueDate, principalAmount, interestAmount, paidAmount, status)
+         VALUES (?, ?, 1, '2039-12-25', 500000, 30000, 100000, 'Pending')`,
+        ["sch-payroll-partial-2", partialLoanId2]
+      );
+    });
+
+    test("balances debit and credit by deducting already-paid interest and principal", async () => {
+      try {
+        const res = await server.fetch(
+          new Request("http://localhost:3000/api/v1/loans/payroll/settle", {
+            method: "POST",
+            headers: {
+              Authorization: `Bearer ${adminToken}`,
+              "Content-Type": "application/json",
+            },
+            body: JSON.stringify({
+              periodMonth: partialPeriod,
+              transactionDate: "2039-12-31",
+            }),
+          })
+        );
+
+        expect(res.status).toBe(200);
+        const body = (await res.json()) as any;
+        expect(body.success).toBe(true);
+        // Schedule 1: P=500000, I=49999 -> 549999
+        // Schedule 2: P=430000, I=0     -> 430000
+        expect(body.data.totalPrincipal).toBe(930000);
+        expect(body.data.totalInterest).toBe(49999);
+        expect(body.data.totalSettledAmount).toBe(979999);
+
+        const db = (await import("../db")).default;
+        const lines = (await db
+          .query(
+            "SELECT l.debit, l.credit, a.code FROM journal_lines l JOIN accounts a ON a.id = l.account_id WHERE l.journal_entry_id = ?"
+          )
+          .all(body.data.journalEntryId)) as any[];
+
+        const debitTotal = lines.reduce((sum, l) => sum + Number(l.debit || 0), 0);
+        const creditTotal = lines.reduce((sum, l) => sum + Number(l.credit || 0), 0);
+        expect(debitTotal).toBe(979999);
+        expect(creditTotal).toBe(979999);
+      } finally {
+        await cleanupPartialFixtures();
+      }
+    });
+  });
 });

@@ -8,6 +8,7 @@ import {
   calculateEwaFeeFromTiers,
   calculateEwaWithdrawalLimit,
   calculateEarlySettlementQuote,
+  calculateScheduleRemainingSplit,
   type ShuConfigPercentages,
   type MemberShuParticipation,
   type EwaFeeTierItem,
@@ -362,6 +363,40 @@ describe("Pure Calculation Logic (Database-Independent)", () => {
       // Waived interest on installment 2: 100,000
       expect(quote.waivedInterestAmount).toBe(100_000);
       expect(quote.totalPayoffAmount).toBe(2_050_000);
+    });
+  });
+
+  describe("Schedule Remaining Split (Interest-First)", () => {
+    test("returns full principal and interest when paidAmount is 0", () => {
+      expect(calculateScheduleRemainingSplit(780_409, 134_247, 0)).toEqual({
+        remainingPrincipal: 780_409,
+        remainingInterest: 134_247,
+        remainingTotal: 914_656,
+      });
+    });
+
+    test("deducts small spillover payment (e.g. Rp 1) from interest first so principal + interest === remainingTotal", () => {
+      expect(calculateScheduleRemainingSplit(780_409, 134_247, 1)).toEqual({
+        remainingPrincipal: 780_409,
+        remainingInterest: 134_246,
+        remainingTotal: 914_655,
+      });
+    });
+
+    test("deducts full interest then remaining from principal when paidAmount exceeds interest", () => {
+      expect(calculateScheduleRemainingSplit(500_000, 30_000, 100_000)).toEqual({
+        remainingPrincipal: 430_000,
+        remainingInterest: 0,
+        remainingTotal: 430_000,
+      });
+    });
+
+    test("clamps all remaining components to 0 when paidAmount meets or exceeds installment total", () => {
+      expect(calculateScheduleRemainingSplit(500_000, 30_000, 600_000)).toEqual({
+        remainingPrincipal: 0,
+        remainingInterest: 0,
+        remainingTotal: 0,
+      });
     });
   });
 });
