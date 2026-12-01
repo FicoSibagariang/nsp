@@ -7,9 +7,10 @@ import { Card } from '@astryxdesign/core/Card';
 import { Button } from '@astryxdesign/core/Button';
 import { IconButton } from '@astryxdesign/core/IconButton';
 import { Icon } from '@astryxdesign/core/Icon';
+import { useToast } from '@astryxdesign/core/Toast';
 import { Table, pixel, proportional } from '@astryxdesign/core/Table';
 import type { TableColumn } from '@astryxdesign/core/Table';
-import { StatusBadge } from '../components/common/StatusBadge';
+import { ConfirmDialog, StatusBadge } from '../components/common';
 import { PaperClipIcon, PencilIcon, TrashIcon, PlusIcon } from '@heroicons/react/24/outline';
 import { useApiQuery } from '../hooks/useApiQuery';
 import { apiFetch } from '../config';
@@ -33,6 +34,7 @@ const DEFAULT_CATEGORIES: LetterCategory[] = [
 ];
 
 export default function LettersPage() {
+  const toast = useToast();
   const [page] = useState(1);
   const [selectedCategory, setSelectedCategory] = useState('ALL');
   const [searchQuery, setSearchQuery] = useState('');
@@ -50,20 +52,31 @@ export default function LettersPage() {
   const [showCreateModal, setShowCreateModal] = useState(false);
   const [showEditModal, setShowEditModal] = useState(false);
   const [editLetter, setEditLetter] = useState<OfficialLetter | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<OfficialLetter | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
 
-  const handleDeleteLetter = useCallback(async (letter: OfficialLetter) => {
-    if (!window.confirm(`Yakin ingin menghapus arsip surat nomor '${letter.letterNumber}'?`)) return;
+  const handleDeleteLetter = useCallback((letter: OfficialLetter) => {
+    setDeleteTarget(letter);
+  }, []);
+
+  const confirmDeleteLetter = useCallback(async () => {
+    if (!deleteTarget) return;
+    setIsDeleting(true);
     try {
-      const res = await apiFetch(`/api/v1/letters/${letter.id}`, { method: 'DELETE' }).then((r) => r.json());
+      const res = await apiFetch(`/api/v1/letters/${deleteTarget.id}`, { method: 'DELETE' }).then((r) => r.json());
       if (res.success) {
+        toast({ body: 'Arsip surat berhasil dihapus', type: 'info' });
+        setDeleteTarget(null);
         refetch();
       } else {
-        alert(res.message || 'Gagal menghapus surat');
+        toast({ body: res.message || 'Gagal menghapus surat', type: 'error' });
       }
     } catch {
-      alert('Terjadi kesalahan jaringan');
+      toast({ body: 'Terjadi kesalahan jaringan', type: 'error' });
+    } finally {
+      setIsDeleting(false);
     }
-  }, [refetch]);
+  }, [deleteTarget, refetch, toast]);
 
   const handleOpenEdit = useCallback((letter: OfficialLetter) => {
     setEditLetter(letter);
@@ -239,6 +252,21 @@ export default function LettersPage() {
               setEditLetter(null);
             }}
             onSuccess={() => refetch()}
+          />
+
+          <ConfirmDialog
+            isOpen={Boolean(deleteTarget)}
+            title="Hapus Arsip Surat"
+            message={
+              deleteTarget
+                ? `Yakin ingin menghapus arsip surat nomor '${deleteTarget.letterNumber}'?`
+                : ''
+            }
+            confirmLabel="Hapus"
+            variant="destructive"
+            isLoading={isDeleting}
+            onConfirm={confirmDeleteLetter}
+            onCancel={() => setDeleteTarget(null)}
           />
         </LayoutContent>
       }

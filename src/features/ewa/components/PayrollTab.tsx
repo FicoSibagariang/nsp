@@ -3,7 +3,7 @@ import { Card } from '@astryxdesign/core/Card';
 import { Heading, Text } from '@astryxdesign/core/Text';
 import { VStack, HStack } from '@astryxdesign/core/Stack';
 import { Button } from '@astryxdesign/core/Button';
-import { StatusBadge } from '../../../components/common/StatusBadge';
+import { ConfirmDialog, StatusBadge } from '../../../components/common';
 import { Spinner } from '@astryxdesign/core/Spinner';
 import { Table, proportional, pixel } from '@astryxdesign/core/Table';
 import type { TableColumn } from '@astryxdesign/core/Table';
@@ -39,24 +39,21 @@ export function PayrollTab({
 }: PayrollTabProps) {
   const [settleDate, setSettleDate] = useState<string>(() => getDefaultSettleDate(payrollMonth));
   const [settleLoading, setSettleLoading] = useState(false);
+  const [confirmSettleOpen, setConfirmSettleOpen] = useState(false);
 
   const onMonthChange = (newMonth: string) => {
     handlePayrollMonthChange(newMonth);
     setSettleDate(getDefaultSettleDate(newMonth));
   };
 
-  const handleSettlePayroll = async () => {
+  const handleSettlePayroll = () => {
+    if (!payrollRecap || payrollRecap.totalEmployees === 0) return;
+    setConfirmSettleOpen(true);
+  };
+
+  const confirmSettlePayroll = async () => {
     if (!payrollRecap || payrollRecap.totalEmployees === 0) return;
     const effectiveDate = settleDate || getDefaultSettleDate(payrollMonth);
-    if (
-      !confirm(
-        `Konfirmasi pembukuan pelunasan payroll periode ${payrollMonth} sebesar ${formatRp(
-          payrollRecap.totalDeduction
-        )} dengan tanggal transaksi jurnal ${effectiveDate}? Seluruh tagihan piutang EWA periode ini akan ditutup lunas.`
-      )
-    ) {
-      return;
-    }
     setSettleLoading(true);
     try {
       const res = await apiFetch('/api/v1/ewa/payroll/settle', {
@@ -70,6 +67,7 @@ export function PayrollTab({
       const data = await res.json();
 
       if (data.success) {
+        setConfirmSettleOpen(false);
         onPayrollSettled(data.message || 'Pelunasan payroll berhasil dibukukan!');
       } else {
         onError(data.message || 'Gagal memproses pelunasan payroll');
@@ -251,6 +249,24 @@ export function PayrollTab({
           )}
         </VStack>
       </Card>
+
+      <ConfirmDialog
+        isOpen={confirmSettleOpen}
+        title="Konfirmasi Pelunasan Payroll"
+        message={
+          payrollRecap
+            ? `Konfirmasi pembukuan pelunasan payroll periode ${payrollMonth} sebesar ${formatRp(
+                payrollRecap.totalDeduction
+              )} dengan tanggal transaksi jurnal ${
+                settleDate || getDefaultSettleDate(payrollMonth)
+              }? Seluruh tagihan piutang EWA periode ini akan ditutup lunas.`
+            : ''
+        }
+        confirmLabel="Bukukan Pelunasan"
+        isLoading={settleLoading}
+        onConfirm={confirmSettlePayroll}
+        onCancel={() => setConfirmSettleOpen(false)}
+      />
     </VStack>
   );
 }

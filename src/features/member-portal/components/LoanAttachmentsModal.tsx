@@ -8,7 +8,7 @@ import { StatusBadge } from '../../../components/common/StatusBadge';
 import { formatRp } from '../../../utils/format';
 import { getAuthenticatedFileUrl } from '../../../utils/fileUrl';
 import type { PortalLoan } from '../types';
-import { AppDialog } from '../../../components/common';
+import { AppDialog, ConfirmDialog } from '../../../components/common';
 
 export interface AttachmentItem {
   id: string;
@@ -40,6 +40,7 @@ export const LoanAttachmentsModal: React.FC<LoanAttachmentsModalProps> = ({
   const [isLoading, setIsLoading] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [deletingId, setDeletingId] = useState<string | null>(null);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
   const [error, setError] = useState<string>('');
   const [success, setSuccess] = useState<string>('');
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -158,15 +159,21 @@ export const LoanAttachmentsModal: React.FC<LoanAttachmentsModalProps> = ({
     }
   };
 
-  const handleDeleteAttachment = async (attachmentId: string) => {
+  const handleDeleteAttachment = (attachmentId: string) => {
     if (!portalToken) return;
-    if (!confirm('Apakah Anda yakin ingin menghapus dokumen susulan ini?')) return;
+    setConfirmDeleteId(attachmentId);
+  };
+
+  const confirmDeleteAttachment = async () => {
+    if (!portalToken || !confirmDeleteId) return;
+    const targetId = confirmDeleteId;
+    setConfirmDeleteId(null);
     setError('');
     setSuccess('');
-    setDeletingId(attachmentId);
+    setDeletingId(targetId);
 
     try {
-      const res = await fetch(`/api/v1/portal/loans/${loan.id}/attachments/${attachmentId}`, {
+      const res = await fetch(`/api/v1/portal/loans/${loan.id}/attachments/${targetId}`, {
         method: 'DELETE',
         headers: { Authorization: `Bearer ${portalToken}` },
       }).then((r) => r.json());
@@ -355,6 +362,17 @@ export const LoanAttachmentsModal: React.FC<LoanAttachmentsModalProps> = ({
           </VStack>
         </Card>
       </div>
+
+      <ConfirmDialog
+        isOpen={Boolean(confirmDeleteId)}
+        title="Hapus Dokumen Susulan"
+        message="Apakah Anda yakin ingin menghapus dokumen susulan ini?"
+        confirmLabel="Hapus"
+        variant="destructive"
+        isLoading={Boolean(deletingId)}
+        onConfirm={confirmDeleteAttachment}
+        onCancel={() => setConfirmDeleteId(null)}
+      />
     </AppDialog>
   );
 };

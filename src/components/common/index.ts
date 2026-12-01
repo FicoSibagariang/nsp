@@ -9,6 +9,12 @@
 export { AppDialog } from './AppDialog';
 export type { AppDialogProps, AppDialogLayer } from './AppDialog';
 
+export { ConfirmDialog } from './ConfirmDialog';
+export type { ConfirmDialogProps } from './ConfirmDialog';
+
+export { PromptDialog } from './PromptDialog';
+export type { PromptDialogProps } from './PromptDialog';
+
 export { FormField } from './FormField';
 export type { FormFieldProps } from './FormField';
 

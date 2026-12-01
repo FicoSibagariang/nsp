@@ -6,6 +6,7 @@ import { Button } from '@astryxdesign/core/Button';
 import { Badge } from '@astryxdesign/core/Badge';
 import { StatusBadge } from '../../../components/common/StatusBadge';
 import { Spinner } from '@astryxdesign/core/Spinner';
+import { useToast } from '@astryxdesign/core/Toast';
 import { formatRp } from '../../../utils/format';
 import { useDemoMode } from '../../../contexts/DemoModeContextDef';
 import { maskName, maskAccountNumber } from '../../../utils/privacyMask';
@@ -54,6 +55,7 @@ export const EwaTab: React.FC<EwaTabProps> = ({
   ewaSuccess,
   onApplyEwa,
 }) => {
+  const toast = useToast();
   const { isDemoMode } = useDemoMode();
   if (ewaLoading) {
     return <Spinner size="md" />;
@@ -76,7 +78,7 @@ export const EwaTab: React.FC<EwaTabProps> = ({
             <Button
               label="Hubungi Pengurus Koperasi"
               variant="secondary"
-              onClick={() => alert('Silakan hubungi bagian HRD / Pengurus Koperasi untuk formulir pendaftaran anggota baru.')}
+              onClick={() => toast({ body: 'Silakan hubungi bagian HRD / Pengurus Koperasi untuk formulir pendaftaran anggota baru.', type: 'info' })}
             />
           </HStack>
         </Card>
