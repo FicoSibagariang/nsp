@@ -80,7 +80,6 @@ export const FeedbackSettings: React.FC<FeedbackSettingsProps> = ({ hideHeader =
   const loadData = useCallback(async () => {
     setLoading(true);
     try {
-      // Build query string
       const params = new URLSearchParams();
       if (typeFilter !== 'all') params.append('type', typeFilter);
       if (statusFilter !== 'all') params.append('status', statusFilter);
@@ -147,127 +146,42 @@ export const FeedbackSettings: React.FC<FeedbackSettingsProps> = ({ hideHeader =
     }
   };
 
-  const getTypeBadge = (type: string) => <StatusBadge status={type} />;
-
-  const getStatusBadge = (status: string) => <StatusBadge status={status} />;
+  const statItems = stats
+    ? [
+        { label: 'Total Laporan', value: stats.total, colorClass: '' },
+        { label: 'Menunggu / Open', value: stats.statusCounts.open, colorClass: 'text-warning' },
+        { label: 'Kendala (Bug)', value: stats.typeCounts.bug, colorClass: 'text-critical' },
+        { label: 'Usulan Fitur', value: stats.typeCounts.feature, colorClass: 'text-info' },
+        { label: 'Terselesaikan', value: stats.statusCounts.resolved, colorClass: 'text-success' },
+      ]
+    : [];
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: '20px' }}>
-      {/* Header Description */}
+    <VStack gap={5}>
       {!hideHeader && (
         <VStack gap={1}>
-          <Heading level={3}>
-            Laporan Masukan, Bug & Usulan Fitur
-          </Heading>
+          <Heading level={3}>Laporan Masukan, Bug & Usulan Fitur</Heading>
           <Text type="supporting" color="secondary">
-            Kelola seluruh feedback dan kendala yang dilaporkan oleh anggota koperasi dan pengguna sistem lengkap dengan tangkapan layar.
+            Kelola seluruh feedback dan kendala yang dilaporkan oleh anggota koperasi dan pengguna
+            sistem lengkap dengan tangkapan layar.
           </Text>
         </VStack>
       )}
 
-      {/* Stats Summary Cards */}
       {stats && (
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(140px, 1fr))',
-            gap: '12px',
-          }}
-        >
-          <div
-            style={{
-              padding: '12px 16px',
-              borderRadius: '12px',
-              border: '1px solid var(--color-border-primary)',
-              backgroundColor: 'var(--color-background-primary)',
-            }}
-          >
-            <div style={{ fontSize: '0.8rem', color: 'var(--color-text-secondary)' }}>
-              Total Laporan
+        <div className="stat-card-grid">
+          {statItems.map((stat) => (
+            <div key={stat.label} className="stat-card">
+              <Text type="supporting" color="secondary" className={stat.colorClass || undefined}>
+                {stat.label}
+              </Text>
+              <div className={`stat-card-value ${stat.colorClass}`}>{stat.value}</div>
             </div>
-            <div style={{ fontSize: '1.5rem', fontWeight: 700, marginTop: '4px' }}>
-              {stats.total}
-            </div>
-          </div>
-
-          <div
-            style={{
-              padding: '12px 16px',
-              borderRadius: '12px',
-              border: '1px solid var(--color-border-primary)',
-              backgroundColor: 'var(--color-background-primary)',
-            }}
-          >
-            <div style={{ fontSize: '0.8rem', color: 'var(--color-warning-500)' }}>
-              Menunggu / Open
-            </div>
-            <div style={{ fontSize: '1.5rem', fontWeight: 700, marginTop: '4px', color: 'var(--color-warning-500)' }}>
-              {stats.statusCounts.open}
-            </div>
-          </div>
-
-          <div
-            style={{
-              padding: '12px 16px',
-              borderRadius: '12px',
-              border: '1px solid var(--color-border-primary)',
-              backgroundColor: 'var(--color-background-primary)',
-            }}
-          >
-            <div style={{ fontSize: '0.8rem', color: 'var(--color-critical-500)' }}>
-              Kendala (Bug)
-            </div>
-            <div style={{ fontSize: '1.5rem', fontWeight: 700, marginTop: '4px', color: 'var(--color-critical-500)' }}>
-              {stats.typeCounts.bug}
-            </div>
-          </div>
-
-          <div
-            style={{
-              padding: '12px 16px',
-              borderRadius: '12px',
-              border: '1px solid var(--color-border-primary)',
-              backgroundColor: 'var(--color-background-primary)',
-            }}
-          >
-            <div style={{ fontSize: '0.8rem', color: 'var(--color-primary-500)' }}>
-              Usulan Fitur
-            </div>
-            <div style={{ fontSize: '1.5rem', fontWeight: 700, marginTop: '4px', color: 'var(--color-primary-500)' }}>
-              {stats.typeCounts.feature}
-            </div>
-          </div>
-
-          <div
-            style={{
-              padding: '12px 16px',
-              borderRadius: '12px',
-              border: '1px solid var(--color-border-primary)',
-              backgroundColor: 'var(--color-background-primary)',
-            }}
-          >
-            <div style={{ fontSize: '0.8rem', color: 'var(--color-success-500)' }}>
-              Terselesaikan
-            </div>
-            <div style={{ fontSize: '1.5rem', fontWeight: 700, marginTop: '4px', color: 'var(--color-success-500)' }}>
-              {stats.statusCounts.resolved}
-            </div>
-          </div>
+          ))}
         </div>
       )}
 
-      {/* Filters & Actions Bar */}
-      <HStack
-        gap={3}
-        vAlign="end"
-        wrap="wrap"
-        style={{
-          padding: '12px 16px',
-          borderRadius: '12px',
-          backgroundColor: 'var(--color-background-secondary)',
-          border: '1px solid var(--color-border-primary)',
-        }}
-      >
+      <HStack gap={3} vAlign="end" wrap="wrap" className="filter-bar">
         <div style={{ minWidth: '170px' }}>
           <Selector
             label="Tipe"
@@ -311,12 +225,7 @@ export const FeedbackSettings: React.FC<FeedbackSettingsProps> = ({ hideHeader =
           />
         </div>
 
-        <Button
-          label="Segarkan"
-          variant="secondary"
-          onClick={loadData}
-          isDisabled={loading}
-        >
+        <Button label="Segarkan" variant="secondary" onClick={loadData} isDisabled={loading}>
           <HStack gap={1} vAlign="center">
             <ArrowPathIcon
               style={{
@@ -330,21 +239,13 @@ export const FeedbackSettings: React.FC<FeedbackSettingsProps> = ({ hideHeader =
         </Button>
       </HStack>
 
-      {/* Feedbacks List Table */}
-      <div
-        style={{
-          border: '1px solid var(--color-border-primary)',
-          borderRadius: '12px',
-          overflow: 'hidden',
-          backgroundColor: 'var(--color-background-primary)',
-        }}
-      >
+      <div className="surface-card" style={{ padding: 0, overflow: 'hidden' }}>
         {loading ? (
-          <div style={{ padding: '40px', textAlign: 'center', color: 'var(--color-text-secondary)' }}>
+          <div className="text-center text-secondary" style={{ padding: 'var(--spacing-8)' }}>
             Memuat data masukan...
           </div>
         ) : feedbacks.length === 0 ? (
-          <div style={{ padding: '40px', textAlign: 'center', color: 'var(--color-text-secondary)' }}>
+          <div className="text-center text-secondary" style={{ padding: 'var(--spacing-8)' }}>
             Tidak ada laporan masukan yang sesuai dengan filter.
           </div>
         ) : (
@@ -360,7 +261,7 @@ export const FeedbackSettings: React.FC<FeedbackSettingsProps> = ({ hideHeader =
                 width: pixel(160),
                 renderCell: (item) => (
                   <VStack gap={1}>
-                    {getTypeBadge(item.type)}
+                    <StatusBadge status={item.type} />
                     <Text type="supporting" color="secondary" size="sm">
                       {new Date(item.created_at).toLocaleDateString('id-ID', {
                         day: 'numeric',
@@ -379,7 +280,9 @@ export const FeedbackSettings: React.FC<FeedbackSettingsProps> = ({ hideHeader =
                 width: proportional(2),
                 renderCell: (item) => (
                   <VStack gap={0}>
-                    <Text type="body" weight="semibold">{item.title || '(Tanpa Judul)'}</Text>
+                    <Text type="body" weight="semibold">
+                      {item.title || '(Tanpa Judul)'}
+                    </Text>
                     <Text type="supporting" color="secondary" size="sm">
                       {item.description.length > 100
                         ? `${item.description.slice(0, 100)}...`
@@ -399,7 +302,9 @@ export const FeedbackSettings: React.FC<FeedbackSettingsProps> = ({ hideHeader =
                 width: proportional(1),
                 renderCell: (item) => (
                   <VStack gap={0}>
-                    <Text type="body" weight="medium">{item.user_name || 'Anonim'}</Text>
+                    <Text type="body" weight="medium">
+                      {item.user_name || 'Anonim'}
+                    </Text>
                     <Text type="supporting" color="secondary" size="sm">
                       {item.user_email || item.user_role || 'Pengguna'}
                     </Text>
@@ -418,7 +323,7 @@ export const FeedbackSettings: React.FC<FeedbackSettingsProps> = ({ hideHeader =
                         cursor: 'pointer',
                         width: '64px',
                         height: '40px',
-                        borderRadius: '6px',
+                        borderRadius: 'var(--radius-md)',
                         overflow: 'hidden',
                         border: '1px solid var(--color-border-primary)',
                       }}
@@ -430,14 +335,16 @@ export const FeedbackSettings: React.FC<FeedbackSettingsProps> = ({ hideHeader =
                       />
                     </div>
                   ) : (
-                    <Text type="supporting" color="secondary" size="sm">Tidak ada</Text>
+                    <Text type="supporting" color="secondary" size="sm">
+                      Tidak ada
+                    </Text>
                   ),
               },
               {
                 key: 'status',
                 header: 'Status',
                 width: pixel(130),
-                renderCell: (item) => getStatusBadge(item.status),
+                renderCell: (item) => <StatusBadge status={item.status} />,
               },
               {
                 key: 'actions',
@@ -468,7 +375,6 @@ export const FeedbackSettings: React.FC<FeedbackSettingsProps> = ({ hideHeader =
         )}
       </div>
 
-      {/* Detail and Status Update Modal */}
       {selectedItem && (
         <AppDialog
           onClose={() => setSelectedItem(null)}
@@ -477,33 +383,10 @@ export const FeedbackSettings: React.FC<FeedbackSettingsProps> = ({ hideHeader =
           layer="elevated"
           blurBackdrop
         >
-          <div
-            style={{
-              width: '100%',
-              maxWidth: '650px',
-              maxHeight: '90vh',
-              display: 'flex',
-              flexDirection: 'column',
-              backgroundColor: 'var(--color-background-primary)',
-              color: 'var(--color-text-primary)',
-              borderRadius: '16px',
-              boxShadow: 'var(--shadow-modal)',
-              border: '1px solid var(--color-border-primary)',
-              overflow: 'hidden',
-            }}
-          >
-            {/* Header */}
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                padding: '16px 20px',
-                borderBottom: '1px solid var(--color-border-primary)',
-              }}
-            >
+          <div className="modal-shell" style={{ maxWidth: '650px' }}>
+            <div className="modal-header">
               <HStack vAlign="center" gap={2}>
-                {getTypeBadge(selectedItem.type)}
+                <StatusBadge status={selectedItem.type} />
                 <Heading level={3} style={{ margin: 0 }}>
                   {selectedItem.title || 'Detail Masukan'}
                 </Heading>
@@ -517,30 +400,19 @@ export const FeedbackSettings: React.FC<FeedbackSettingsProps> = ({ hideHeader =
               />
             </div>
 
-            {/* Modal Body */}
-            <div
-              style={{
-                padding: '20px',
-                overflowY: 'auto',
-                display: 'flex',
-                flexDirection: 'column',
-                gap: '16px',
-              }}
-            >
-              {/* Reporter Info */}
+            <div className="modal-body">
               <div
+                className="surface-card-subtle text-sm"
                 style={{
-                  padding: '10px 14px',
-                  borderRadius: '8px',
-                  backgroundColor: 'var(--color-background-secondary)',
-                  fontSize: '0.85rem',
                   display: 'grid',
                   gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))',
-                  gap: '8px',
+                  gap: 'var(--spacing-2)',
+                  padding: 'var(--spacing-3)',
                 }}
               >
                 <div>
-                  <strong>Pelapor:</strong> {selectedItem.user_name || 'Anonim'} ({selectedItem.user_role || 'Pengguna'})
+                  <strong>Pelapor:</strong> {selectedItem.user_name || 'Anonim'} (
+                  {selectedItem.user_role || 'Pengguna'})
                 </div>
                 <div>
                   <strong>Email:</strong> {selectedItem.user_email || '-'}
@@ -554,25 +426,16 @@ export const FeedbackSettings: React.FC<FeedbackSettingsProps> = ({ hideHeader =
                 </div>
               </div>
 
-              {/* Description */}
               <VStack gap={1}>
                 <FormLabel>Deskripsi Lengkap</FormLabel>
                 <div
-                  style={{
-                    padding: '12px',
-                    borderRadius: '8px',
-                    border: '1px solid var(--color-border-primary)',
-                    backgroundColor: 'var(--color-background-subtle)',
-                    fontSize: '0.9rem',
-                    lineHeight: 1.5,
-                    whiteSpace: 'pre-wrap',
-                  }}
+                  className="surface-card-subtle text-sm"
+                  style={{ lineHeight: 1.5, whiteSpace: 'pre-wrap', padding: 'var(--spacing-3)' }}
                 >
                   {selectedItem.description}
                 </div>
               </VStack>
 
-              {/* Screenshot Preview */}
               {selectedItem.screenshot_url && (
                 <VStack gap={1}>
                   <HStack hAlign="between" vAlign="center" style={{ width: '100%' }}>
@@ -589,7 +452,7 @@ export const FeedbackSettings: React.FC<FeedbackSettingsProps> = ({ hideHeader =
                     onClick={() => setPreviewImage(selectedItem.screenshot_url)}
                     style={{
                       cursor: 'pointer',
-                      borderRadius: '8px',
+                      borderRadius: 'var(--radius-lg)',
                       overflow: 'hidden',
                       border: '1px solid var(--color-border-primary)',
                       maxHeight: '220px',
@@ -611,27 +474,20 @@ export const FeedbackSettings: React.FC<FeedbackSettingsProps> = ({ hideHeader =
                 </VStack>
               )}
 
-              {/* Technical Environment Info */}
-              <div
-                style={{
-                  padding: '10px 14px',
-                  borderRadius: '8px',
-                  border: '1px solid var(--color-border-primary)',
-                  fontSize: '0.75rem',
-                  color: 'var(--color-text-secondary)',
-                  lineHeight: 1.5,
-                }}
-              >
-                <div><strong>Resolusi Layar:</strong> {selectedItem.screen_resolution || '-'}</div>
-                <div style={{ wordBreak: 'break-all' }}><strong>User Agent:</strong> {selectedItem.user_agent || '-'}</div>
+              <div className="report-note-box">
+                <div>
+                  <strong>Resolusi Layar:</strong> {selectedItem.screen_resolution || '-'}
+                </div>
+                <div style={{ wordBreak: 'break-all' }}>
+                  <strong>User Agent:</strong> {selectedItem.user_agent || '-'}
+                </div>
               </div>
 
-              {/* Status and Admin Notes Form */}
               <VStack
                 gap={3}
                 style={{
                   borderTop: '1px solid var(--color-border-primary)',
-                  paddingTop: '14px',
+                  paddingTop: 'var(--spacing-3)',
                 }}
               >
                 <SelectField
@@ -656,22 +512,8 @@ export const FeedbackSettings: React.FC<FeedbackSettingsProps> = ({ hideHeader =
               </VStack>
             </div>
 
-            {/* Footer Actions */}
-            <div
-              style={{
-                display: 'flex',
-                justifyContent: 'flex-end',
-                gap: '10px',
-                padding: '16px 20px',
-                borderTop: '1px solid var(--color-border-primary)',
-              }}
-            >
-              <Button
-                variant="secondary"
-                onClick={() => setSelectedItem(null)}
-                label="Tutup"
-              />
-
+            <div className="modal-footer">
+              <Button variant="secondary" onClick={() => setSelectedItem(null)} label="Tutup" />
               <Button
                 variant="primary"
                 onClick={handleSaveStatus}
@@ -683,26 +525,14 @@ export const FeedbackSettings: React.FC<FeedbackSettingsProps> = ({ hideHeader =
         </AppDialog>
       )}
 
-      {/* Lightbox for Fullscreen Image Preview */}
       {previewImage && (
         <AppDialog
           variant="lightbox"
           onClose={() => setPreviewImage(null)}
           ariaLabel="Pratinjau Gambar Lampiran"
         >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            style={{
-              position: 'relative',
-              maxWidth: '90vw',
-              maxHeight: '90vh',
-              borderRadius: '12px',
-              overflow: 'hidden',
-              boxShadow: 'var(--shadow-lightbox)',
-              backgroundColor: 'var(--color-surface-media)',
-            }}
-          >
-            <div style={{ position: 'absolute', top: '12px', right: '12px', zIndex: 2 }}>
+          <div className="lightbox-frame" onClick={(e) => e.stopPropagation()}>
+            <div className="lightbox-close-btn">
               <IconButton
                 icon={<Icon icon={XMarkIcon} />}
                 label="Tutup pratinjau"
@@ -711,20 +541,11 @@ export const FeedbackSettings: React.FC<FeedbackSettingsProps> = ({ hideHeader =
                 onClick={() => setPreviewImage(null)}
               />
             </div>
-            <img
-              src={previewImage}
-              alt="Pratinjau Layar Penuh"
-              style={{
-                display: 'block',
-                maxWidth: '90vw',
-                maxHeight: '90vh',
-                objectFit: 'contain',
-              }}
-            />
+            <img src={previewImage} alt="Pratinjau Layar Penuh" className="lightbox-image" />
           </div>
         </AppDialog>
       )}
-    </div>
+    </VStack>
   );
 };
 
