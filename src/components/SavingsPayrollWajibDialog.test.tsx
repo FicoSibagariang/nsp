@@ -4,11 +4,17 @@ import { SavingsPayrollWajibDialogContent } from "./SavingsPayrollWajibDialog";
 import { DemoModeProvider } from "../contexts/DemoModeContext";
 import { api } from "../services/api";
 
+function getCurrentPeriodMonth(): string {
+  const now = new Date();
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+}
+
 describe("SavingsPayrollWajibDialogComponent (Issue #316)", () => {
   let apiGetSpy: any;
+  const currentPeriodMonth = getCurrentPeriodMonth();
 
   const mockRecapData = {
-    periodMonth: "2026-11",
+    periodMonth: currentPeriodMonth,
     totalActiveMembers: 2,
     defaultAmountPerMember: 50000,
     alreadyPaidCount: 0,
@@ -102,7 +108,7 @@ describe("SavingsPayrollWajibDialogComponent (Issue #316)", () => {
         success: true,
         message: "Berhasil membukukan simpanan wajib payroll untuk 2 anggota (Total: Rp 100.000)",
         data: {
-          periodMonth: "2026-11",
+          periodMonth: currentPeriodMonth,
           settledMembersCount: 2,
           amountPerMember: 50000,
           totalSettledAmount: 100000,
@@ -138,7 +144,7 @@ describe("SavingsPayrollWajibDialogComponent (Issue #316)", () => {
       expect(postSpy).toHaveBeenCalled();
       const callArgs = (postSpy.mock.calls as any)[0];
       expect(callArgs[0]).toBe("/api/v1/savings/payroll/settle-wajib");
-      expect(callArgs[1].periodMonth).toBe("2026-11");
+      expect(callArgs[1].periodMonth).toBe(currentPeriodMonth);
     } finally {
       postSpy.mockRestore();
     }
