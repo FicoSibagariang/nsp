@@ -4,7 +4,7 @@ import { Heading, Text } from '@astryxdesign/core/Text';
 import { VStack, HStack } from '@astryxdesign/core/Stack';
 import { Table, proportional, pixel } from '@astryxdesign/core/Table';
 import type { TableColumn } from '@astryxdesign/core/Table';
-import { Badge } from '@astryxdesign/core/Badge';
+import { StatusBadge } from '../../../components/common/StatusBadge';
 import { Button } from '@astryxdesign/core/Button';
 import { Spinner } from '@astryxdesign/core/Spinner';
 import { Pagination } from '../../../components/Pagination';
@@ -163,7 +163,7 @@ export function EmployeesTab({
         header: 'Status Koperasi',
         width: pixel(140),
         renderCell: (e: CompanyEmployee) => (
-          <Badge variant={e.isMember ? 'success' : 'neutral'} label={e.isMember ? 'Anggota Koperasi' : 'Bukan Anggota'} />
+          <StatusBadge status={e.isMember ? 'Anggota Koperasi' : 'Bukan Anggota'} />
         ),
       },
       {
@@ -172,14 +172,14 @@ export function EmployeesTab({
         width: pixel(140),
         renderCell: (e: CompanyEmployee) => {
           if (!e.contractEndDate) {
-            return <Badge variant="neutral" label="Karyawan Tetap" />;
+            return <StatusBadge status="Karyawan Tetap" />;
           }
           const today = new Date().toISOString().slice(0, 10);
           const endStr = String(e.contractEndDate).slice(0, 10);
           const isExpired = today > endStr;
           return (
             <VStack gap={0}>
-              <Badge variant={isExpired ? 'error' : 'warning'} label={isExpired ? 'Kontrak Berakhir' : 'Kontrak Aktif'} />
+              <StatusBadge status={isExpired ? 'Kontrak Berakhir' : 'Kontrak Aktif'} />
               <Text type="supporting" color={isExpired ? undefined : 'secondary'} style={{ fontSize: 11, ...(isExpired ? { color: 'var(--color-text-critical)' } : {}) }}>
                 s/d {endStr}
               </Text>

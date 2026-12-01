@@ -195,7 +195,7 @@ export function RequestsTab({
                 <Text type="supporting" color="secondary">
                   NIP: {empNip}
                 </Text>
-                <Badge variant={r.isMember ? 'success' : 'neutral'} label={r.isMember ? 'Anggota' : 'Non-Anggota'} />
+                <StatusBadge status={r.isMember ? 'Anggota' : 'Non-Anggota'} />
               </HStack>
             </VStack>
           );

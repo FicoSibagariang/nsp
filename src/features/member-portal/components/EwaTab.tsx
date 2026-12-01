@@ -9,7 +9,9 @@ import { Spinner } from '@astryxdesign/core/Spinner';
 import { formatRp } from '../../../utils/format';
 import { useDemoMode } from '../../../contexts/DemoModeContextDef';
 import { maskName, maskAccountNumber } from '../../../utils/privacyMask';
-import { Grid } from './Grid';
+import { Grid } from '@astryxdesign/core/Grid';
+import { Table, proportional, pixel } from '@astryxdesign/core/Table';
+import type { TableColumn } from '@astryxdesign/core/Table';
 import type { MemberProfile, EwaQuota, EwaHistoryItem } from '../types';
 import type { EwaFeeTier } from '@shared/types';
 
@@ -136,7 +138,7 @@ export const EwaTab: React.FC<EwaTabProps> = ({
       )}
 
       {/* Kuota Grid - 4 Kartu Metrik Komprehensif */}
-      <Grid gap={4}>
+      <Grid columns={{ minWidth: 200 }} gap={4}>
         <Card style={{ padding: 16 }}>
           <VStack gap={1}>
             <Text type="supporting">Plafon Maksimal Sebulan</Text>
@@ -432,49 +434,87 @@ export const EwaTab: React.FC<EwaTabProps> = ({
       <VStack gap={3}>
         <Heading level={4}>Riwayat Penarikan Gaji Awal Anda</Heading>
         {ewaHistory.length > 0 ? (
-          <div style={{ overflowX: 'auto' }}>
-            <table style={{ width: '100%', borderCollapse: 'collapse', fontSize: '14px', textAlign: 'left' }}>
-              <thead>
-                <tr style={{ borderBottom: '2px solid var(--color-border-primary)' }}>
-                  <th style={{ padding: '10px 12px' }}>Tanggal</th>
-                  <th style={{ padding: '10px 12px' }}>Rekening Tujuan</th>
-                  <th style={{ padding: '10px 12px', textAlign: 'right' }}>Nominal Cair</th>
-                  <th style={{ padding: '10px 12px', textAlign: 'right' }}>Fee Layanan</th>
-                  <th style={{ padding: '10px 12px', textAlign: 'right' }}>Potong Payroll</th>
-                  <th style={{ padding: '10px 12px', textAlign: 'center' }}>Status</th>
-                </tr>
-              </thead>
-              <tbody>
-                {ewaHistory.map((h: any) => (
-                  <tr key={h.id} style={{ borderBottom: '1px solid var(--color-border-primary)' }}>
-                    <td style={{ padding: '10px 12px' }}>
-                      {new Date(h.createdAt).toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' })}
-                    </td>
-                    <td style={{ padding: '10px 12px' }}>
-                      {h.destinationBank} ({isDemoMode ? maskAccountNumber(h.destinationAccount, h.destinationAccount) : h.destinationAccount})
-                    </td>
-                    <td style={{ padding: '10px 12px', textAlign: 'right', fontWeight: 600, color: 'var(--color-primary-500)' }}>
-                      {formatRp(h.disbursedAmount)}
-                    </td>
-                    <td style={{ padding: '10px 12px', textAlign: 'right' }}>{formatRp(h.feeAmount)} ({h.feePercentage}%)</td>
-                    <td style={{ padding: '10px 12px', textAlign: 'right', fontWeight: 'bold' }}>
-                      {formatRp(h.totalPayrollDeduction)}
-                    </td>
-                    <td style={{ padding: '10px 12px', textAlign: 'center' }}>
-                      <VStack gap={1} hAlign="center">
-                        <StatusBadge status={h.status} />
-                        {h.status === 'REJECTED' && h.rejectionReason && (
-                          <Text type="supporting" style={{ color: 'var(--color-text-critical)', fontSize: 11 }}>
-                            Alasan: {h.rejectionReason}
-                          </Text>
-                        )}
-                      </VStack>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <Table<any>
+            data={ewaHistory}
+            idKey="id"
+            density="balanced"
+            dividers="rows"
+            columns={[
+              {
+                key: 'createdAt',
+                header: 'Tanggal',
+                width: pixel(115),
+                renderCell: (h: any) => (
+                  <Text type="body">
+                    {new Date(h.createdAt).toLocaleDateString('id-ID', {
+                      day: '2-digit',
+                      month: 'short',
+                      year: 'numeric',
+                    })}
+                  </Text>
+                ),
+              },
+              {
+                key: 'destinationAccount',
+                header: 'Rekening Tujuan',
+                width: proportional(1.5),
+                renderCell: (h: any) => (
+                  <Text type="body">
+                    {h.destinationBank} (
+                    {isDemoMode
+                      ? maskAccountNumber(h.destinationAccount, h.destinationAccount)
+                      : h.destinationAccount}
+                    )
+                  </Text>
+                ),
+              },
+              {
+                key: 'disbursedAmount',
+                header: 'Nominal Cair',
+                width: pixel(130),
+                renderCell: (h: any) => (
+                  <Text type="body" weight="semibold" color="accent">
+                    {formatRp(h.disbursedAmount)}
+                  </Text>
+                ),
+              },
+              {
+                key: 'feeAmount',
+                header: 'Fee Layanan',
+                width: pixel(140),
+                renderCell: (h: any) => (
+                  <Text type="body">
+                    {formatRp(h.feeAmount)} ({h.feePercentage}%)
+                  </Text>
+                ),
+              },
+              {
+                key: 'totalPayrollDeduction',
+                header: 'Potong Payroll',
+                width: pixel(135),
+                renderCell: (h: any) => (
+                  <Text type="body" weight="bold">
+                    {formatRp(h.totalPayrollDeduction)}
+                  </Text>
+                ),
+              },
+              {
+                key: 'status',
+                header: 'Status',
+                width: pixel(140),
+                renderCell: (h: any) => (
+                  <VStack gap={1}>
+                    <StatusBadge status={h.status} />
+                    {h.status === 'REJECTED' && h.rejectionReason && (
+                      <Text type="supporting" style={{ color: 'var(--color-text-critical)', fontSize: 11 }}>
+                        Alasan: {h.rejectionReason}
+                      </Text>
+                    )}
+                  </VStack>
+                ),
+              },
+            ] as TableColumn<any>[]}
+          />
         ) : (
           <Text type="supporting" color="secondary">Belum ada riwayat penarikan EWA</Text>
         )}

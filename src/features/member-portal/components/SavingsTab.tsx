@@ -11,7 +11,7 @@ import { formatRp } from '../../../utils/format';
 import { getAuthenticatedFileUrl } from '../../../utils/fileUrl';
 import { useDemoMode } from '../../../contexts/DemoModeContextDef';
 import { maskName, maskAccountNumber } from '../../../utils/privacyMask';
-import { Grid } from './Grid';
+import { Grid } from '@astryxdesign/core/Grid';
 import type { MemberProfile, SavingsTransaction, SavingsWithdrawal, SavingsDeposit } from '../types';
 
 interface SavingsTabProps {
@@ -238,7 +238,7 @@ export const SavingsTab: React.FC<SavingsTabProps> = ({
   return (
     <VStack gap={5}>
       {/* Metric Cards */}
-      <Grid gap={4}>
+      <Grid columns={{ minWidth: 200 }} gap={4}>
         <Card>
           <VStack gap={2}>
             <Text type="supporting">Total Simpanan</Text>

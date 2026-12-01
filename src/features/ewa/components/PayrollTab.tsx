@@ -3,8 +3,10 @@ import { Card } from '@astryxdesign/core/Card';
 import { Heading, Text } from '@astryxdesign/core/Text';
 import { VStack, HStack } from '@astryxdesign/core/Stack';
 import { Button } from '@astryxdesign/core/Button';
-import { Badge } from '@astryxdesign/core/Badge';
+import { StatusBadge } from '../../../components/common/StatusBadge';
 import { Spinner } from '@astryxdesign/core/Spinner';
+import { Table, proportional, pixel } from '@astryxdesign/core/Table';
+import type { TableColumn } from '@astryxdesign/core/Table';
 import { getEwaPaycycleDates } from '../../../utils/exportUtils';
 import { getDefaultSettleDate } from '../utils';
 import { apiFetch } from '../../../config';
@@ -146,49 +148,72 @@ export function PayrollTab({
             <Spinner size="md" />
           ) : payrollRecap?.items && payrollRecap.items.length > 0 ? (
             <VStack gap={4}>
-              <div style={{ overflowX: 'auto' }}>
-                <table
-                  style={{
-                    width: '100%',
-                    borderCollapse: 'collapse',
-                    fontSize: '14px',
-                    textAlign: 'left',
-                  }}
-                >
-                  <thead>
-                    <tr style={{ borderBottom: '2px solid var(--color-border-primary)' }}>
-                      <th style={{ padding: '10px 12px' }}>NIP</th>
-                      <th style={{ padding: '10px 12px' }}>Nama Karyawan</th>
-                      <th style={{ padding: '10px 12px' }}>Status Anggota</th>
-                      <th style={{ padding: '10px 12px', textAlign: 'right' }}>Total Kasbon EWA</th>
-                      <th style={{ padding: '10px 12px', textAlign: 'center' }}>Transaksi</th>
-                      <th style={{ padding: '10px 12px', textAlign: 'right' }}>Fee Layanan</th>
-                      <th style={{ padding: '10px 12px', textAlign: 'right' }}>Total Potong Gaji</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {payrollRecap.items.map((it: any) => (
-                      <tr key={it.employeeId} style={{ borderBottom: '1px solid var(--color-border-primary)' }}>
-                        <td style={{ padding: '10px 12px' }}>{isDemoMode ? maskNip(it.employeeId, it.nip) : it.nip}</td>
-                        <td style={{ padding: '10px 12px', fontWeight: 600 }}>{isDemoMode ? maskName(it.employeeId, it.name) : it.name}</td>
-                        <td style={{ padding: '10px 12px' }}>
-                          <Badge variant={it.isMember ? 'success' : 'neutral'} label={it.isMember ? 'Anggota' : 'Non-Anggota'} />
-                        </td>
-                        <td style={{ padding: '10px 12px', textAlign: 'right' }}>{formatRp(it.totalAdvances)}</td>
-                        <td style={{ padding: '10px 12px', textAlign: 'center' }}>{it.txCount ? `${it.txCount}x` : '1x'}</td>
-                        <td style={{ padding: '10px 12px', textAlign: 'right' }}>{formatRp(it.totalFee)}</td>
-                        <td style={{ padding: '10px 12px', textAlign: 'right', fontWeight: 'bold' }}>
-                          {formatRp(it.totalDeduction)}
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
+              <Table<any>
+                data={payrollRecap.items}
+                idKey="employeeId"
+                density="balanced"
+                dividers="rows"
+                columns={[
+                  {
+                    key: 'nip',
+                    header: 'NIP',
+                    width: pixel(120),
+                    renderCell: (it: any) => (
+                      <Text type="body">{isDemoMode ? maskNip(it.employeeId, it.nip) : it.nip}</Text>
+                    ),
+                  },
+                  {
+                    key: 'name',
+                    header: 'Nama Karyawan',
+                    width: proportional(1.5),
+                    renderCell: (it: any) => (
+                      <Text type="body" weight="semibold">
+                        {isDemoMode ? maskName(it.employeeId, it.name) : it.name}
+                      </Text>
+                    ),
+                  },
+                  {
+                    key: 'status',
+                    header: 'Status Anggota',
+                    width: pixel(130),
+                    renderCell: (it: any) => (
+                      <StatusBadge status={it.isMember ? 'Anggota' : 'Non-Anggota'} />
+                    ),
+                  },
+                  {
+                    key: 'totalAdvances',
+                    header: 'Total Kasbon EWA',
+                    width: pixel(150),
+                    renderCell: (it: any) => <Text type="body">{formatRp(it.totalAdvances)}</Text>,
+                  },
+                  {
+                    key: 'txCount',
+                    header: 'Transaksi',
+                    width: pixel(90),
+                    renderCell: (it: any) => (
+                      <Text type="body">{it.txCount ? `${it.txCount}x` : '1x'}</Text>
+                    ),
+                  },
+                  {
+                    key: 'totalFee',
+                    header: 'Fee Layanan',
+                    width: pixel(130),
+                    renderCell: (it: any) => <Text type="body">{formatRp(it.totalFee)}</Text>,
+                  },
+                  {
+                    key: 'totalDeduction',
+                    header: 'Total Potong Gaji',
+                    width: pixel(160),
+                    renderCell: (it: any) => (
+                      <Text type="body" weight="bold">{formatRp(it.totalDeduction)}</Text>
+                    ),
+                  },
+                ] as TableColumn<any>[]}
+              />
 
               <HStack justify="end" gap={3} vAlign="center" wrap="wrap">
                 {payrollRecap.isSettled || (payrollRecap as any).isFullySettled ? (
-                  <Badge variant="success" label="✅ Periode Ini Sudah Lunas Payroll" />
+                  <StatusBadge status="Lunas Payroll" label="✅ Periode Ini Sudah Lunas Payroll" />
                 ) : (
                   <>
                     <HStack gap={2} vAlign="center">
