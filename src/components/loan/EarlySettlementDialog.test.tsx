@@ -27,21 +27,15 @@ describe("EarlySettlementDialog Component", () => {
     apiQuerySpy = spyOn(apiQueryModule, "useApiQuery").mockImplementation((url: string) => {
       if (url === "/api/loans/payment-sources") {
         return {
-          data: {
-            success: true,
-            data: [
-              { id: "acc-bank", code: "11102", name: "Bank Mandiri", type: "Asset" },
-            ],
-          },
+          data: [
+            { id: "acc-bank", code: "11102", name: "Bank Mandiri", type: "Asset" },
+          ],
           isLoading: false,
         } as any;
       }
       if (url.includes("/early-settlement-quote")) {
         return {
-          data: {
-            success: true,
-            data: mockQuote,
-          },
+          data: mockQuote,
           isLoading: false,
           error: null,
           refetch: mock(() => {}),
@@ -134,5 +128,45 @@ describe("EarlySettlementDialog Component", () => {
 
     const [, postPayload] = (apiPostSpy.mock.calls as any)[0];
     expect(postPayload.waiveCurrentInterest).toBe(true);
+  });
+
+  it("unwraps { success, data } envelope from real useApiQuery + api.get response", async () => {
+    apiQuerySpy.mockRestore();
+    const fetchSpy = spyOn(globalThis, "fetch").mockImplementation((async (input: any) => {
+      const url = String(input);
+      if (url.includes("/payment-sources")) {
+        return new Response(
+          JSON.stringify({
+            success: true,
+            data: [{ id: "acc-bank", code: "11102", name: "Bank Mandiri", type: "Asset" }],
+          }),
+          { status: 200, headers: { "Content-Type": "application/json" } }
+        );
+      }
+      return new Response(
+        JSON.stringify({ success: true, data: mockQuote }),
+        { status: 200, headers: { "Content-Type": "application/json" } }
+      );
+    }) as any);
+
+    try {
+      render(
+        <EarlySettlementDialog
+          loanId="loan-123"
+          onClose={mock(() => {})}
+          onSuccess={mock(() => {})}
+        />
+      );
+
+      await waitFor(() => {
+        expect(screen.getByText("Rp 5.200.000")).toBeTruthy();
+      });
+
+      const confirmBtn = screen.getByRole("button", { name: "Konfirmasi Pelunasan Dipercepat" });
+      expect(confirmBtn.hasAttribute("disabled")).toBe(false);
+      expect(screen.getByText("Rekening Penerimaan (Kas / Bank)")).toBeTruthy();
+    } finally {
+      fetchSpy.mockRestore();
+    }
   });
 });

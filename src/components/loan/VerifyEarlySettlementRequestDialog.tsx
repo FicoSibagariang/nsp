@@ -46,14 +46,13 @@ export function ApproveEarlySettlementRequestDialogContent({
   const [waiveCurrentInterest, setWaiveCurrentInterest] = useState(false);
   const [notes, setNotes] = useState('');
 
-  const { data: paymentSourcesRes } = useApiQuery<{
-    success: boolean;
-    data: Array<{ id: string; code: string; name: string; type: string }>;
-  }>('/api/loans/payment-sources');
+  const { data: paymentSourcesRes } = useApiQuery<
+    Array<{ id: string; code: string; name: string; type: string }>
+  >('/api/loans/payment-sources');
 
   const paymentSources = useMemo(
-    () => paymentSourcesRes?.data || [],
-    [paymentSourcesRes?.data]
+    () => paymentSourcesRes || [],
+    [paymentSourcesRes]
   );
   const [selectedAccountId, setSelectedAccountId] = useState<string>('');
 
@@ -66,12 +65,9 @@ export function ApproveEarlySettlementRequestDialogContent({
   }, [paymentSources, selectedAccountId]);
 
   const actualQuoteUrl = `/api/v1/loans/${request.loanId}/early-settlement-quote?date=${encodeURIComponent(paymentDate)}${waiveCurrentInterest ? '&waiveCurrentInterest=true' : ''}`;
-  const { data: actualQuoteRes, isLoading: actualQuoteLoading } = useApiQuery<{
-    success: boolean;
-    data: EarlySettlementQuote;
-  }>(actualQuoteUrl);
+  const { data: actualQuote, isLoading: actualQuoteLoading } =
+    useApiQuery<EarlySettlementQuote>(actualQuoteUrl);
 
-  const actualQuote = actualQuoteRes?.data;
   const quoteDiff = actualQuote ? actualQuote.totalPayoffAmount - request.quotedAmount : 0;
 
   const handleSubmit = (e: React.FormEvent) => {

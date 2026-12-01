@@ -36,27 +36,21 @@ describe("VerifyEarlySettlementRequestDialog Components", () => {
     apiQuerySpy = spyOn(apiQueryModule, "useApiQuery").mockImplementation((url: string) => {
       if (url === "/api/loans/payment-sources") {
         return {
-          data: {
-            success: true,
-            data: [{ id: "acc-mandiri", code: "11102", name: "Bank Mandiri", type: "Asset" }],
-          },
+          data: [{ id: "acc-mandiri", code: "11102", name: "Bank Mandiri", type: "Asset" }],
           isLoading: false,
         } as any;
       }
       if (url.includes("/early-settlement-quote")) {
         return {
           data: {
-            success: true,
-            data: {
-              settlementDate: "2026-11-05",
-              remainingPrincipal: 5000000,
-              payableInterest: 100000,
-              lateFeeAmount: 0,
-              penaltyPercent: 2,
-              penaltyAmount: 100000,
-              waivedInterestAmount: 250000,
-              totalPayoffAmount: 5200000,
-            },
+            settlementDate: "2026-11-05",
+            remainingPrincipal: 5000000,
+            payableInterest: 100000,
+            lateFeeAmount: 0,
+            penaltyPercent: 2,
+            penaltyAmount: 100000,
+            waivedInterestAmount: 250000,
+            totalPayoffAmount: 5200000,
           },
           isLoading: false,
         } as any;
