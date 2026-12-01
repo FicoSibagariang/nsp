@@ -103,4 +103,133 @@ describe("LoansTab Component", () => {
     expect(screen.getByText("Rp 250.000")).toBeTruthy();
     expect(screen.queryByText("Simulasi Pelunasan Dipercepat")).toBeNull();
   });
+
+  it("locks submit button and displays pending banner when Menunggu request exists", async () => {
+    global.fetch = mock(async (url: any) => {
+      if (String(url).includes("/early-settlement-quote")) {
+        return {
+          ok: true,
+          json: async () => ({
+            success: true,
+            data: {
+              settlementDate: "2026-11-05",
+              remainingPrincipal: 5000000,
+              payableInterest: 50000,
+              lateFeeAmount: 0,
+              penaltyPercent: 0,
+              penaltyAmount: 0,
+              waivedInterestAmount: 200000,
+              totalPayoffAmount: 5050000,
+            },
+          }),
+        } as any;
+      }
+      if (String(url).includes("/early-settlement-requests")) {
+        return {
+          ok: true,
+          json: async () => ({
+            success: true,
+            data: [
+              {
+                id: "esr-1",
+                loanId: activeLoan.id,
+                memberId: "mem-1",
+                transferDate: "2026-11-05",
+                quotedAmount: 5050000,
+                status: "Menunggu",
+              },
+            ],
+          }),
+        } as any;
+      }
+      return { ok: true, json: async () => ({}) } as any;
+    }) as any;
+
+    render(
+      <LoansTab
+        loans={[activeLoan]}
+        selectedLoan={activeLoan}
+        setSelectedLoan={() => {}}
+        schedule={[]}
+        scheduleLoading={false}
+        payments={[]}
+        paymentsLoading={false}
+        loadSchedule={() => {}}
+        setSchedule={() => {}}
+        portalToken="test-token"
+      />
+    );
+
+    await waitFor(() => {
+      expect(
+        screen.getByText(/Pengajuan Pelunasan Dipercepat Menunggu Verifikasi Bendahara/)
+      ).toBeTruthy();
+    });
+    expect(screen.queryByRole("button", { name: "Ajukan Pelunasan Dipercepat" })).toBeNull();
+  });
+
+  it("shows rejection reason and allows re-submit when latest request was Ditolak", async () => {
+    global.fetch = mock(async (url: any) => {
+      if (String(url).includes("/early-settlement-quote")) {
+        return {
+          ok: true,
+          json: async () => ({
+            success: true,
+            data: {
+              settlementDate: "2026-11-05",
+              remainingPrincipal: 5000000,
+              payableInterest: 50000,
+              lateFeeAmount: 0,
+              penaltyPercent: 0,
+              penaltyAmount: 0,
+              waivedInterestAmount: 200000,
+              totalPayoffAmount: 5050000,
+            },
+          }),
+        } as any;
+      }
+      if (String(url).includes("/early-settlement-requests")) {
+        return {
+          ok: true,
+          json: async () => ({
+            success: true,
+            data: [
+              {
+                id: "esr-2",
+                loanId: activeLoan.id,
+                memberId: "mem-1",
+                transferDate: "2026-11-05",
+                quotedAmount: 5050000,
+                status: "Ditolak",
+                rejectionReason: "Bukti transfer buram",
+              },
+            ],
+          }),
+        } as any;
+      }
+      return { ok: true, json: async () => ({}) } as any;
+    }) as any;
+
+    render(
+      <LoansTab
+        loans={[activeLoan]}
+        selectedLoan={activeLoan}
+        setSelectedLoan={() => {}}
+        schedule={[]}
+        scheduleLoading={false}
+        payments={[]}
+        paymentsLoading={false}
+        loadSchedule={() => {}}
+        setSchedule={() => {}}
+        portalToken="test-token"
+      />
+    );
+
+    await waitFor(() => {
+      expect(screen.getByText(/Bukti transfer buram/)).toBeTruthy();
+    });
+    expect(
+      screen.getByRole("button", { name: "Ajukan Ulang Pelunasan Dipercepat" })
+    ).toBeTruthy();
+  });
 });
