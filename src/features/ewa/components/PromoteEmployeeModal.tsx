@@ -9,6 +9,7 @@ import { apiFetch } from '../../../config';
 import { formatAmountInput, parseAmountInput } from '../../../utils/format';
 import { maskName, maskNip, maskEmail } from '../../../utils/privacyMask';
 import type { CompanyEmployee } from '../types';
+import { semanticColors } from '../../../design/tokens';
 
 interface PromoteEmployeeModalProps {
   isOpen: boolean;
@@ -120,7 +121,7 @@ export function PromoteEmployeeModal({
       style={{
         position: 'fixed',
         inset: 0,
-        backgroundColor: 'rgba(0,0,0,0.5)',
+        backgroundColor: semanticColors.overlayBackdrop,
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',

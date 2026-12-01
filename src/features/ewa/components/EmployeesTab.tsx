@@ -12,6 +12,7 @@ import { formatRp } from '../../../utils/format';
 import { maskName, maskNip, maskNik, maskEmail, maskAccountNumber } from '../../../utils/privacyMask';
 import { PromoteEmployeeModal } from './PromoteEmployeeModal';
 import type { CompanyEmployee } from '../types';
+import { semanticColors } from '../../../design/tokens';
 
 interface EmployeesTabProps {
   empTotal: number;
@@ -264,7 +265,7 @@ export function EmployeesTab({
             style={{
               padding: '10px 14px',
               borderRadius: 8,
-              backgroundColor: 'rgba(37, 99, 235, 0.08)',
+              backgroundColor: semanticColors.bgPrimarySubtle,
               border: '1px solid var(--color-primary-200)',
             }}
           >
