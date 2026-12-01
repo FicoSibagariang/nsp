@@ -1,7 +1,8 @@
 'use client';
 
 import { useState, useMemo, useEffect } from 'react';
-import { VStack, HStack } from '@astryxdesign/core/Layout';
+import { Layout, LayoutContent, LayoutFooter, VStack, HStack } from '@astryxdesign/core/Layout';
+import { DialogHeader } from '@astryxdesign/core/Dialog';
 import { Text, Heading } from '@astryxdesign/core/Text';
 import { Button } from '@astryxdesign/core/Button';
 import { DateInput } from '@astryxdesign/core/DateInput';
@@ -94,15 +95,19 @@ export function EarlySettlementDialog({
   };
 
   return (
-    <VStack gap={4} style={{ padding: '4px 0' }}>
-      <VStack gap={1}>
-        <Heading level={3}>Pelunasan Pinjaman Dipercepat</Heading>
-        <Text type="supporting" color="secondary">
-          Pelunasan sisa pokok sekaligus dengan penghapusan bunga sisa tenor yang belum berjalan.
-        </Text>
-      </VStack>
-
-      {/* Date & Method Inputs */}
+    <Layout
+      header={
+        <DialogHeader
+          title="Pelunasan Pinjaman Dipercepat"
+          subtitle="Pelunasan sisa pokok sekaligus dengan penghapusan bunga sisa tenor yang belum berjalan."
+          hasDivider
+          onOpenChange={() => onClose()}
+        />
+      }
+      content={
+        <LayoutContent padding={4}>
+          <VStack gap={4}>
+            {/* Date & Method Inputs */}
       <VStack gap={3}>
         <DateInput
           label="Tanggal Pelunasan"
@@ -260,21 +265,26 @@ export function EarlySettlementDialog({
           border: '1px solid var(--color-border-primary)',
         }}
       >
-        <Text type="supporting" color="secondary" size="sm">
-          Perhatian: Setelah pelunasan dipercepat diproses, pinjaman otomatis berstatus <strong>Lunas</strong>, seluruh sisa jadwal ditandai lunas, dan transaksi jurnal otomatis akan dibukukan ke buku besar.
-        </Text>
-      </div>
-
-      {/* Modal Actions */}
-      <HStack gap={2} hAlign="end" style={{ marginTop: '8px' }}>
-        <Button label="Batal" variant="secondary" onClick={onClose} isDisabled={isSubmitting} />
-        <Button
-          label={isSubmitting ? 'Memproses...' : 'Konfirmasi Pelunasan Dipercepat'}
-          variant="primary"
-          onClick={handleConfirm}
-          isDisabled={isSubmitting || isLoadingQuote || !quote}
-        />
-      </HStack>
-    </VStack>
+            <Text type="supporting" color="secondary" size="sm">
+              Perhatian: Setelah pelunasan dipercepat diproses, pinjaman otomatis berstatus <strong>Lunas</strong>, seluruh sisa jadwal ditandai lunas, dan transaksi jurnal otomatis akan dibukukan ke buku besar.
+            </Text>
+          </div>
+          </VStack>
+        </LayoutContent>
+      }
+      footer={
+        <LayoutFooter hasDivider padding={4}>
+          <HStack gap={2} hAlign="end">
+            <Button label="Batal" variant="secondary" onClick={onClose} isDisabled={isSubmitting} />
+            <Button
+              label={isSubmitting ? 'Memproses...' : 'Konfirmasi Pelunasan Dipercepat'}
+              variant="primary"
+              onClick={handleConfirm}
+              isDisabled={isSubmitting || isLoadingQuote || !quote}
+            />
+          </HStack>
+        </LayoutFooter>
+      }
+    />
   );
 }
