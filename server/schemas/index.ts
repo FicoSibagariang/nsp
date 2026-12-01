@@ -671,6 +671,23 @@ export const earlySettlementRequestRejectSchema = z.object({
   rejectionReason: z.string().min(1, "Alasan penolakan wajib diisi").transform(sanitize),
 });
 
+export const promoteEmployeesSchema = z.object({
+  items: z
+    .array(
+      z.object({
+        employeeId: z.union([z.string().min(1), z.number().int().positive()]).transform(String),
+        nik: z.string().transform(sanitize).optional().nullable(),
+      })
+    )
+    .min(1, "Pilih minimal satu karyawan")
+    .max(100, "Maksimal 100 karyawan per proses"),
+  joinDate: z.string().min(1, "Tanggal bergabung wajib diisi").transform(sanitize).optional(),
+  simpananPokok: z.coerce.number().min(0, "Simpanan pokok tidak boleh negatif").default(0),
+  simpananWajib: z.coerce.number().min(0, "Simpanan wajib tidak boleh negatif").default(0),
+  simpananSukarela: z.coerce.number().min(0, "Simpanan sukarela tidak boleh negatif").default(0),
+  reactivatePassive: z.boolean().default(true),
+});
+
 // ---------------------------------------------------------------------------
 // Feedback & Bug Reports
 // ---------------------------------------------------------------------------
