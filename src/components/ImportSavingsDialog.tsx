@@ -211,7 +211,7 @@ export function ImportSavingsDialogContent({
 
             {/* Messages */}
             {errorMsg && (
-              <Text type="supporting" style={{ color: 'var(--color-text-error)',  fontWeight: 600  }}>
+              <Text type="supporting" style={{ color: 'var(--color-text-critical)',  fontWeight: 600  }}>
                 ⚠️ {errorMsg}
               </Text>
             )}
@@ -231,7 +231,7 @@ export function ImportSavingsDialogContent({
                       Valid: {validRows.length}
                     </Text>
                     {invalidRows.length > 0 && (
-                      <Text type="supporting" style={{ color: 'var(--color-text-error)' }}>
+                      <Text type="supporting" style={{ color: 'var(--color-text-critical)' }}>
                         Error: {invalidRows.length}
                       </Text>
                     )}

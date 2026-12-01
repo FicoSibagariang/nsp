@@ -192,7 +192,7 @@ export const LoanAttachmentsModal: React.FC<LoanAttachmentsModalProps> = ({
       style={{
         position: 'fixed',
         inset: 0,
-        backgroundColor: 'rgba(0, 0, 0, 0.5)',
+        backgroundColor: 'var(--color-overlay-backdrop)',
         zIndex: 9999,
         display: 'flex',
         alignItems: 'center',
@@ -223,7 +223,7 @@ export const LoanAttachmentsModal: React.FC<LoanAttachmentsModalProps> = ({
             </HStack>
 
             {error && (
-              <Text type="supporting" style={{ color: 'var(--color-text-error)', fontWeight: 600 }}>
+              <Text type="supporting" style={{ color: 'var(--color-text-critical)', fontWeight: 600 }}>
                 ⚠️ {error}
               </Text>
             )}

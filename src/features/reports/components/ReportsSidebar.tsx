@@ -75,7 +75,7 @@ export function ReportsSidebar({
                     borderRadius: '6px',
                     border: 'none',
                     backgroundColor: isSelected ? 'var(--color-primary-500)' : 'transparent',
-                    color: isSelected ? '#ffffff' : 'var(--color-text-primary)',
+                    color: isSelected ? 'var(--color-text-on-primary)' : 'var(--color-text-primary)',
                     cursor: 'pointer',
                     fontWeight: isSelected ? 600 : 500,
                     fontSize: '14px',
@@ -83,7 +83,7 @@ export function ReportsSidebar({
                     display: 'flex',
                     alignItems: 'center',
                     gap: '8px',
-                    boxShadow: isSelected ? '0 1px 3px rgba(0, 0, 0, 0.15)' : 'none',
+                    boxShadow: isSelected ? 'var(--shadow-sm)' : 'none',
                   }}
                 >
                   <span>{item.icon}</span>

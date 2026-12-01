@@ -302,7 +302,7 @@ export default function LoansTemplate() {
               type="supporting"
               style={{
                 fontSize: '12px',
-                color: (item.totalAmount ?? item.amount) - (item.paidAmount || 0) > 0 ? 'var(--color-text-error)' : 'var(--color-text-success)',
+                color: (item.totalAmount ?? item.amount) - (item.paidAmount || 0) > 0 ? 'var(--color-text-critical)' : 'var(--color-text-success)',
               }}
             >
               Sisa: {formatRp(Math.max(0, (item.totalAmount ?? item.amount) - (item.paidAmount || 0)))}
@@ -340,7 +340,7 @@ export default function LoansTemplate() {
             {item.status === 'Ditolak' && (item.rejectionReason || (item as any).rejection_reason) && (
               <Text
                 type="supporting"
-                style={{ color: 'var(--color-text-error)',  fontSize: 11, wordBreak: 'break-word', maxWidth: 160  }}
+                style={{ color: 'var(--color-text-critical)',  fontSize: 11, wordBreak: 'break-word', maxWidth: 160  }}
               >
                 Alasan: {item.rejectionReason || (item as any).rejection_reason}
               </Text>

@@ -246,7 +246,7 @@ export function SavingsDepositsTab({ onMutationSuccess, pendingCount = 0 }: Savi
 
         return (
           <VStack gap={0}>
-            <Text type="supporting" style={{ color: 'var(--color-text-error)' }} weight="medium">
+            <Text type="supporting" style={{ color: 'var(--color-text-critical)' }} weight="medium">
               ✗ Ditolak
             </Text>
             {item.rejectionReason && (

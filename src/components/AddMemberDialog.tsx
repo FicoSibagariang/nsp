@@ -180,7 +180,7 @@ export function AddMemberDialogContent({
                       placeholder="Contoh: Budi Santoso"
                     />
                     {errors.name && (
-                      <Text type="supporting" style={{ color: 'var(--color-text-error)' }}>
+                      <Text type="supporting" style={{ color: 'var(--color-text-critical)' }}>
                         {errors.name.message}
                       </Text>
                     )}
@@ -201,7 +201,7 @@ export function AddMemberDialogContent({
                       type="text"
                     />
                     {errors.nik && (
-                      <Text type="supporting" style={{ color: 'var(--color-text-error)' }}>
+                      <Text type="supporting" style={{ color: 'var(--color-text-critical)' }}>
                         {errors.nik.message}
                       </Text>
                     )}
@@ -230,7 +230,7 @@ export function AddMemberDialogContent({
                       type="text"
                     />
                     {errors.phone && (
-                      <Text type="supporting" style={{ color: 'var(--color-text-error)' }}>
+                      <Text type="supporting" style={{ color: 'var(--color-text-critical)' }}>
                         {errors.phone.message}
                       </Text>
                     )}
@@ -250,7 +250,7 @@ export function AddMemberDialogContent({
                       width="100%"
                     />
                     {errors.role && (
-                      <Text type="supporting" style={{ color: 'var(--color-text-error)' }}>
+                      <Text type="supporting" style={{ color: 'var(--color-text-critical)' }}>
                         {errors.role.message}
                       </Text>
                     )}
@@ -268,7 +268,7 @@ export function AddMemberDialogContent({
                       onChange={field.onChange}
                     />
                     {errors.joinDate && (
-                      <Text type="supporting" style={{ color: 'var(--color-text-error)' }}>
+                      <Text type="supporting" style={{ color: 'var(--color-text-critical)' }}>
                         {errors.joinDate.message}
                       </Text>
                     )}
@@ -289,7 +289,7 @@ export function AddMemberDialogContent({
                       description="Pemisah ribuan ditambahkan otomatis"
                     />
                     {errors.deposit && (
-                      <Text type="supporting" style={{ color: 'var(--color-text-error)' }}>
+                      <Text type="supporting" style={{ color: 'var(--color-text-critical)' }}>
                         {errors.deposit.message}
                       </Text>
                     )}
@@ -327,7 +327,7 @@ export function AddMemberDialogContent({
                         description="Harus sama dengan email Google jika login dengan Google"
                       />
                       {errors.email && (
-                        <Text type="supporting" style={{ color: 'var(--color-text-error)' }}>
+                        <Text type="supporting" style={{ color: 'var(--color-text-critical)' }}>
                           {errors.email.message}
                         </Text>
                       )}
@@ -347,7 +347,7 @@ export function AddMemberDialogContent({
                         type="password"
                       />
                       {errors.password && (
-                        <Text type="supporting" style={{ color: 'var(--color-text-error)' }}>
+                        <Text type="supporting" style={{ color: 'var(--color-text-critical)' }}>
                           {errors.password.message}
                         </Text>
                       )}
@@ -367,7 +367,7 @@ export function AddMemberDialogContent({
                         type="password"
                       />
                       {errors.passwordConfirm && (
-                        <Text type="supporting" style={{ color: 'var(--color-text-error)' }}>
+                        <Text type="supporting" style={{ color: 'var(--color-text-critical)' }}>
                           {errors.passwordConfirm.message}
                         </Text>
                       )}

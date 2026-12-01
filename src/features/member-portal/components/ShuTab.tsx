@@ -83,8 +83,8 @@ export const ShuTab: React.FC<ShuTabProps> = ({
 
   if (shuError) {
     return (
-      <Card style={{ padding: 16, borderColor: 'var(--color-danger-500)' }}>
-        <Text style={{ color: 'var(--color-text-error)' }}>{shuError}</Text>
+      <Card style={{ padding: 16, borderColor: 'var(--color-critical-500)' }}>
+        <Text style={{ color: 'var(--color-text-critical)' }}>{shuError}</Text>
       </Card>
     );
   }
@@ -100,7 +100,7 @@ export const ShuTab: React.FC<ShuTabProps> = ({
                 width: 42,
                 height: 42,
                 borderRadius: '50%',
-                backgroundColor: 'rgba(59, 130, 246, 0.1)',
+                backgroundColor: 'var(--color-background-primary-subtle)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
@@ -177,7 +177,7 @@ export const ShuTab: React.FC<ShuTabProps> = ({
           style={{
             padding: 20,
             border: '2px solid var(--color-primary-500)',
-            backgroundColor: 'rgba(59, 130, 246, 0.03)',
+            backgroundColor: 'var(--color-background-primary-subtle)',
           }}
         >
           <VStack gap={3}>

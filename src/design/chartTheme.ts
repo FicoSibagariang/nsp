@@ -19,15 +19,15 @@ export const chartColors = {
   simpanan: semanticColors.dataBlue,
   pinjaman: semanticColors.dataOrange,
   success: semanticColors.success,
-  error: semanticColors.error,
+  error: semanticColors.critical,
 
   // Chart UI elements
-  grid: 'var(--color-border, rgba(5, 54, 89, 0.1))',
-  axis: 'var(--color-text-secondary)',
+  grid: semanticColors.borderPrimary,
+  axis: semanticColors.textSecondary,
   tooltip: {
-    background: 'var(--color-background-primary)',
-    border: 'var(--color-border-primary)',
-    text: 'var(--color-text-primary)',
+    background: semanticColors.bgPrimary,
+    border: semanticColors.borderPrimary,
+    text: semanticColors.textPrimary,
   },
 };
 
@@ -66,7 +66,7 @@ export function getThemedTooltipProps() {
     contentStyle: {
       backgroundColor: chartColors.tooltip.background,
       border: `1px solid ${chartColors.tooltip.border}`,
-      borderRadius: '6px',
+      borderRadius: 'var(--radius-md)',
       color: chartColors.tooltip.text,
     },
   };

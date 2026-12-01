@@ -63,7 +63,7 @@ export function RejectSavingsWithdrawalDialogContent({
           </HStack>
           <HStack justify="between" vAlign="center">
             <Text type="supporting" color="secondary">Nominal Penarikan:</Text>
-            <Text type="body" weight="bold" style={{ color: 'var(--color-text-error)' }}>{formatRp(withdrawal.amount)}</Text>
+            <Text type="body" weight="bold" style={{ color: 'var(--color-text-critical)' }}>{formatRp(withdrawal.amount)}</Text>
           </HStack>
         </VStack>
 
@@ -94,7 +94,7 @@ export function RejectSavingsWithdrawalDialogContent({
             required
           />
           {error && (
-            <Text type="supporting" style={{ color: 'var(--color-text-error)',  fontSize: 12  }}>
+            <Text type="supporting" style={{ color: 'var(--color-text-critical)',  fontSize: 12  }}>
               {error}
             </Text>
           )}

@@ -41,7 +41,7 @@ export function FinancialStatementsReport({
         </Text>
         <table style={{ width: '100%', borderCollapse: 'collapse', marginTop: '10px' }}>
           <thead>
-            <tr style={{ borderBottom: '2px solid var(--color-border)', textAlign: 'left' }}>
+            <tr style={{ borderBottom: '2px solid var(--color-border-primary)', textAlign: 'left' }}>
               <th style={{ padding: '12px 8px', fontWeight: 600 }}>Pos Transaksi Arus Kas</th>
               <th style={{ padding: '12px 8px', fontWeight: 600, textAlign: 'right' }}>
                 Total Nominal
@@ -108,7 +108,7 @@ export function FinancialStatementsReport({
                   )}
                   <tr
                     style={{
-                      borderBottom: '1px solid var(--color-border)',
+                      borderBottom: '1px solid var(--color-border-primary)',
                       fontWeight: 600,
                       backgroundColor: 'var(--color-background-subtle)',
                     }}
@@ -135,7 +135,7 @@ export function FinancialStatementsReport({
 
             <tr
               style={{
-                borderBottom: '2px solid var(--color-border)',
+                borderBottom: '2px solid var(--color-border-primary)',
                 backgroundColor: 'var(--color-background-secondary)',
                 fontWeight: 700,
                 fontSize: '15px',
@@ -167,7 +167,7 @@ export function FinancialStatementsReport({
         </Text>
         <table style={{ width: '100%', borderCollapse: 'collapse', marginTop: '10px' }}>
           <thead>
-            <tr style={{ borderBottom: '2px solid var(--color-border)', textAlign: 'left' }}>
+            <tr style={{ borderBottom: '2px solid var(--color-border-primary)', textAlign: 'left' }}>
               <th style={{ padding: '12px 8px', fontWeight: 600 }}>Kode Akun</th>
               <th style={{ padding: '12px 8px', fontWeight: 600 }}>Nama Akun</th>
               <th style={{ padding: '12px 8px', fontWeight: 600, textAlign: 'right' }}>Saldo</th>
@@ -217,7 +217,7 @@ export function FinancialStatementsReport({
                 </td>
               </tr>
             )}
-            <tr style={{ borderBottom: '1px solid var(--color-border)', fontWeight: 600 }}>
+            <tr style={{ borderBottom: '1px solid var(--color-border-primary)', fontWeight: 600 }}>
               <td colSpan={2} style={{ padding: '12px 8px', textAlign: 'right' }}>
                 Total Pendapatan
               </td>
@@ -275,7 +275,7 @@ export function FinancialStatementsReport({
                 </td>
               </tr>
             )}
-            <tr style={{ borderBottom: '1px solid var(--color-border)', fontWeight: 600 }}>
+            <tr style={{ borderBottom: '1px solid var(--color-border-primary)', fontWeight: 600 }}>
               <td colSpan={2} style={{ padding: '12px 8px', textAlign: 'right' }}>
                 Total Beban
               </td>
@@ -292,7 +292,7 @@ export function FinancialStatementsReport({
 
             <tr
               style={{
-                borderBottom: '2px solid var(--color-border)',
+                borderBottom: '2px solid var(--color-border-primary)',
                 backgroundColor: 'var(--color-background-subtle)',
                 fontWeight: 600,
               }}
@@ -342,7 +342,7 @@ export function FinancialStatementsReport({
             style={{
               display: 'flex',
               flexDirection: 'column',
-              border: '1px solid var(--color-border)',
+              border: '1px solid var(--color-border-primary)',
               borderRadius: '6px',
               overflow: 'hidden',
               backgroundColor: 'var(--color-background-primary)',
@@ -353,7 +353,7 @@ export function FinancialStatementsReport({
                 <tr
                   style={{
                     backgroundColor: 'var(--color-background-secondary)',
-                    borderBottom: '2px solid var(--color-border)',
+                    borderBottom: '2px solid var(--color-border-primary)',
                     textAlign: 'left',
                   }}
                 >
@@ -371,7 +371,7 @@ export function FinancialStatementsReport({
                 </tr>
                 <tr
                   style={{
-                    borderBottom: '1px solid var(--color-border)',
+                    borderBottom: '1px solid var(--color-border-primary)',
                     fontSize: '12px',
                     color: 'var(--color-text-secondary)',
                     textAlign: 'left',
@@ -432,7 +432,7 @@ export function FinancialStatementsReport({
             <div
               style={{
                 marginTop: 'auto',
-                borderTop: '2px solid var(--color-border)',
+                borderTop: '2px solid var(--color-border-primary)',
                 backgroundColor: 'var(--color-background-subtle)',
                 padding: '10px 10px',
                 display: 'flex',
@@ -454,7 +454,7 @@ export function FinancialStatementsReport({
             style={{
               display: 'flex',
               flexDirection: 'column',
-              border: '1px solid var(--color-border)',
+              border: '1px solid var(--color-border-primary)',
               borderRadius: '6px',
               overflow: 'hidden',
               backgroundColor: 'var(--color-background-primary)',
@@ -465,7 +465,7 @@ export function FinancialStatementsReport({
                 <tr
                   style={{
                     backgroundColor: 'var(--color-background-secondary)',
-                    borderBottom: '2px solid var(--color-border)',
+                    borderBottom: '2px solid var(--color-border-primary)',
                     textAlign: 'left',
                   }}
                 >
@@ -483,7 +483,7 @@ export function FinancialStatementsReport({
                 </tr>
                 <tr
                   style={{
-                    borderBottom: '1px solid var(--color-border)',
+                    borderBottom: '1px solid var(--color-border-primary)',
                     fontSize: '12px',
                     color: 'var(--color-text-secondary)',
                     textAlign: 'left',
@@ -554,7 +554,7 @@ export function FinancialStatementsReport({
                 )}
                 <tr
                   style={{
-                    borderBottom: '1px solid var(--color-border)',
+                    borderBottom: '1px solid var(--color-border-primary)',
                     fontWeight: 600,
                     fontSize: '12px',
                     backgroundColor: 'var(--color-background-primary)',
@@ -629,7 +629,7 @@ export function FinancialStatementsReport({
                 )}
                 <tr
                   style={{
-                    borderBottom: '1px solid var(--color-border)',
+                    borderBottom: '1px solid var(--color-border-primary)',
                     fontWeight: 600,
                     fontSize: '12px',
                     backgroundColor: 'var(--color-background-primary)',
@@ -649,7 +649,7 @@ export function FinancialStatementsReport({
             <div
               style={{
                 marginTop: 'auto',
-                borderTop: '2px solid var(--color-border)',
+                borderTop: '2px solid var(--color-border-primary)',
                 backgroundColor: 'var(--color-background-subtle)',
                 padding: '10px 10px',
                 display: 'flex',

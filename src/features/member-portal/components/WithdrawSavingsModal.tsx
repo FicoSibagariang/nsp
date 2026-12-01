@@ -119,7 +119,7 @@ export const WithdrawSavingsModal: React.FC<WithdrawSavingsModalProps> = ({
         </VStack>
 
         {withdrawError && (
-          <Text type="supporting" style={{ color: 'var(--color-text-error)', fontWeight: 600 }}>
+          <Text type="supporting" style={{ color: 'var(--color-text-critical)', fontWeight: 600 }}>
             ⚠️ {withdrawError}
           </Text>
         )}

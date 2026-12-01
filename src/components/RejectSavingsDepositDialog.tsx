@@ -80,7 +80,7 @@ export function RejectSavingsDepositDialogContent({
           </HStack>
           <HStack justify="between" vAlign="center">
             <Text type="supporting" color="secondary">Nominal Setoran:</Text>
-            <Text type="body" weight="bold" style={{ color: 'var(--color-text-error)' }}>{formatRp(deposit.amount)}</Text>
+            <Text type="body" weight="bold" style={{ color: 'var(--color-text-critical)' }}>{formatRp(deposit.amount)}</Text>
           </HStack>
         </VStack>
 
@@ -111,7 +111,7 @@ export function RejectSavingsDepositDialogContent({
             required
           />
           {error && (
-            <Text type="supporting" style={{ color: 'var(--color-text-error)',  fontSize: 12  }}>
+            <Text type="supporting" style={{ color: 'var(--color-text-critical)',  fontSize: 12  }}>
               {error}
             </Text>
           )}

@@ -528,7 +528,7 @@ export const FeedbackSettings: React.FC<FeedbackSettingsProps> = ({ hideHeader =
             alignItems: 'center',
             justifyContent: 'center',
             padding: '16px',
-            backgroundColor: 'rgba(0, 0, 0, 0.55)',
+            backgroundColor: 'var(--color-overlay-backdrop)',
             backdropFilter: 'blur(3px)',
           }}
         >
@@ -542,7 +542,7 @@ export const FeedbackSettings: React.FC<FeedbackSettingsProps> = ({ hideHeader =
               backgroundColor: 'var(--color-background-primary)',
               color: 'var(--color-text-primary)',
               borderRadius: '16px',
-              boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.2)',
+              boxShadow: 'var(--shadow-modal)',
               border: '1px solid var(--color-border-primary)',
               overflow: 'hidden',
             }}
@@ -660,7 +660,7 @@ export const FeedbackSettings: React.FC<FeedbackSettingsProps> = ({ hideHeader =
                       overflow: 'hidden',
                       border: '1px solid var(--color-border-primary)',
                       maxHeight: '220px',
-                      backgroundColor: '#000',
+                      backgroundColor: 'var(--color-surface-media)',
                     }}
                   >
                     <img
@@ -788,7 +788,7 @@ export const FeedbackSettings: React.FC<FeedbackSettingsProps> = ({ hideHeader =
             position: 'fixed',
             inset: 0,
             zIndex: 10000,
-            backgroundColor: 'rgba(0, 0, 0, 0.85)',
+            backgroundColor: 'var(--color-overlay-scrim)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -804,8 +804,8 @@ export const FeedbackSettings: React.FC<FeedbackSettingsProps> = ({ hideHeader =
               maxHeight: '90vh',
               borderRadius: '12px',
               overflow: 'hidden',
-              boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.5)',
-              backgroundColor: '#000',
+              boxShadow: 'var(--shadow-lightbox)',
+              backgroundColor: 'var(--color-surface-media)',
             }}
           >
             <button
@@ -815,8 +815,8 @@ export const FeedbackSettings: React.FC<FeedbackSettingsProps> = ({ hideHeader =
                 position: 'absolute',
                 top: '12px',
                 right: '12px',
-                backgroundColor: 'rgba(0, 0, 0, 0.6)',
-                color: '#fff',
+                backgroundColor: 'var(--color-overlay-surface)',
+                color: 'var(--color-text-inverse)',
                 border: 'none',
                 borderRadius: '50%',
                 width: '32px',

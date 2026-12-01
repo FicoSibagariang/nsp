@@ -119,7 +119,7 @@ export const SavingsTab: React.FC<SavingsTabProps> = ({
       renderCell: (i) => {
         if (i.status === 'Ditolak' && i.rejectionReason) {
           return (
-            <Text type="supporting" style={{ color: 'var(--color-text-error)' }}>
+            <Text type="supporting" style={{ color: 'var(--color-text-critical)' }}>
               Alasan ditolak: {i.rejectionReason}
             </Text>
           );
@@ -218,7 +218,7 @@ export const SavingsTab: React.FC<SavingsTabProps> = ({
       renderCell: (i) => {
         if (i.status === 'Ditolak' && i.rejectionReason) {
           return (
-            <Text type="supporting" style={{ color: 'var(--color-text-error)' }}>
+            <Text type="supporting" style={{ color: 'var(--color-text-critical)' }}>
               Alasan ditolak: {i.rejectionReason}
             </Text>
           );

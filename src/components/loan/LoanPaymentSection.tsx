@@ -18,6 +18,7 @@ import { useToast } from '@astryxdesign/core/Toast';
 import { api, ApiError } from '../../services/api';
 import { formatAmountInput, formatRp, parseAmountInput } from '../../utils/format';
 import { EarlySettlementDialog } from './EarlySettlementDialog';
+import { semanticColors } from '../../design/tokens';
 
 interface Payment extends Record<string, unknown> {
   id: string;
@@ -191,7 +192,7 @@ export function LoanPaymentSection({
           <VStack gap={0}>
             <Text type="body">{item.method || 'Transfer'}</Text>
             {item.paymentType === 'early_settlement' && (
-              <Text type="supporting" size="sm" weight="bold" style={{ color: '#16a34a' }}>
+              <Text type="supporting" size="sm" weight="bold" style={{ color: semanticColors.textSuccess }}>
                 Pelunasan Dipercepat
               </Text>
             )}
@@ -248,13 +249,13 @@ export function LoanPaymentSection({
           style={{
             padding: '14px 16px',
             borderRadius: '8px',
-            backgroundColor: 'rgba(34, 197, 94, 0.08)',
-            border: '1px solid rgba(34, 197, 94, 0.3)',
+            backgroundColor: semanticColors.bgSuccessSubtle,
+            border: `1px solid ${semanticColors.borderSuccess}`,
           }}
         >
           <HStack hAlign="between" vAlign="center" wrap="wrap" gap={3}>
             <VStack gap={1}>
-              <Text type="body" weight="bold" style={{ color: '#16a34a' }}>
+              <Text type="body" weight="bold" style={{ color: semanticColors.textSuccess }}>
                 Pinjaman Telah Dilunasi Dipercepat
               </Text>
               <Text type="supporting" color="secondary" size="sm">
@@ -269,7 +270,7 @@ export function LoanPaymentSection({
               {Boolean(waivedInterestAmount && waivedInterestAmount > 0) && (
                 <VStack gap={0} hAlign="end">
                   <Text type="supporting" size="sm" color="secondary">Bunga Dihapuskan</Text>
-                  <Text type="body" weight="semibold" style={{ color: '#16a34a' }}>
+                  <Text type="body" weight="semibold" style={{ color: semanticColors.textSuccess }}>
                     {formatRp(waivedInterestAmount!)}
                   </Text>
                 </VStack>

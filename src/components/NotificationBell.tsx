@@ -21,6 +21,7 @@ import {
 } from '@heroicons/react/24/outline';
 import type { PendingActionsData, PendingActionDetailItem } from '@shared/types';
 import { formatDate } from '../utils/format';
+import { semanticColors, shadows } from '../design/tokens';
 
 interface NotificationBellProps {
   pendingActions: PendingActionsData | null;
@@ -69,22 +70,22 @@ function getItemColors(severity: PendingActionDetailItem['severity']) {
   switch (severity) {
     case 'critical':
       return {
-        bg: 'rgba(239, 68, 68, 0.1)',
+        bg: semanticColors.bgCriticalSubtle,
         color: 'var(--color-critical-500)',
-        border: 'rgba(239, 68, 68, 0.2)',
+        border: semanticColors.borderCritical,
       };
     case 'warning':
       return {
-        bg: 'rgba(245, 158, 11, 0.1)',
+        bg: semanticColors.bgWarningSubtle,
         color: 'var(--color-warning-500)',
-        border: 'rgba(245, 158, 11, 0.2)',
+        border: semanticColors.borderWarning,
       };
     case 'info':
     default:
       return {
-        bg: 'rgba(59, 130, 246, 0.1)',
+        bg: semanticColors.bgPrimarySubtle,
         color: 'var(--color-primary-500)',
-        border: 'rgba(59, 130, 246, 0.2)',
+        border: semanticColors.borderInfo,
       };
   }
 }
@@ -127,8 +128,8 @@ export function NotificationBell({
         maxWidth: 'calc(100vw - 24px)',
         backgroundColor: 'var(--color-background-primary)',
         borderRadius: '12px',
-        boxShadow: '0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 8px 10px -6px rgba(0, 0, 0, 0.1)',
-        border: '1px solid var(--color-border-primary, rgba(0, 0, 0, 0.1))',
+        boxShadow: shadows.lg,
+        border: '1px solid var(--color-border-primary)',
         display: 'flex',
         flexDirection: 'column',
         overflow: 'hidden',
@@ -138,7 +139,7 @@ export function NotificationBell({
       <div
         style={{
           padding: '14px 16px',
-          borderBottom: '1px solid var(--color-border-primary, rgba(0, 0, 0, 0.08))',
+          borderBottom: '1px solid var(--color-border-primary)',
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'center',
@@ -242,7 +243,7 @@ export function NotificationBell({
                   }}
                   style={{
                     padding: '12px 16px',
-                    borderBottom: '1px solid var(--color-border-primary, rgba(0, 0, 0, 0.05))',
+                    borderBottom: '1px solid var(--color-border-primary)',
                     display: 'flex',
                     alignItems: 'flex-start',
                     gap: '12px',
@@ -251,7 +252,7 @@ export function NotificationBell({
                   }}
                   onMouseEnter={(e) => {
                     e.currentTarget.style.backgroundColor =
-                      'var(--color-background-secondary, rgba(0, 0, 0, 0.04))';
+                      'var(--color-background-secondary)';
                   }}
                   onMouseLeave={(e) => {
                     e.currentTarget.style.backgroundColor = 'transparent';
@@ -310,8 +311,8 @@ export function NotificationBell({
       <div
         style={{
           padding: '10px 16px',
-          borderTop: '1px solid var(--color-border-primary, rgba(0, 0, 0, 0.08))',
-          backgroundColor: 'var(--color-background-secondary, rgba(0, 0, 0, 0.02))',
+          borderTop: '1px solid var(--color-border-primary)',
+          backgroundColor: 'var(--color-background-secondary)',
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'center',
@@ -374,7 +375,7 @@ export function NotificationBell({
               backgroundColor: hasCritical
                 ? 'var(--color-critical-500)'
                 : 'var(--color-warning-500)',
-              color: '#ffffff',
+              color: semanticColors.textOnPrimary,
               fontSize: '10px',
               fontWeight: 700,
               display: 'flex',

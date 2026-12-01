@@ -256,7 +256,7 @@ export function LoanScheduleTable({
           <Text
             type="supporting"
             color={principalMismatch ? undefined : 'secondary'}
-            style={principalMismatch ? { color: 'var(--color-text-error)' } : undefined}
+            style={principalMismatch ? { color: 'var(--color-text-critical)' } : undefined}
           >
             Jumlah pokok semua baris harus = plafon ({formatRp(pokok)}). Saat ini:{' '}
             {formatRp(draftPrincipalSum)} · Total biaya admin: {formatRp(draftAdminSum)}
@@ -326,7 +326,7 @@ export function LoanScheduleTable({
                   style={{
                     borderTop: '2px solid var(--color-border-primary)',
                     fontWeight: 600,
-                    backgroundColor: 'var(--color-background-secondary, #f9fafb)',
+                    backgroundColor: 'var(--color-background-secondary)',
                   }}
                 >
                   <td colSpan={2} style={{ padding: '8px 4px', textAlign: 'left' }}>
@@ -336,7 +336,7 @@ export function LoanScheduleTable({
                     style={{
                       padding: '8px 4px',
                       textAlign: 'left',
-                      color: principalMismatch ? 'var(--color-text-error)' : undefined,
+                      color: principalMismatch ? 'var(--color-text-critical)' : undefined,
                     }}
                   >
                     {formatRp(draftPrincipalSum)}
@@ -415,7 +415,7 @@ export function LoanScheduleTable({
                 style={{
                   borderTop: '2px solid var(--color-border-primary)',
                   fontWeight: 600,
-                  backgroundColor: 'var(--color-background-secondary, #f9fafb)',
+                  backgroundColor: 'var(--color-background-secondary)',
                 }}
               >
                 <td colSpan={2} style={{ padding: '8px 4px', textAlign: 'left' }}>

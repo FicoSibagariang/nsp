@@ -14,6 +14,7 @@ import { api, ApiError } from '../../services/api';
 import { useApiQuery } from '../../hooks/useApiQuery';
 import { formatRp } from '../../utils/format';
 import type { EarlySettlementQuote } from '@shared/types';
+import { semanticColors } from '../../design/tokens';
 
 function todayIsoDate(): string {
   return new Date().toISOString().split('T')[0];
@@ -160,7 +161,7 @@ export function EarlySettlementDialog({
             <Spinner size="md" />
           </Center>
         ) : quoteError ? (
-          <Text type="body" style={{ color: 'var(--color-text-error)' }}>
+          <Text type="body" style={{ color: 'var(--color-text-critical)' }}>
             Gagal memuat rincian pelunasan: {String(quoteError)}
           </Text>
         ) : quote ? (
@@ -177,10 +178,10 @@ export function EarlySettlementDialog({
 
             {quote.lateFeeAmount > 0 && (
               <HStack hAlign="between" style={{ width: '100%' }}>
-                <Text type="body" style={{ color: 'var(--color-text-error)' }}>
+                <Text type="body" style={{ color: 'var(--color-text-critical)' }}>
                   Denda Keterlambatan ({quote.overdueInstallmentsCount} periode jatuh tempo)
                 </Text>
-                <Text type="body" weight="semibold" style={{ color: 'var(--color-text-error)' }}>
+                <Text type="body" weight="semibold" style={{ color: 'var(--color-text-critical)' }}>
                   {formatRp(quote.lateFeeAmount)}
                 </Text>
               </HStack>
@@ -202,22 +203,22 @@ export function EarlySettlementDialog({
                 marginBottom: '6px',
                 padding: '10px 14px',
                 borderRadius: '6px',
-                backgroundColor: 'rgba(34, 197, 94, 0.1)',
-                border: '1px solid rgba(34, 197, 94, 0.3)',
+                backgroundColor: semanticColors.bgSuccessSubtle,
+                border: `1px solid ${semanticColors.borderSuccess}`,
                 display: 'flex',
                 justifyContent: 'space-between',
                 alignItems: 'center',
               }}
             >
               <VStack gap={0}>
-                <Text type="body" weight="bold" style={{ color: '#16a34a' }}>
+                <Text type="body" weight="bold" style={{ color: semanticColors.textSuccess }}>
                   Hemat Bunga Sisa Tenor
                 </Text>
-                <Text type="supporting" size="sm" style={{ color: '#15803d' }}>
+                <Text type="supporting" size="sm" style={{ color: semanticColors.successStrong }}>
                   {quote.futureInstallmentsCount} angsuran masa depan dihapuskan bunganya
                 </Text>
               </VStack>
-              <Text type="body" weight="bold" style={{ color: '#16a34a' }}>
+              <Text type="body" weight="bold" style={{ color: semanticColors.textSuccess }}>
                 - {formatRp(quote.waivedInterestAmount)}
               </Text>
             </div>

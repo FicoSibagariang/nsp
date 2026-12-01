@@ -31,7 +31,7 @@ export function MemberAccountsReport({
         </Text>
         <table style={{ width: '100%', borderCollapse: 'collapse', marginTop: '10px' }}>
           <thead>
-            <tr style={{ borderBottom: '2px solid var(--color-border)', textAlign: 'left' }}>
+            <tr style={{ borderBottom: '2px solid var(--color-border-primary)', textAlign: 'left' }}>
               <th style={{ padding: '12px 8px', fontWeight: 600 }}>Nama Anggota</th>
               <th style={{ padding: '12px 8px', fontWeight: 600, textAlign: 'right' }}>
                 Pokok Pinjaman
@@ -91,7 +91,7 @@ export function MemberAccountsReport({
             )}
             <tr
               style={{
-                borderBottom: '2px solid var(--color-border)',
+                borderBottom: '2px solid var(--color-border-primary)',
                 backgroundColor: 'var(--color-background-secondary)',
                 fontWeight: 600,
               }}
@@ -119,7 +119,7 @@ export function MemberAccountsReport({
         <Text type="body">Rincian simpanan (Pokok, Wajib, Sukarela) per anggota koperasi.</Text>
         <table style={{ width: '100%', borderCollapse: 'collapse', marginTop: '10px' }}>
           <thead>
-            <tr style={{ borderBottom: '2px solid var(--color-border)', textAlign: 'left' }}>
+            <tr style={{ borderBottom: '2px solid var(--color-border-primary)', textAlign: 'left' }}>
               <th style={{ padding: '12px 8px', fontWeight: 600 }}>Nama Anggota</th>
               <th style={{ padding: '12px 8px', fontWeight: 600, textAlign: 'right' }}>Pokok</th>
               <th style={{ padding: '12px 8px', fontWeight: 600, textAlign: 'right' }}>Wajib</th>
@@ -167,7 +167,7 @@ export function MemberAccountsReport({
             )}
             <tr
               style={{
-                borderBottom: '2px solid var(--color-border)',
+                borderBottom: '2px solid var(--color-border-primary)',
                 backgroundColor: 'var(--color-background-secondary)',
                 fontWeight: 600,
               }}

@@ -36,7 +36,7 @@ const COLUMN_MIN_WIDTH = 240;
 // band; padding keeps it off the surface edges.
 const pageStyle: CSSProperties = {
   minHeight: '100%',
-  backgroundColor: 'var(--color-background-body)',
+  backgroundColor: 'var(--color-background-primary)',
   padding: 'var(--spacing-6)',
 };
 const cardWrap: CSSProperties = {

@@ -102,13 +102,13 @@ export const ReportsTab: React.FC<ReportsTabProps> = ({
           <Card style={{ padding: 16 }}>
             <VStack gap={1}>
               <Text type="supporting">Total Kas Keluar (Outflow)</Text>
-              <Heading level={3} style={{ color: 'var(--color-text-error)' }}>{formatRp(cashflowData?.totalOutflow || 0)}</Heading>
+              <Heading level={3} style={{ color: 'var(--color-text-critical)' }}>{formatRp(cashflowData?.totalOutflow || 0)}</Heading>
             </VStack>
           </Card>
           <Card style={{ padding: 16 }}>
             <VStack gap={1}>
               <Text type="supporting">Arus Kas Bersih (Net Cash)</Text>
-              <Heading level={3} style={{ color: (cashflowData?.netCashFlow || 0) >= 0 ? 'var(--color-text-success)' : 'var(--color-text-error)' }}>
+              <Heading level={3} style={{ color: (cashflowData?.netCashFlow || 0) >= 0 ? 'var(--color-text-success)' : 'var(--color-text-critical)' }}>
                 {formatRp(cashflowData?.netCashFlow || 0)}
               </Heading>
             </VStack>
@@ -143,12 +143,12 @@ export const ReportsTab: React.FC<ReportsTabProps> = ({
 
               {/* Outflow List */}
               <VStack gap={2}>
-                <Text type="supporting" weight="semibold" style={{ color: 'var(--color-text-error)' }}>Pengeluaran Kas (Outflow):</Text>
+                <Text type="supporting" weight="semibold" style={{ color: 'var(--color-text-critical)' }}>Pengeluaran Kas (Outflow):</Text>
                 {cashflowData?.outflows && cashflowData.outflows.length > 0 ? (
                   cashflowData.outflows.map((item: any, idx: number) => (
                     <HStack key={idx} justify="between" style={{ padding: '6px 0', borderBottom: '1px solid var(--color-border-primary)' }}>
                       <Text type="supporting">{item.label}</Text>
-                      <Text type="body" weight="medium" style={{ color: 'var(--color-text-error)' }}>-{formatRp(item.total)}</Text>
+                      <Text type="body" weight="medium" style={{ color: 'var(--color-text-critical)' }}>-{formatRp(item.total)}</Text>
                     </HStack>
                   ))
                 ) : (
