@@ -197,12 +197,12 @@ function EarlySettlementSimulationCard({
                 marginTop: '6px',
                 padding: '10px 14px',
                 borderRadius: '6px',
-                backgroundColor: 'rgba(245, 158, 11, 0.1)',
-                border: '1px solid rgba(245, 158, 11, 0.35)',
+                backgroundColor: semanticColors.bgWarningSubtle,
+                border: `1px solid ${semanticColors.borderWarning}`,
               }}
             >
               <VStack gap={1}>
-                <Text type="supporting" weight="bold" style={{ color: '#b45309' }}>
+                <Text type="supporting" weight="bold" style={{ color: semanticColors.textWarning }}>
                   ⏳ Pengajuan Pelunasan Dipercepat Menunggu Verifikasi Bendahara
                 </Text>
                 <Text type="supporting" size="sm" color="secondary">
@@ -218,8 +218,8 @@ function EarlySettlementSimulationCard({
                   style={{
                     padding: '10px 14px',
                     borderRadius: '6px',
-                    backgroundColor: 'rgba(239, 68, 68, 0.08)',
-                    border: '1px solid rgba(239, 68, 68, 0.3)',
+                    backgroundColor: semanticColors.bgCriticalSubtle,
+                    border: `1px solid ${semanticColors.borderCritical}`,
                   }}
                 >
                   <VStack gap={1}>

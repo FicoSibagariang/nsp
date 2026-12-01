@@ -14,6 +14,7 @@ import { getAuthenticatedFileUrl } from '../../utils/fileUrl';
 import { useDemoMode } from '../../contexts/DemoModeContextDef';
 import { maskName } from '../../utils/privacyMask';
 import type { EarlySettlementRequestRow, EarlySettlementQuote } from '@shared/types';
+import { semanticColors } from '../../design/tokens';
 
 interface ApproveProps {
   request: EarlySettlementRequestRow;
@@ -149,7 +150,7 @@ export function ApproveEarlySettlementRequestDialogContent({
           </HStack>
           <HStack justify="between" vAlign="center">
             <Text type="supporting" color="secondary">Hemat Bunga (Pengajuan):</Text>
-            <Text type="body" weight="semibold" style={{ color: '#16a34a' }}>
+            <Text type="body" weight="semibold" style={{ color: semanticColors.textSuccess }}>
               {formatRp(request.waivedInterestAmount)}
             </Text>
           </HStack>
@@ -170,7 +171,7 @@ export function ApproveEarlySettlementRequestDialogContent({
           </HStack>
 
           {actualQuote && quoteDiff !== 0 && (
-            <Text type="supporting" size="sm" style={{ color: '#b45309' }}>
+            <Text type="supporting" size="sm" style={{ color: semanticColors.textWarning }}>
               ⚠️ Selisih terhadap quote pengajuan:{' '}
               <strong>
                 {quoteDiff > 0 ? `+${formatRp(quoteDiff)}` : `-${formatRp(Math.abs(quoteDiff))}`}

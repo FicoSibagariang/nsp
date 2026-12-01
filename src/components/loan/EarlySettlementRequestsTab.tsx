@@ -25,6 +25,7 @@ import {
   RejectEarlySettlementRequestDialogContent,
 } from './VerifyEarlySettlementRequestDialog';
 import type { EarlySettlementRequestRow, PaginatedResponse } from '@shared/types';
+import { semanticColors } from '../../design/tokens';
 
 interface EarlySettlementRequestsTabProps {
   onMutationSuccess?: () => void;
@@ -170,7 +171,7 @@ export function EarlySettlementRequestsTab({
         renderCell: (item) => (
           <VStack gap={0}>
             <Text type="body" weight="bold">{formatRp(item.quotedAmount)}</Text>
-            <Text type="supporting" size="sm" style={{ color: '#16a34a' }}>
+            <Text type="supporting" size="sm" style={{ color: semanticColors.textSuccess }}>
               Hemat bunga: {formatRp(item.waivedInterestAmount)}
             </Text>
           </VStack>
