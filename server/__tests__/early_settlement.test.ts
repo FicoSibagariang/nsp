@@ -259,6 +259,11 @@ describe("Early Loan Settlement Feature (#343)", () => {
     );
     expect(waiveQuote.totalPayoffAmount).toBe(waiveQuote.remainingPrincipal);
 
+    const bankAccount = await db
+      .query("SELECT id FROM accounts WHERE code = '11102' LIMIT 1")
+      .get<{ id: string }>();
+    expect(bankAccount?.id).toBeDefined();
+
     const settleRes = await app.request(`/api/v1/loans/${waiveLoanId}/early-settlement`, {
       method: "POST",
       headers: {
@@ -268,6 +273,7 @@ describe("Early Loan Settlement Feature (#343)", () => {
       body: JSON.stringify({
         paymentDate: "2026-12-01",
         method: "Transfer Bank",
+        paymentSourceAccountId: bankAccount!.id,
         waiveCurrentInterest: true,
         notes: "Toleransi telat 1 hari awal bulan",
       }),
@@ -295,6 +301,11 @@ describe("Early Loan Settlement Feature (#343)", () => {
       .get<any>(journal.id);
     expect(Number(lines.total_debit)).toBe(Number(lines.total_credit));
     expect(Number(lines.total_debit)).toBe(waiveQuote.remainingPrincipal);
+
+    const debitLine = await db
+      .query("SELECT account_id, debit FROM journal_lines WHERE journal_entry_id = ? AND debit > 0")
+      .get<{ account_id: string; debit: number }>(journal.id);
+    expect(debitLine?.account_id).toBe(bankAccount!.id);
 
     // Verify audit log records waiveCurrentInterest
     const auditLog = await db
