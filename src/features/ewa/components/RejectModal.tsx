@@ -7,6 +7,7 @@ import { formatRp } from '../../../utils/format';
 import { maskName } from '../../../utils/privacyMask';
 import { apiFetch } from '../../../config';
 import type { EWARequest } from '../types';
+import { AppDialog } from '../../../components/common';
 
 interface RejectModalProps {
   isOpen: boolean;
@@ -56,21 +57,7 @@ export function RejectModal({
   };
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-label="Tolak Pengajuan Pencairan EWA"
-      style={{
-        position: 'fixed',
-        inset: 0,
-        backgroundColor: 'var(--color-overlay-backdrop)',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        zIndex: 1000,
-        padding: '16px',
-      }}
-    >
+    <AppDialog onClose={onClose} ariaLabel="Tolak Pengajuan Pencairan EWA">
       <Card style={{ width: 450, padding: 24, maxWidth: '90%' }}>
         <form onSubmit={handleReject}>
           <VStack gap={4}>
@@ -117,6 +104,6 @@ export function RejectModal({
           </VStack>
         </form>
       </Card>
-    </div>
+    </AppDialog>
   );
 }

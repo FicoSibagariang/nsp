@@ -10,6 +10,7 @@ import { formatRp } from '../../../utils/format';
 import { maskName, maskNip } from '../../../utils/privacyMask';
 import { apiFetch } from '../../../config';
 import type { EWARequest, PaymentSourceAccount } from '../types';
+import { AppDialog } from '../../../components/common';
 
 interface DisburseModalProps {
   isOpen: boolean;
@@ -73,21 +74,7 @@ export function DisburseModal({
   };
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-label="Konfirmasi Pencairan Dana EWA"
-      style={{
-        position: 'fixed',
-        inset: 0,
-        backgroundColor: 'var(--color-overlay-backdrop)',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        zIndex: 1000,
-        padding: '16px',
-      }}
-    >
+    <AppDialog onClose={onClose} ariaLabel="Konfirmasi Pencairan Dana EWA">
       <Card style={{ width: 480, padding: 24, maxWidth: '90%' }}>
         <form onSubmit={handleConfirmDisburse}>
           <VStack gap={4}>
@@ -177,6 +164,6 @@ export function DisburseModal({
           </VStack>
         </form>
       </Card>
-    </div>
+    </AppDialog>
   );
 }

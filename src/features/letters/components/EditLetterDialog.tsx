@@ -11,6 +11,7 @@ import { XMarkIcon } from '@heroicons/react/24/outline';
 import { apiFetch } from '../../../config';
 import { formatDate } from '../../../utils/format';
 import type { OfficialLetter, LetterCategory } from '../types';
+import { AppDialog } from '../../../components/common';
 
 interface EditLetterDialogProps {
   isOpen: boolean;
@@ -143,18 +144,7 @@ export function EditLetterDialog({
   };
 
   return (
-    <div
-      style={{
-        position: 'fixed',
-        inset: 0,
-        backgroundColor: 'var(--color-overlay-backdrop)',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        zIndex: 1000,
-        padding: '16px',
-      }}
-    >
+    <AppDialog onClose={onClose} ariaLabel="Edit Surat">
       <div
         style={{
           backgroundColor: 'var(--color-background-primary)',
@@ -361,6 +351,6 @@ export function EditLetterDialog({
           </VStack>
         </form>
       </div>
-    </div>
+    </AppDialog>
   );
 }

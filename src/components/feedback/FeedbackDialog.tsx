@@ -15,6 +15,7 @@ import {
 } from '@heroicons/react/24/outline';
 import { api } from '../../services/api';
 import { Button } from '@astryxdesign/core/Button';
+import { AppDialog } from '../common';
 
 export type FeedbackType = 'bug' | 'feature' | 'general';
 
@@ -197,22 +198,15 @@ export const FeedbackDialog: React.FC<FeedbackDialogProps> = ({
   };
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="feedback-dialog-title"
-      data-feedback-ignore="true"
-      data-html2canvas-ignore="true"
-      style={{
-        position: 'fixed',
-        inset: 0,
-        zIndex: 9999,
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        padding: '16px',
-        backgroundColor: 'var(--color-overlay-backdrop)',
-        backdropFilter: 'blur(3px)',
+    <AppDialog
+      onClose={onClose}
+      closeOnEscape={!showFullImage}
+      ariaLabelledBy="feedback-dialog-title"
+      layer="elevated"
+      blurBackdrop
+      dataAttributes={{
+        'data-feedback-ignore': 'true',
+        'data-html2canvas-ignore': 'true',
       }}
     >
       <div
@@ -955,21 +949,10 @@ export const FeedbackDialog: React.FC<FeedbackDialogProps> = ({
 
       {/* Lightbox Modal for Full Screenshot Preview */}
       {showFullImage && screenshotData && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          onClick={() => setShowFullImage(false)}
-          style={{
-            position: 'fixed',
-            inset: 0,
-            zIndex: 10000,
-            backgroundColor: 'var(--color-overlay-scrim)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            padding: '24px',
-            cursor: 'zoom-out',
-          }}
+        <AppDialog
+          variant="lightbox"
+          onClose={() => setShowFullImage(false)}
+          ariaLabel="Pratinjau Tangkapan Layar"
         >
           <div
             onClick={(e) => e.stopPropagation()}
@@ -1016,8 +999,8 @@ export const FeedbackDialog: React.FC<FeedbackDialogProps> = ({
               }}
             />
           </div>
-        </div>
+        </AppDialog>
       )}
-    </div>
+    </AppDialog>
   );
 };

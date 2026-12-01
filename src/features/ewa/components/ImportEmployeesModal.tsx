@@ -4,6 +4,7 @@ import { Heading, Text } from '@astryxdesign/core/Text';
 import { Card } from '@astryxdesign/core/Card';
 import { Button } from '@astryxdesign/core/Button';
 import { apiFetch } from '../../../config';
+import { AppDialog } from '../../../components/common';
 
 interface ImportEmployeesModalProps {
   isOpen: boolean;
@@ -186,21 +187,7 @@ export function ImportEmployeesModal({
   };
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-label="Import Data Karyawan (CSV)"
-      style={{
-        position: 'fixed',
-        inset: 0,
-        backgroundColor: 'var(--color-overlay-backdrop)',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        zIndex: 1000,
-        padding: '16px',
-      }}
-    >
+    <AppDialog onClose={onClose} ariaLabel="Import Data Karyawan (CSV)">
       <Card style={{ width: 550, padding: 24, maxWidth: '90%' }}>
         <form onSubmit={handleImportCsv}>
           <VStack gap={4}>
@@ -269,6 +256,6 @@ export function ImportEmployeesModal({
           </VStack>
         </form>
       </Card>
-    </div>
+    </AppDialog>
   );
 }

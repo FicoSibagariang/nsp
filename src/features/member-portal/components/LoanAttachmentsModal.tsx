@@ -8,6 +8,7 @@ import { StatusBadge } from '../../../components/common/StatusBadge';
 import { formatRp } from '../../../utils/format';
 import { getAuthenticatedFileUrl } from '../../../utils/fileUrl';
 import type { PortalLoan } from '../types';
+import { AppDialog } from '../../../components/common';
 
 export interface AttachmentItem {
   id: string;
@@ -188,18 +189,11 @@ export const LoanAttachmentsModal: React.FC<LoanAttachmentsModalProps> = ({
   const supplementalDocs = attachments.filter((a) => a.isSupplemental);
 
   return (
-    <div
-      style={{
-        position: 'fixed',
-        inset: 0,
-        backgroundColor: 'var(--color-overlay-backdrop)',
-        zIndex: 9999,
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        padding: 16,
-      }}
-      onClick={onClose}
+    <AppDialog
+      onClose={onClose}
+      closeOnBackdropClick
+      layer="elevated"
+      ariaLabel="Lampiran Pinjaman"
     >
       <div
         style={{
@@ -361,6 +355,6 @@ export const LoanAttachmentsModal: React.FC<LoanAttachmentsModalProps> = ({
           </VStack>
         </Card>
       </div>
-    </div>
+    </AppDialog>
   );
 };
