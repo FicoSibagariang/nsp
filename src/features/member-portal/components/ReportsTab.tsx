@@ -4,7 +4,7 @@ import { Heading, Text } from '@astryxdesign/core/Text';
 import { Card } from '@astryxdesign/core/Card';
 import { Spinner } from '@astryxdesign/core/Spinner';
 import { formatRp } from '../../../utils/format';
-import { Grid } from './Grid';
+import { Grid } from '@astryxdesign/core/Grid';
 import type { IncomeData, BalanceData, CashflowData } from '../types';
 
 interface ReportsTabProps {
@@ -29,7 +29,7 @@ export const ReportsTab: React.FC<ReportsTabProps> = ({
       {/* Laporan Laba Rugi */}
       <VStack gap={3}>
         <Heading level={4}>1. Laporan Laba Rugi (Income Statement)</Heading>
-        <Grid gap={4}>
+        <Grid columns={{ minWidth: 200 }} gap={4}>
           <Card style={{ padding: 16 }}>
             <VStack gap={1}>
               <Text type="supporting">Total Pendapatan</Text>
@@ -54,7 +54,7 @@ export const ReportsTab: React.FC<ReportsTabProps> = ({
       {/* Laporan Neraca */}
       <VStack gap={3}>
         <Heading level={4}>2. Laporan Neraca Koperasi (Balance Sheet)</Heading>
-        <Grid gap={4}>
+        <Grid columns={{ minWidth: 200 }} gap={4}>
           <Card style={{ padding: 16 }}>
             <VStack gap={1}>
               <Text type="supporting">Total Aset Koperasi</Text>
@@ -92,7 +92,7 @@ export const ReportsTab: React.FC<ReportsTabProps> = ({
       {/* Laporan Arus Kas */}
       <VStack gap={3}>
         <Heading level={4}>3. Laporan Arus Kas Periode (Cash Flow Statement)</Heading>
-        <Grid gap={4}>
+        <Grid columns={{ minWidth: 200 }} gap={4}>
           <Card style={{ padding: 16 }}>
             <VStack gap={1}>
               <Text type="supporting">Total Kas Masuk (Inflow)</Text>
@@ -125,7 +125,7 @@ export const ReportsTab: React.FC<ReportsTabProps> = ({
         <Card style={{ padding: 16, border: '1px solid var(--color-border-primary)' }}>
           <VStack gap={3}>
             <Text type="body" weight="bold">Rincian Arus Kas Riil</Text>
-            <Grid gap={4}>
+            <Grid columns={{ minWidth: 200 }} gap={4}>
               {/* Inflow List */}
               <VStack gap={2}>
                 <Text type="supporting" weight="semibold" style={{ color: 'var(--color-text-success)' }}>Penerimaan Kas (Inflow):</Text>

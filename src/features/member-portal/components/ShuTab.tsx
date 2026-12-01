@@ -3,12 +3,13 @@ import { VStack, HStack } from '@astryxdesign/core/Stack';
 import { Heading, Text } from '@astryxdesign/core/Text';
 import { Card } from '@astryxdesign/core/Card';
 import { Badge } from '@astryxdesign/core/Badge';
+import { StatusBadge } from '../../../components/common/StatusBadge';
 import { Spinner } from '@astryxdesign/core/Spinner';
 import { Table, proportional, pixel } from '@astryxdesign/core/Table';
 import type { TableColumn } from '@astryxdesign/core/Table';
 import { SparklesIcon } from '@heroicons/react/24/outline';
 import { formatRp } from '../../../utils/format';
-import { Grid } from './Grid';
+import { Grid } from '@astryxdesign/core/Grid';
 import type { ShuData, MemberProfile } from '../types';
 
 interface ShuTabProps {
@@ -73,7 +74,7 @@ export const ShuTab: React.FC<ShuTabProps> = ({
       key: 'status',
       header: 'Status',
       width: pixel(130),
-      renderCell: () => <Badge variant="success" label="Disahkan RAT" />,
+      renderCell: () => <StatusBadge status="Disahkan RAT" />,
     },
   ];
 
@@ -138,7 +139,7 @@ export const ShuTab: React.FC<ShuTabProps> = ({
       </Card>
 
       {/* 2. Tiga Kartu Metrik Utama */}
-      <Grid gap={4}>
+      <Grid columns={{ minWidth: 200 }} gap={4}>
         {/* Kartu Realisasi Berjalan */}
         <Card style={{ padding: 20 }}>
           <VStack gap={3}>
@@ -264,7 +265,7 @@ export const ShuTab: React.FC<ShuTabProps> = ({
       {/* 3. Breakdown Transparansi Rumus & Pilar Pembagian */}
       <VStack gap={3}>
         <Heading level={4}>Transparansi Alokasi & Rumus Pembagian SHU</Heading>
-        <Grid gap={4}>
+        <Grid columns={{ minWidth: 200 }} gap={4}>
           {/* Pilar Jasa Simpanan */}
           <Card style={{ padding: 18 }}>
             <VStack gap={3}>

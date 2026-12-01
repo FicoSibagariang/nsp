@@ -5,7 +5,7 @@ import { VStack, HStack } from '@astryxdesign/core/Stack';
 import { Button } from '@astryxdesign/core/Button';
 import { Spinner } from '@astryxdesign/core/Spinner';
 import { formatRp } from '../../../utils/format';
-import { Grid } from './Grid';
+import { Grid } from '@astryxdesign/core/Grid';
 import type { EarlySettlementQuote } from '@shared/types';
 import type { MemberProfile } from '../types';
 import { semanticColors } from '../../../design/tokens';
@@ -216,7 +216,7 @@ export const EarlySettlementRequestModal: React.FC<EarlySettlementRequestModalPr
             </VStack>
           </Card>
 
-          <Grid gap={4}>
+          <Grid columns={{ minWidth: 200 }} gap={4}>
             <VStack gap={2}>
               <Text type="supporting" weight="semibold">Tanggal Transfer / Pelunasan:</Text>
               <input

@@ -4,7 +4,7 @@ import { useMemo } from 'react';
 import { VStack, HStack } from '@astryxdesign/core/Layout';
 import { Text } from '@astryxdesign/core/Text';
 import { Avatar } from '@astryxdesign/core/Avatar';
-import { Badge } from '@astryxdesign/core/Badge';
+import { StatusBadge } from '../common/StatusBadge';
 import { Table, proportional, pixel } from '@astryxdesign/core/Table';
 import type { TableColumn } from '@astryxdesign/core/Table';
 import { formatRp } from '../../utils/format';
@@ -101,10 +101,7 @@ export function MembersList({
         header: 'Status',
         width: pixel(100),
         renderCell: (item: MemberRow) => (
-          <Badge
-            variant={item.status === 'Aktif' ? 'success' : 'neutral'}
-            label={item.status}
-          />
+          <StatusBadge status={item.status} />
         ),
       },
       {

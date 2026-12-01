@@ -4,6 +4,7 @@ import { Heading, Text } from '@astryxdesign/core/Text';
 import { Card } from '@astryxdesign/core/Card';
 import { Button } from '@astryxdesign/core/Button';
 import { Badge } from '@astryxdesign/core/Badge';
+import { StatusBadge } from '../components/common/StatusBadge';
 import { Table, proportional } from '@astryxdesign/core/Table';
 import type { TableColumn } from '@astryxdesign/core/Table';
 import { useApiQuery } from '../hooks/useApiQuery';
@@ -104,7 +105,7 @@ export default function SHU() {
             <HStack gap={2} vAlign="center">
               <Text type="body">{displayName}</Text>
               {item.status && item.status.toLowerCase() !== 'aktif' && (
-                <Badge variant="neutral" label={item.status} />
+                <StatusBadge status={item.status} />
               )}
             </HStack>
           );

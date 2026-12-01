@@ -7,7 +7,7 @@ import { FormField } from '../../../components/common';
 import { useDemoMode } from '../../../contexts/DemoModeContextDef';
 import { maskName, maskAccountNumber } from '../../../utils/privacyMask';
 import { formatRp } from '../../../utils/format';
-import { Grid } from './Grid';
+import { Grid } from '@astryxdesign/core/Grid';
 import type { MemberProfile } from '../types';
 
 interface WithdrawSavingsModalProps {
@@ -154,7 +154,7 @@ export const WithdrawSavingsModal: React.FC<WithdrawSavingsModalProps> = ({
           </HStack>
         </Card>
 
-        <Grid gap={4}>
+        <Grid columns={{ minWidth: 200 }} gap={4}>
           <FormField
             label="Nominal Penarikan (Rp)"
             required

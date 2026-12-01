@@ -10,7 +10,7 @@ import { FormField } from '../../../components/common';
 import { useDemoMode } from '../../../contexts/DemoModeContextDef';
 import { maskName } from '../../../utils/privacyMask';
 import { formatRp } from '../../../utils/format';
-import { Grid } from './Grid';
+import { Grid } from '@astryxdesign/core/Grid';
 import type { MemberProfile } from '../types';
 
 interface DepositConfirmModalProps {
@@ -194,7 +194,7 @@ export const DepositConfirmModal: React.FC<DepositConfirmModalProps> = ({
           </VStack>
         </Card>
 
-        <Grid gap={4}>
+        <Grid columns={{ minWidth: 200 }} gap={4}>
           <Selector
             label="Jenis Simpanan"
             value={depositSavingsType}

@@ -176,9 +176,19 @@ const statusConfig: Record<string, { variant: BadgeVariant; label?: string }> = 
 
   // Cashflow & Roles
   Masuk: { variant: 'success', label: 'Masuk' },
-  Keluar: { variant: 'warning', label: 'Keluar' },
+  Keluar: { variant: 'error', label: 'Keluar' },
   inflow: { variant: 'success', label: 'Masuk' },
   outflow: { variant: 'error', label: 'Keluar' },
+  // Membership & Contract status
+  'Anggota Koperasi': { variant: 'success', label: 'Anggota Koperasi' },
+  'Bukan Anggota': { variant: 'neutral', label: 'Bukan Anggota' },
+  Anggota: { variant: 'success', label: 'Anggota' },
+  'Non-Anggota': { variant: 'neutral', label: 'Non-Anggota' },
+  'Non-Anggota Koperasi': { variant: 'neutral', label: 'Non-Anggota Koperasi' },
+  'Karyawan Tetap': { variant: 'neutral', label: 'Karyawan Tetap' },
+  'Kontrak Aktif': { variant: 'warning', label: 'Kontrak Aktif' },
+  'Kontrak Berakhir': { variant: 'error', label: 'Kontrak Berakhir' },
+  'Disahkan RAT': { variant: 'success', label: 'Disahkan RAT' },
   Debit: { variant: 'warning', label: 'Debit' },
   Kredit: { variant: 'success', label: 'Kredit' },
   superadmin: { variant: 'success', label: 'Superadmin' },

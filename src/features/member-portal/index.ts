@@ -1,5 +1,4 @@
 export * from './types';
-export * from './components/Grid';
 export * from './components/PortalLogin';
 export * from './components/PortalHeader';
 export * from './components/ApplyLoanModal';

@@ -6,7 +6,7 @@ import { Button } from '@astryxdesign/core/Button';
 import { Selector } from '@astryxdesign/core/Selector';
 import { formatRp } from '../../../utils/format';
 import { getAuthenticatedFileUrl } from '../../../utils/fileUrl';
-import { Grid } from './Grid';
+import { Grid } from '@astryxdesign/core/Grid';
 import type { MemberProfile } from '../types';
 
 interface ApplyLoanModalProps {
@@ -193,7 +193,7 @@ export const ApplyLoanModal: React.FC<ApplyLoanModalProps> = ({
           </Text>
         ) : null}
 
-        <Grid gap={4}>
+        <Grid columns={{ minWidth: 200 }} gap={4}>
           <VStack gap={2}>
             <Text type="supporting">Nominal Pinjaman (Rp)</Text>
             <input

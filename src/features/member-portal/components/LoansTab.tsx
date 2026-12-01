@@ -2,7 +2,6 @@ import React, { useMemo, useState, useEffect } from 'react';
 import { VStack, HStack } from '@astryxdesign/core/Stack';
 import { Heading, Text } from '@astryxdesign/core/Text';
 import { Button } from '@astryxdesign/core/Button';
-import { Badge } from '@astryxdesign/core/Badge';
 import { StatusBadge } from '../../../components/common/StatusBadge';
 import { Spinner } from '@astryxdesign/core/Spinner';
 import { Table, proportional, pixel } from '@astryxdesign/core/Table';
@@ -381,7 +380,7 @@ export const LoansTab: React.FC<LoansTabProps> = ({
         key: 'method',
         header: 'Metode Pembayaran',
         width: pixel(140),
-        renderCell: (p) => <Badge variant="neutral" label={p.method || 'Transfer'} />,
+        renderCell: (p) => <StatusBadge status={p.method || 'Transfer'} />,
       },
     ],
     []

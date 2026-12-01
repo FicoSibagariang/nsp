@@ -15,6 +15,8 @@ import { Icon } from '@astryxdesign/core/Icon';
 import { Text, Heading } from '@astryxdesign/core/Text';
 import { TextInput } from '@astryxdesign/core/TextInput';
 import { Selector } from '@astryxdesign/core/Selector';
+import { Table, proportional, pixel } from '@astryxdesign/core/Table';
+import type { TableColumn } from '@astryxdesign/core/Table';
 import { HStack, VStack } from '@astryxdesign/core/Layout';
 import { AppDialog, FormLabel, SelectField, TextareaField } from '../common';
 
@@ -346,145 +348,123 @@ export const FeedbackSettings: React.FC<FeedbackSettingsProps> = ({ hideHeader =
             Tidak ada laporan masukan yang sesuai dengan filter.
           </div>
         ) : (
-          <div style={{ overflowX: 'auto' }}>
-            <table style={{ width: '100%', borderCollapse: 'collapse', textAlign: 'left', fontSize: '0.875rem' }}>
-              <thead>
-                <tr
-                  style={{
-                    backgroundColor: 'var(--color-background-secondary)',
-                    borderBottom: '1px solid var(--color-border-primary)',
-                    color: 'var(--color-text-secondary)',
-                    fontSize: '0.8rem',
-                  }}
-                >
-                  <th style={{ padding: '12px 16px' }}>Kategori & Tanggal</th>
-                  <th style={{ padding: '12px 16px' }}>Judul & Masukan</th>
-                  <th style={{ padding: '12px 16px' }}>Pelapor</th>
-                  <th style={{ padding: '12px 16px' }}>Tangkapan Layar</th>
-                  <th style={{ padding: '12px 16px' }}>Status</th>
-                  <th style={{ padding: '12px 16px', textAlign: 'right' }}>Aksi</th>
-                </tr>
-              </thead>
-              <tbody>
-                {feedbacks.map((item) => (
-                  <tr
-                    key={item.id}
-                    style={{
-                      borderBottom: '1px solid var(--color-border-primary)',
-                      transition: 'background-color 0.15s ease',
-                    }}
-                  >
-                    <td style={{ padding: '12px 16px', verticalAlign: 'top', whiteSpace: 'nowrap' }}>
-                      <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
-                        <div>{getTypeBadge(item.type)}</div>
-                        <span style={{ fontSize: '0.75rem', color: 'var(--color-text-secondary)' }}>
-                          {new Date(item.created_at).toLocaleDateString('id-ID', {
-                            day: 'numeric',
-                            month: 'short',
-                            year: 'numeric',
-                            hour: '2-digit',
-                            minute: '2-digit',
-                          })}
-                        </span>
-                      </div>
-                    </td>
-
-                    <td style={{ padding: '12px 16px', verticalAlign: 'top', maxWidth: '300px' }}>
-                      <div style={{ fontWeight: 600, color: 'var(--color-text-primary)', marginBottom: '4px' }}>
-                        {item.title || '(Tanpa Judul)'}
-                      </div>
-                      <div
-                        style={{
-                          fontSize: '0.8rem',
-                          color: 'var(--color-text-secondary)',
-                          display: '-webkit-box',
-                          WebkitLineClamp: 2,
-                          WebkitBoxOrient: 'vertical',
-                          overflow: 'hidden',
-                        }}
-                      >
-                        {item.description}
-                      </div>
-                      {item.page_url && (
-                        <div
-                          style={{
-                            marginTop: '4px',
-                            fontSize: '0.75rem',
-                            color: 'var(--color-primary-500)',
-                          }}
-                        >
-                          Halaman: {item.page_url}
-                        </div>
-                      )}
-                    </td>
-
-                    <td style={{ padding: '12px 16px', verticalAlign: 'top' }}>
-                      <div style={{ fontWeight: 500 }}>{item.user_name || 'Anonim'}</div>
-                      <div style={{ fontSize: '0.75rem', color: 'var(--color-text-secondary)' }}>
-                        {item.user_email || item.user_role || 'Pengguna'}
-                      </div>
-                    </td>
-
-                    <td style={{ padding: '12px 16px', verticalAlign: 'top' }}>
-                      {item.screenshot_url ? (
-                        <div
-                          onClick={() => setPreviewImage(item.screenshot_url)}
-                          style={{
-                            cursor: 'pointer',
-                            position: 'relative',
-                            width: '64px',
-                            height: '40px',
-                            borderRadius: '6px',
-                            overflow: 'hidden',
-                            border: '1px solid var(--color-border-primary)',
-                          }}
-                        >
-                          <img
-                            src={item.screenshot_url}
-                            alt="Screenshot"
-                            style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-                          />
-                        </div>
-                      ) : (
-                        <span style={{ fontSize: '0.75rem', color: 'var(--color-text-secondary)' }}>
-                          Tidak ada
-                        </span>
-                      )}
-                    </td>
-
-                    <td style={{ padding: '12px 16px', verticalAlign: 'top' }}>
-                      {getStatusBadge(item.status)}
-                    </td>
-
-                    <td style={{ padding: '12px 16px', verticalAlign: 'top', textAlign: 'right' }}>
-                      <HStack gap={1} hAlign="end">
-                        <Button
-                          label="Detail"
-                          size="sm"
-                          variant="secondary"
-                          onClick={() => handleOpenDetail(item)}
-                        >
-                          <HStack gap={1} vAlign="center">
-                            <EyeIcon width={14} />
-                            <span>Detail</span>
-                          </HStack>
-                        </Button>
-
-                        <IconButton
-                          icon={<Icon icon={TrashIcon} />}
-                          label="Hapus masukan"
-                          tooltip="Hapus masukan"
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => handleDelete(item)}
-                        />
-                      </HStack>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <Table<FeedbackItem & Record<string, unknown>>
+            data={feedbacks as Array<FeedbackItem & Record<string, unknown>>}
+            idKey="id"
+            density="balanced"
+            dividers="rows"
+            columns={[
+              {
+                key: 'created_at',
+                header: 'Kategori & Tanggal',
+                width: pixel(160),
+                renderCell: (item) => (
+                  <VStack gap={1}>
+                    {getTypeBadge(item.type)}
+                    <Text type="supporting" color="secondary" size="sm">
+                      {new Date(item.created_at).toLocaleDateString('id-ID', {
+                        day: 'numeric',
+                        month: 'short',
+                        year: 'numeric',
+                        hour: '2-digit',
+                        minute: '2-digit',
+                      })}
+                    </Text>
+                  </VStack>
+                ),
+              },
+              {
+                key: 'title',
+                header: 'Judul & Masukan',
+                width: proportional(2),
+                renderCell: (item) => (
+                  <VStack gap={0}>
+                    <Text type="body" weight="semibold">{item.title || '(Tanpa Judul)'}</Text>
+                    <Text type="supporting" color="secondary" size="sm">
+                      {item.description.length > 100
+                        ? `${item.description.slice(0, 100)}...`
+                        : item.description}
+                    </Text>
+                    {item.page_url && (
+                      <Text type="supporting" color="accent" size="sm">
+                        Halaman: {item.page_url}
+                      </Text>
+                    )}
+                  </VStack>
+                ),
+              },
+              {
+                key: 'user_name',
+                header: 'Pelapor',
+                width: proportional(1),
+                renderCell: (item) => (
+                  <VStack gap={0}>
+                    <Text type="body" weight="medium">{item.user_name || 'Anonim'}</Text>
+                    <Text type="supporting" color="secondary" size="sm">
+                      {item.user_email || item.user_role || 'Pengguna'}
+                    </Text>
+                  </VStack>
+                ),
+              },
+              {
+                key: 'screenshot_url',
+                header: 'Tangkapan Layar',
+                width: pixel(120),
+                renderCell: (item) =>
+                  item.screenshot_url ? (
+                    <div
+                      onClick={() => setPreviewImage(item.screenshot_url)}
+                      style={{
+                        cursor: 'pointer',
+                        width: '64px',
+                        height: '40px',
+                        borderRadius: '6px',
+                        overflow: 'hidden',
+                        border: '1px solid var(--color-border-primary)',
+                      }}
+                    >
+                      <img
+                        src={item.screenshot_url}
+                        alt="Screenshot"
+                        style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                      />
+                    </div>
+                  ) : (
+                    <Text type="supporting" color="secondary" size="sm">Tidak ada</Text>
+                  ),
+              },
+              {
+                key: 'status',
+                header: 'Status',
+                width: pixel(130),
+                renderCell: (item) => getStatusBadge(item.status),
+              },
+              {
+                key: 'actions',
+                header: 'Aksi',
+                width: pixel(140),
+                renderCell: (item) => (
+                  <HStack gap={1} hAlign="end">
+                    <Button
+                      label="Detail"
+                      icon={<Icon icon={EyeIcon} size="sm" />}
+                      size="sm"
+                      variant="secondary"
+                      onClick={() => handleOpenDetail(item)}
+                    />
+                    <IconButton
+                      icon={<Icon icon={TrashIcon} />}
+                      label="Hapus masukan"
+                      tooltip="Hapus masukan"
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => handleDelete(item)}
+                    />
+                  </HStack>
+                ),
+              },
+            ] as TableColumn<FeedbackItem & Record<string, unknown>>[]}
+          />
         )}
       </div>
 
