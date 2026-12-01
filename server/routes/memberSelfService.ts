@@ -13,6 +13,7 @@ import {
   ewaRequestCreateSchema,
   savingsWithdrawalCreateSchema,
   savingsDepositCreateSchema,
+  earlySettlementRequestCreateSchema,
 } from '../schemas';
 import {
   getMemberWithdrawals,
@@ -27,6 +28,7 @@ import {
   notifySavingsWithdrawal,
   notifySavingsDeposit,
   notifyLoanApplication,
+  notifyEarlySettlementRequest,
 } from '../services/waNotificationService';
 import {
   findEmployeeIdByMemberId,
@@ -45,7 +47,11 @@ import {
   getMemberCashflowStatement,
   getMemberShuPortal,
 } from '../services/memberPortalService';
-import { getEarlySettlementQuote } from '../services/loanService';
+import {
+  getEarlySettlementQuote,
+  createEarlySettlementRequest,
+  listMemberEarlySettlementRequests,
+} from '../services/loanService';
 import { audit, getActor, getClientIp } from '../lib/audit';
 
 const memberSelfService = new Hono();
@@ -356,6 +362,57 @@ memberSelfService.get('/loans/:loanId/early-settlement-quote', async (c) => {
 
   const quote = await getEarlySettlementQuote(db, loanId, dateQuery);
   return c.json({ success: true, data: quote });
+});
+
+// Get member's early settlement requests history (#345)
+memberSelfService.get('/loans/early-settlement-requests', async (c) => {
+  const payload = c.get('jwtPayload') as JwtPayload;
+  const memberId = payload.sub;
+  const loanId = c.req.query('loanId');
+
+  const requests = await listMemberEarlySettlementRequests(db, memberId, loanId);
+  return c.json({ success: true, data: requests });
+});
+
+// Submit early settlement request with payment proof (#345)
+memberSelfService.post('/loans/:loanId/early-settlement-request', async (c) => {
+  const payload = c.get('jwtPayload') as JwtPayload;
+  const memberId = payload.sub;
+  const loanId = c.req.param('loanId');
+
+  const body = await c.req.json().catch(() => ({}));
+  const parsed = earlySettlementRequestCreateSchema.safeParse(body);
+  if (!parsed.success) {
+    return c.json({ success: false, errors: parsed.error.format() }, 400);
+  }
+
+  try {
+    const created = await createEarlySettlementRequest(db, memberId, loanId, parsed.data);
+
+    const member = await getMemberNameAndNik(db, memberId);
+    notifyEarlySettlementRequest({
+      memberName: member?.name || 'Anggota',
+      quotedAmount: created?.quotedAmount || 0,
+      waivedInterestAmount: created?.waivedInterestAmount || 0,
+      transferDate: created?.transferDate || parsed.data.transferDate,
+      db,
+    });
+
+    return c.json(
+      {
+        success: true,
+        message: 'Pengajuan pelunasan dipercepat berhasil dikirim! Menunggu verifikasi bendahara.',
+        data: created,
+      },
+      201
+    );
+  } catch (err: any) {
+    const status = err?.statusCode || 400;
+    return c.json(
+      { success: false, message: err?.message || 'Gagal mengajukan pelunasan dipercepat' },
+      status
+    );
+  }
 });
 
 // Submit new loan application by member (accessible via /loans/apply and /loans)

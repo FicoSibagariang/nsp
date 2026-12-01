@@ -9,8 +9,9 @@ import { Table, proportional, pixel } from '@astryxdesign/core/Table';
 import type { TableColumn } from '@astryxdesign/core/Table';
 import { formatRp } from '../../../utils/format';
 import { LoanAttachmentsModal } from './LoanAttachmentsModal';
-import type { PortalLoan, ScheduleRow, PaymentRow } from '../types';
-import type { EarlySettlementQuote } from '@shared/types';
+import { EarlySettlementRequestModal } from './EarlySettlementRequestModal';
+import type { PortalLoan, ScheduleRow, PaymentRow, MemberProfile } from '../types';
+import type { EarlySettlementQuote, EarlySettlementRequestRow } from '@shared/types';
 import { semanticColors } from '../../../design/tokens';
 
 interface LoansTabProps {
@@ -24,23 +25,36 @@ interface LoansTabProps {
   loadSchedule: (loan: PortalLoan) => void;
   setSchedule: (sched: ScheduleRow[]) => void;
   portalToken?: string | null;
+  coopBank?: MemberProfile['coopBank'];
+  memberName?: string;
   onReloadLoans?: () => void;
 }
 
 function EarlySettlementSimulationCard({
   loanId,
+  loanPurpose,
   portalToken,
+  coopBank,
+  memberName,
+  onReloadLoans,
 }: {
   loanId: string;
+  loanPurpose?: string;
   portalToken?: string | null;
+  coopBank?: MemberProfile['coopBank'];
+  memberName?: string;
+  onReloadLoans?: () => void;
 }) {
   const [quote, setQuote] = useState<EarlySettlementQuote | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [requests, setRequests] = useState<EarlySettlementRequestRow[]>([]);
+  const [showRequestModal, setShowRequestModal] = useState(false);
+  const [refreshTick, setRefreshTick] = useState(0);
 
   useEffect(() => {
     let mounted = true;
-    const fetchQuote = async () => {
+    const fetchQuoteAndRequests = async () => {
       setLoading(true);
       setError(null);
       try {
@@ -50,16 +64,27 @@ function EarlySettlementSimulationCard({
         const headers: Record<string, string> = {};
         if (token) headers['Authorization'] = `Bearer ${token}`;
 
-        const res = await fetch(`/api/v1/portal/loans/${loanId}/early-settlement-quote`, {
-          credentials: 'omit',
-          headers,
-        });
-        const json = await res.json();
+        const [quoteRes, reqRes] = await Promise.all([
+          fetch(`/api/v1/portal/loans/${loanId}/early-settlement-quote`, {
+            credentials: 'omit',
+            headers,
+          }),
+          fetch(`/api/v1/portal/loans/early-settlement-requests?loanId=${encodeURIComponent(loanId)}`, {
+            credentials: 'omit',
+            headers,
+          }),
+        ]);
+        const quoteJson = await quoteRes.json();
+        const reqJson = await reqRes.json().catch(() => ({ success: false }));
+
         if (mounted) {
-          if (res.ok && json.success) {
-            setQuote(json.data);
+          if (quoteRes.ok && quoteJson.success) {
+            setQuote(quoteJson.data);
           } else {
-            setError(json.error || 'Gagal memuat simulasi pelunasan');
+            setError(quoteJson.error || quoteJson.message || 'Gagal memuat simulasi pelunasan');
+          }
+          if (reqRes.ok && reqJson.success && Array.isArray(reqJson.data)) {
+            setRequests(reqJson.data);
           }
         }
       } catch (err: unknown) {
@@ -73,11 +98,16 @@ function EarlySettlementSimulationCard({
       }
     };
 
-    fetchQuote();
+    fetchQuoteAndRequests();
     return () => {
       mounted = false;
     };
-  }, [loanId, portalToken]);
+  }, [loanId, portalToken, refreshTick]);
+
+  const pendingRequest = requests.find((r) => r.status === 'Menunggu');
+  const latestRejected = !pendingRequest
+    ? requests.find((r) => r.status === 'Ditolak')
+    : undefined;
 
   return (
     <VStack
@@ -161,11 +191,81 @@ function EarlySettlementSimulationCard({
             </Text>
           </HStack>
 
-          <Text type="supporting" color="secondary" size="sm" style={{ fontStyle: 'italic', marginTop: '4px' }}>
-            Catatan: Ingin melunasi pinjaman lebih awal? Hubungi pengurus / bendahara koperasi dengan rincian di atas untuk memproses pelunasan dipercepat.
-          </Text>
+          {pendingRequest ? (
+            <div
+              style={{
+                marginTop: '6px',
+                padding: '10px 14px',
+                borderRadius: '6px',
+                backgroundColor: 'rgba(245, 158, 11, 0.1)',
+                border: '1px solid rgba(245, 158, 11, 0.35)',
+              }}
+            >
+              <VStack gap={1}>
+                <Text type="supporting" weight="bold" style={{ color: '#b45309' }}>
+                  ⏳ Pengajuan Pelunasan Dipercepat Menunggu Verifikasi Bendahara
+                </Text>
+                <Text type="supporting" size="sm" color="secondary">
+                  Tanggal transfer: {pendingRequest.transferDate} • Nominal diajukan:{' '}
+                  <strong>{formatRp(pendingRequest.quotedAmount)}</strong>
+                </Text>
+              </VStack>
+            </div>
+          ) : (
+            <VStack gap={2} style={{ marginTop: '6px' }}>
+              {latestRejected && (
+                <div
+                  style={{
+                    padding: '10px 14px',
+                    borderRadius: '6px',
+                    backgroundColor: 'rgba(239, 68, 68, 0.08)',
+                    border: '1px solid rgba(239, 68, 68, 0.3)',
+                  }}
+                >
+                  <VStack gap={1}>
+                    <Text type="supporting" weight="bold" style={{ color: 'var(--color-text-error)' }}>
+                      ❌ Pengajuan Sebelumnya Ditolak
+                    </Text>
+                    <Text type="supporting" size="sm" style={{ color: 'var(--color-text-error)' }}>
+                      Alasan: {latestRejected.rejectionReason || '-'}
+                    </Text>
+                  </VStack>
+                </div>
+              )}
+
+              <HStack justify="end" style={{ width: '100%' }}>
+                <Button
+                  label={
+                    latestRejected
+                      ? 'Ajukan Ulang Pelunasan Dipercepat'
+                      : 'Ajukan Pelunasan Dipercepat'
+                  }
+                  size="sm"
+                  variant="primary"
+                  onClick={() => setShowRequestModal(true)}
+                />
+              </HStack>
+            </VStack>
+          )}
         </VStack>
       ) : null}
+
+      <EarlySettlementRequestModal
+        isOpen={showRequestModal}
+        onClose={() => setShowRequestModal(false)}
+        loanId={loanId}
+        loanPurpose={loanPurpose}
+        portalToken={
+          portalToken ||
+          (typeof localStorage !== 'undefined' ? localStorage.getItem('portal_token') : null)
+        }
+        coopBank={coopBank}
+        initialSenderName={memberName}
+        onSuccess={() => {
+          setRefreshTick((t) => t + 1);
+          onReloadLoans?.();
+        }}
+      />
     </VStack>
   );
 }
@@ -181,6 +281,8 @@ export const LoansTab: React.FC<LoansTabProps> = ({
   loadSchedule,
   setSchedule,
   portalToken,
+  coopBank,
+  memberName,
   onReloadLoans,
 }) => {
   const [attachmentsModalLoan, setAttachmentsModalLoan] = useState<PortalLoan | null>(null);
@@ -458,7 +560,14 @@ export const LoansTab: React.FC<LoansTabProps> = ({
           {/* Simulasi Pelunasan Dipercepat untuk pinjaman aktif */}
           {(selectedLoan.status === 'Disetujui' || selectedLoan.status === 'Macet') &&
             !selectedLoan.earlySettledAt && (
-              <EarlySettlementSimulationCard loanId={selectedLoan.id} portalToken={portalToken} />
+              <EarlySettlementSimulationCard
+                loanId={selectedLoan.id}
+                loanPurpose={selectedLoan.purpose}
+                portalToken={portalToken}
+                coopBank={coopBank}
+                memberName={memberName}
+                onReloadLoans={onReloadLoans}
+              />
             )}
 
           {/* Riwayat Pembayaran Masuk */}

@@ -50,7 +50,9 @@ export type AuditAction =
   | 'reject_savings_deposit'
   | 'add_loan_attachment'
   | 'delete_loan_attachment'
-  | 'early_settle_loan';
+  | 'early_settle_loan'
+  | 'approve_early_settlement_request'
+  | 'reject_early_settlement_request';
 
 export interface AuditRecord {
   actor: string;        // admin email who performed the action

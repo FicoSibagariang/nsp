@@ -407,6 +407,14 @@ export default function EWA() {
               empLimit={empLimit}
               setEmpPage={setEmpPage}
               isDemoMode={isDemoMode}
+              canPromote={canImportEmployees}
+              onPromoteSuccess={(msg) => {
+                setActionMessage({ text: msg, type: 'success' });
+                fetchEmployees();
+              }}
+              onPromoteError={(msg) => {
+                setActionMessage({ text: msg, type: 'error' });
+              }}
             />
           )}
 

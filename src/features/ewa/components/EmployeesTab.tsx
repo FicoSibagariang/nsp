@@ -1,14 +1,16 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState, useCallback } from 'react';
 import { Card } from '@astryxdesign/core/Card';
 import { Heading, Text } from '@astryxdesign/core/Text';
 import { VStack, HStack } from '@astryxdesign/core/Stack';
 import { Table, proportional, pixel } from '@astryxdesign/core/Table';
 import type { TableColumn } from '@astryxdesign/core/Table';
 import { Badge } from '@astryxdesign/core/Badge';
+import { Button } from '@astryxdesign/core/Button';
 import { Spinner } from '@astryxdesign/core/Spinner';
 import { Pagination } from '../../../components/Pagination';
 import { formatRp } from '../../../utils/format';
 import { maskName, maskNip, maskNik, maskEmail, maskAccountNumber } from '../../../utils/privacyMask';
+import { PromoteEmployeeModal } from './PromoteEmployeeModal';
 import type { CompanyEmployee } from '../types';
 
 interface EmployeesTabProps {
@@ -21,6 +23,9 @@ interface EmployeesTabProps {
   empLimit: number;
   setEmpPage: (val: number) => void;
   isDemoMode: boolean;
+  canPromote?: boolean;
+  onPromoteSuccess?: (message: string) => void;
+  onPromoteError?: (message: string) => void;
 }
 
 export function EmployeesTab({
@@ -33,9 +38,75 @@ export function EmployeesTab({
   empLimit,
   setEmpPage,
   isDemoMode,
+  canPromote = false,
+  onPromoteSuccess,
+  onPromoteError,
 }: EmployeesTabProps) {
-  const employeeColumns: TableColumn<CompanyEmployee>[] = useMemo(
-    () => [
+  const [selectedIds, setSelectedIds] = useState<string[]>([]);
+  const [modalEmployees, setModalEmployees] = useState<CompanyEmployee[]>([]);
+  const [showPromoteModal, setShowPromoteModal] = useState(false);
+
+  const promotableEmployees = useMemo(
+    () => employees.filter((e) => !e.isMember && String(e.status).toLowerCase() === 'active'),
+    [employees]
+  );
+
+  const selectedEmployees = useMemo(
+    () => promotableEmployees.filter((e) => selectedIds.includes(e.id)),
+    [promotableEmployees, selectedIds]
+  );
+
+  const toggleSelect = (id: string) => {
+    setSelectedIds((prev) =>
+      prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
+    );
+  };
+
+  const toggleSelectAll = useCallback(() => {
+    if (
+      promotableEmployees.length > 0 &&
+      promotableEmployees.every((e) => selectedIds.includes(e.id))
+    ) {
+      setSelectedIds([]);
+    } else {
+      setSelectedIds(promotableEmployees.map((e) => e.id));
+    }
+  }, [promotableEmployees, selectedIds]);
+
+  const employeeColumns: TableColumn<CompanyEmployee>[] = useMemo(() => {
+    const cols: TableColumn<CompanyEmployee>[] = [];
+
+    if (canPromote) {
+      cols.push({
+        key: 'select',
+        header: (
+          <input
+            type="checkbox"
+            aria-label="Pilih semua karyawan yang dapat dipromosikan"
+            checked={
+              promotableEmployees.length > 0 &&
+              promotableEmployees.every((e) => selectedIds.includes(e.id))
+            }
+            onChange={toggleSelectAll}
+          />
+        ) as any,
+        width: pixel(44),
+        renderCell: (e: CompanyEmployee) => {
+          const isPromotable = !e.isMember && String(e.status).toLowerCase() === 'active';
+          if (!isPromotable) return null;
+          return (
+            <input
+              type="checkbox"
+              aria-label={`Pilih ${e.name}`}
+              checked={selectedIds.includes(e.id)}
+              onChange={() => toggleSelect(e.id)}
+            />
+          );
+        },
+      });
+    }
+
+    cols.push(
       {
         key: 'nip',
         header: 'NIP / NIK',
@@ -125,9 +196,35 @@ export function EmployeesTab({
           </Text>
         ),
       },
-    ],
-    [isDemoMode]
-  );
+    );
+
+    if (canPromote) {
+      cols.push({
+        key: 'actions',
+        header: 'Aksi',
+        width: pixel(160),
+        renderCell: (e: CompanyEmployee) => {
+          const isPromotable = !e.isMember && String(e.status).toLowerCase() === 'active';
+          if (!isPromotable) {
+            return <Text type="supporting" color="secondary">—</Text>;
+          }
+          return (
+            <Button
+              label="Jadikan Anggota"
+              size="sm"
+              variant="secondary"
+              onClick={() => {
+                setModalEmployees([e]);
+                setShowPromoteModal(true);
+              }}
+            />
+          );
+        },
+      });
+    }
+
+    return cols;
+  }, [canPromote, isDemoMode, promotableEmployees, selectedIds, toggleSelectAll]);
 
   return (
     <Card>
@@ -158,6 +255,42 @@ export function EmployeesTab({
           />
         </HStack>
 
+        {canPromote && selectedEmployees.length > 0 && (
+          <HStack
+            justify="between"
+            vAlign="center"
+            wrap="wrap"
+            gap={2}
+            style={{
+              padding: '10px 14px',
+              borderRadius: 8,
+              backgroundColor: 'rgba(37, 99, 235, 0.08)',
+              border: '1px solid var(--color-primary-200)',
+            }}
+          >
+            <Text type="body" weight="semibold">
+              {selectedEmployees.length} karyawan dipilih
+            </Text>
+            <HStack gap={2}>
+              <Button
+                label="Batal Pilih"
+                size="sm"
+                variant="ghost"
+                onClick={() => setSelectedIds([])}
+              />
+              <Button
+                label={`Promosikan Terpilih menjadi Anggota (${selectedEmployees.length})`}
+                size="sm"
+                variant="primary"
+                onClick={() => {
+                  setModalEmployees(selectedEmployees);
+                  setShowPromoteModal(true);
+                }}
+              />
+            </HStack>
+          </HStack>
+        )}
+
         {empLoading ? (
           <Spinner size="md" />
         ) : employees.length > 0 ? (
@@ -176,6 +309,21 @@ export function EmployeesTab({
           </Text>
         )}
       </VStack>
+
+      <PromoteEmployeeModal
+        isOpen={showPromoteModal}
+        onClose={() => {
+          setShowPromoteModal(false);
+          setModalEmployees([]);
+        }}
+        employees={modalEmployees}
+        isDemoMode={isDemoMode}
+        onSuccess={(msg) => {
+          setSelectedIds([]);
+          onPromoteSuccess?.(msg);
+        }}
+        onError={(msg) => onPromoteError?.(msg)}
+      />
     </Card>
   );
 }

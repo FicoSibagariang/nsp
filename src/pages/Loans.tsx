@@ -24,6 +24,7 @@ import {Pagination} from '../components/Pagination';
 import {DataStateView} from '../components/DataStateView';
 import {CopyableAccountNumber} from '../components/CopyableAccountNumber';
 import {Text, Heading} from '@astryxdesign/core/Text';
+import {Badge} from '@astryxdesign/core/Badge';
 import {Button} from '@astryxdesign/core/Button';
 import {Card} from '@astryxdesign/core/Card';
 import {IconButton} from '@astryxdesign/core/IconButton';
@@ -53,8 +54,9 @@ const RejectLoanDialogContent = lazy(() => import('../components/RejectLoanDialo
 const LoanDetailDialogContent = lazy(() => import('../components/LoanDetailDialog').then(m => ({ default: m.LoanDetailDialogContent })));
 const ImportLoansDialogContent = lazy(() => import('../components/ImportLoansDialog').then(m => ({ default: m.ImportLoansDialogContent })));
 const ImportSchedulesDialogContent = lazy(() => import('../components/ImportSchedulesDialog').then(m => ({ default: m.ImportSchedulesDialogContent })));
+import { EarlySettlementRequestsTab } from '../components/loan/EarlySettlementRequestsTab';
 
-import type {LoanRow, PaginatedResponse} from '@shared/types';
+import type {LoanRow, EarlySettlementRequestRow, PaginatedResponse} from '@shared/types';
 
 const statusOptions = [
   {value: '', label: 'Semua Status'},
@@ -72,6 +74,7 @@ export default function LoansTemplate() {
   const { isDemoMode } = useDemoMode();
   const apiAction = useApiAction();
   
+  const [activeTab, setActiveTab] = useState<'loans' | 'early-settlement'>('loans');
   const [searchQuery, setSearchQuery] = useState('');
   const [debouncedSearch, setDebouncedSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('');
@@ -101,6 +104,14 @@ export default function LoansTemplate() {
 
   const { data: loansResponse, isLoading, error, refetch: fetchLoans } = useApiQuery<PaginatedResponse<LoanRow>>(`/api/loans?${queryParams.toString()}`);
   const loans = loansResponse?.data || [];
+
+  const {
+    data: pendingEarlySettlementRes,
+    refetch: fetchPendingEarlySettlementCount,
+  } = useApiQuery<PaginatedResponse<EarlySettlementRequestRow>>(
+    '/api/v1/loans/early-settlement-requests?status=Menunggu&limit=1'
+  );
+  const pendingEarlySettlementCount = pendingEarlySettlementRes?.total ?? 0;
 
   const handleUpdateStatus = useCallback(
     (
@@ -498,47 +509,79 @@ export default function LoansTemplate() {
       content={
         <LayoutContent padding={3}>
           <VStack gap={4} style={{ paddingBottom: '80px' }}>
-            <HStack gap={3} vAlign="center" style={{ width: '100%' }}>
-              <StackItem size="fill">
-                <TextInput
-                  label="Cari Pinjaman"
-                  isLabelHidden
-                  placeholder="Cari nama peminjam atau keperluan pinjaman..."
-                  value={searchQuery}
-                  onChange={setSearchQuery}
-                  onEnter={() => setDebouncedSearch(searchQuery)}
-                  hasClear
-                />
-              </StackItem>
-              <StackItem style={{ width: '220px' }}>
-                <Selector
-                  label="Filter Status"
-                  isLabelHidden
-                  value={statusFilter}
-                  onChange={setStatusFilter}
-                  options={statusOptions}
-                />
-              </StackItem>
+            {/* Tab Navigation */}
+            <HStack gap={2} style={{ borderBottom: '1px solid var(--color-border-primary)', paddingBottom: 8 }}>
+              <Button
+                variant={activeTab === 'loans' ? 'primary' : 'ghost'}
+                size="sm"
+                onClick={() => setActiveTab('loans')}
+                label="Daftar Pinjaman"
+              />
+              <Button
+                variant={activeTab === 'early-settlement' ? 'primary' : 'ghost'}
+                size="sm"
+                onClick={() => setActiveTab('early-settlement')}
+                label="Konfirmasi Pelunasan Dipercepat"
+                endContent={
+                  pendingEarlySettlementCount > 0 ? (
+                    <Badge variant="warning" label={String(pendingEarlySettlementCount)} />
+                  ) : undefined
+                }
+              />
             </HStack>
 
-            <DataStateView isLoading={isLoading} error={error} onRetry={fetchLoans} errorTitle="Gagal Memuat Data Pinjaman">
-              <VStack gap={4}>
-                <Table<LoanRow>
-                  data={loans}
-                  columns={columns}
-                  idKey="id"
-                  density="balanced"
-                  dividers="rows"
-                  hasHover
-                />
-                <Pagination
-                  page={loansResponse?.page || 1}
-                  limit={loansResponse?.limit || limit}
-                  total={loansResponse?.total || 0}
-                  onPageChange={setPage}
-                />
-              </VStack>
-            </DataStateView>
+            {activeTab === 'loans' ? (
+              <>
+                <HStack gap={3} vAlign="center" style={{ width: '100%' }}>
+                  <StackItem size="fill">
+                    <TextInput
+                      label="Cari Pinjaman"
+                      isLabelHidden
+                      placeholder="Cari nama peminjam atau keperluan pinjaman..."
+                      value={searchQuery}
+                      onChange={setSearchQuery}
+                      onEnter={() => setDebouncedSearch(searchQuery)}
+                      hasClear
+                    />
+                  </StackItem>
+                  <StackItem style={{ width: '220px' }}>
+                    <Selector
+                      label="Filter Status"
+                      isLabelHidden
+                      value={statusFilter}
+                      onChange={setStatusFilter}
+                      options={statusOptions}
+                    />
+                  </StackItem>
+                </HStack>
+
+                <DataStateView isLoading={isLoading} error={error} onRetry={fetchLoans} errorTitle="Gagal Memuat Data Pinjaman">
+                  <VStack gap={4}>
+                    <Table<LoanRow>
+                      data={loans}
+                      columns={columns}
+                      idKey="id"
+                      density="balanced"
+                      dividers="rows"
+                      hasHover
+                    />
+                    <Pagination
+                      page={loansResponse?.page || 1}
+                      limit={loansResponse?.limit || limit}
+                      total={loansResponse?.total || 0}
+                      onPageChange={setPage}
+                    />
+                  </VStack>
+                </DataStateView>
+              </>
+            ) : (
+              <EarlySettlementRequestsTab
+                onMutationSuccess={() => {
+                  fetchPendingEarlySettlementCount();
+                  fetchLoans();
+                }}
+              />
+            )}
           </VStack>
         </LayoutContent>
       }

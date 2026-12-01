@@ -1,6 +1,7 @@
 import type { Db } from "../db";
 import { ServiceError } from "./errors";
 import { getLocalTodayYmd, sanitizeTimezone } from "../lib/dates";
+import { createMember, syncEmployeeCoopMembership } from "./memberService";
 import type { CompanyEmployee, EWARequest, EwaQuotaInfo, EwaFeeTier } from "../../shared/types";
 
 export const EWA_MAX_PERCENTAGE = 50; // 50% from monthly base salary
@@ -1293,5 +1294,268 @@ export async function getEwaEmployeesList(
   );
 
   return { items, total };
+}
+
+export interface PromoteEmployeeItemInput {
+  employeeId: string;
+  nik?: string | null;
+}
+
+export interface PromoteEmployeesInput {
+  items: PromoteEmployeeItemInput[];
+  joinDate?: string;
+  simpananPokok?: number;
+  simpananWajib?: number;
+  simpananSukarela?: number;
+  reactivatePassive?: boolean;
+}
+
+export interface PromoteEmployeesResult {
+  promotedCount: number;
+  reactivatedCount: number;
+  skippedCount: number;
+  failedCount: number;
+  results: Array<{
+    employeeId: string;
+    name: string;
+    memberId: string;
+    outcome: "promoted" | "reactivated" | "skipped";
+    message?: string;
+  }>;
+  errors: Array<{
+    employeeId: string;
+    name?: string;
+    message: string;
+    statusCode?: number;
+  }>;
+}
+
+/**
+ * Promote one or more company employees ('Bukan Anggota') to Cooperative Members ('Anggota Koperasi').
+ * Supports single or bulk promotion, optional NIK completion, and safe reactivation of 'Pasif' members (#346).
+ */
+export async function promoteEmployeesToMembers(
+  db: Db,
+  input: PromoteEmployeesInput,
+  actor: string
+): Promise<PromoteEmployeesResult> {
+  const joinDate = input.joinDate?.trim() || new Date().toISOString().slice(0, 10);
+  const simpananPokok = Number(input.simpananPokok || 0);
+  const simpananWajib = Number(input.simpananWajib || 0);
+  const simpananSukarela = Number(input.simpananSukarela || 0);
+  const reactivatePassive = input.reactivatePassive !== false;
+
+  const summary: PromoteEmployeesResult = {
+    promotedCount: 0,
+    reactivatedCount: 0,
+    skippedCount: 0,
+    failedCount: 0,
+    results: [],
+    errors: [],
+  };
+
+  for (const item of input.items) {
+    let empName: string | undefined;
+    try {
+      const outcome = await db.transaction(async () => {
+        const emp = await db
+          .query(
+            `SELECT id, nip, nik, name, email, phone, member_id, is_member, status
+             FROM employees
+             WHERE id = ? FOR UPDATE`
+          )
+          .get<{
+            id: string;
+            nip: string;
+            nik?: string | null;
+            name: string;
+            email?: string | null;
+            phone?: string | null;
+            member_id?: string | null;
+            is_member?: boolean | null;
+            status: string;
+          }>(item.employeeId);
+
+        if (!emp) {
+          throw new ServiceError("Data karyawan tidak ditemukan", 404);
+        }
+
+        empName = emp.name;
+
+        if (String(emp.status || "").toLowerCase() !== "active") {
+          throw new ServiceError(
+            `Karyawan ${emp.name} berstatus '${emp.status}' (hanya karyawan aktif yang dapat dipromosikan)`,
+            400
+          );
+        }
+
+        const overrideNik = item.nik != null ? String(item.nik).trim() : "";
+        const existingNik = emp.nik != null ? String(emp.nik).trim() : "";
+        const resolvedNik = overrideNik || existingNik || null;
+
+        if (resolvedNik && !/^\d{16}$/.test(resolvedNik)) {
+          throw new ServiceError(`NIK untuk ${emp.name} harus terdiri dari 16 digit angka`, 400);
+        }
+
+        if (overrideNik && overrideNik !== existingNik) {
+          await db.run(
+            `UPDATE employees SET nik = ?, updated_at = NOW() WHERE id = ?`,
+            [overrideNik, emp.id]
+          );
+        }
+
+        const resolvedEmail =
+          emp.email != null && String(emp.email).trim() !== ""
+            ? String(emp.email).trim().toLowerCase()
+            : null;
+
+        // Check if a member row already exists (active or passive) by member_id, nik, or email
+        const matchConditions: string[] = [];
+        const matchParams: unknown[] = [];
+
+        if (emp.member_id) {
+          matchConditions.push("id = ?");
+          matchParams.push(emp.member_id);
+        }
+        if (resolvedNik) {
+          matchConditions.push("(nik IS NOT NULL AND nik != '' AND nik = ?)");
+          matchParams.push(resolvedNik);
+        }
+        if (resolvedEmail) {
+          matchConditions.push("(email IS NOT NULL AND email != '' AND LOWER(email) = ?)");
+          matchParams.push(resolvedEmail);
+        }
+
+        let existingMember: {
+          id: string;
+          status: string;
+          nik?: string | null;
+          email?: string | null;
+        } | null = null;
+
+        if (matchConditions.length > 0) {
+          existingMember = await db
+            .query(
+              `SELECT id, status, nik, email
+               FROM members
+               WHERE (${matchConditions.join(" OR ")}) AND deletedAt IS NULL
+               LIMIT 1`
+            )
+            .get<{
+              id: string;
+              status: string;
+              nik?: string | null;
+              email?: string | null;
+            }>(...matchParams);
+        }
+
+        if (existingMember) {
+          if (String(existingMember.status).toLowerCase() === "aktif") {
+            await syncEmployeeCoopMembership(
+              db,
+              existingMember.id,
+              existingMember.nik || resolvedNik,
+              existingMember.email || resolvedEmail,
+              true
+            );
+            return {
+              employeeId: emp.id,
+              name: emp.name,
+              memberId: existingMember.id,
+              outcome: "skipped" as const,
+              message: "Sudah terdaftar sebagai anggota aktif",
+            };
+          }
+
+          if (!reactivatePassive) {
+            throw new ServiceError(
+              `Karyawan ${emp.name} sebelumnya terdaftar sebagai anggota Pasif`,
+              409
+            );
+          }
+
+          // Reactivate passive member safely without 409 duplicate conflict
+          const rawPhone = emp.phone ? String(emp.phone).trim() : null;
+          const validPhone =
+            rawPhone && rawPhone.replace(/\D/g, "").length >= 8 && rawPhone.replace(/\D/g, "").length <= 15
+              ? rawPhone
+              : null;
+
+          await db.run(
+            `UPDATE members
+             SET status = 'Aktif',
+                 joinDate = ?,
+                 nik = COALESCE(NULLIF(nik, ''), ?),
+                 phone = COALESCE(NULLIF(phone, ''), ?),
+                 email = COALESCE(NULLIF(email, ''), ?)
+             WHERE id = ?`,
+            [joinDate, resolvedNik, validPhone, resolvedEmail, existingMember.id]
+          );
+
+          await syncEmployeeCoopMembership(
+            db,
+            existingMember.id,
+            resolvedNik || existingMember.nik,
+            resolvedEmail || existingMember.email,
+            true
+          );
+
+          return {
+            employeeId: emp.id,
+            name: emp.name,
+            memberId: existingMember.id,
+            outcome: "reactivated" as const,
+          };
+        }
+
+        // Create new cooperative member (auto-sets portal email & syncs employees)
+        const rawPhone = emp.phone ? String(emp.phone).trim() : null;
+        const validPhone =
+          rawPhone && rawPhone.replace(/\D/g, "").length >= 8 && rawPhone.replace(/\D/g, "").length <= 15
+            ? rawPhone
+            : undefined;
+
+        const created = await createMember(
+          db,
+          {
+            name: emp.name,
+            role: "Anggota",
+            status: "Aktif",
+            joinDate,
+            nik: resolvedNik || undefined,
+            phone: validPhone,
+            email: resolvedEmail || undefined,
+            simpananPokok,
+            simpananWajib,
+            simpananSukarela,
+          },
+          actor
+        );
+
+        return {
+          employeeId: emp.id,
+          name: emp.name,
+          memberId: created.id,
+          outcome: "promoted" as const,
+        };
+      })();
+
+      if (outcome.outcome === "promoted") summary.promotedCount += 1;
+      else if (outcome.outcome === "reactivated") summary.reactivatedCount += 1;
+      else summary.skippedCount += 1;
+
+      summary.results.push(outcome);
+    } catch (err: any) {
+      summary.failedCount += 1;
+      summary.errors.push({
+        employeeId: item.employeeId,
+        name: empName,
+        message: err?.message || "Gagal mempromosikan karyawan",
+        statusCode: err?.statusCode || 400,
+      });
+    }
+  }
+
+  return summary;
 }
 

@@ -285,6 +285,8 @@ export default function MemberPortal() {
                     loadSchedule={data.loadSchedule}
                     setSchedule={data.setSchedule}
                     portalToken={auth.memberToken}
+                    coopBank={data.profile?.coopBank}
+                    memberName={data.profile?.name}
                     onReloadLoans={data.loadData}
                   />
                 )}
