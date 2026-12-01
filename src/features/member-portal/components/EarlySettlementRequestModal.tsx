@@ -8,6 +8,7 @@ import { formatRp } from '../../../utils/format';
 import { Grid } from './Grid';
 import type { EarlySettlementQuote } from '@shared/types';
 import type { MemberProfile } from '../types';
+import { semanticColors } from '../../../design/tokens';
 
 interface EarlySettlementRequestModalProps {
   isOpen: boolean;
@@ -198,7 +199,7 @@ export const EarlySettlementRequestModal: React.FC<EarlySettlementRequestModalPr
           <Card
             style={{
               padding: 14,
-              backgroundColor: 'rgba(37, 99, 235, 0.05)',
+              backgroundColor: semanticColors.bgPrimarySubtle,
               border: '1px solid var(--color-primary-200)',
             }}
           >
@@ -266,11 +267,11 @@ export const EarlySettlementRequestModal: React.FC<EarlySettlementRequestModalPr
               style={{
                 padding: '10px 14px',
                 borderRadius: '6px',
-                backgroundColor: 'rgba(245, 158, 11, 0.1)',
-                border: '1px solid rgba(245, 158, 11, 0.4)',
+                backgroundColor: semanticColors.bgWarningSubtle,
+                border: `1px solid ${semanticColors.borderWarning}`,
               }}
             >
-              <Text type="supporting" size="sm" style={{ color: '#b45309' }}>
+              <Text type="supporting" size="sm" style={{ color: semanticColors.textWarning }}>
                 <strong>Peringatan Cut-off Payroll:</strong> Tanggal transfer berada pada periode cut-off payroll akhir bulan (tanggal 25 ke atas). Pastikan Anda berkoordinasi dengan bendahara agar tidak terjadi pemotongan gaji ganda di periode berjalan.
               </Text>
             </div>
@@ -318,8 +319,8 @@ export const EarlySettlementRequestModal: React.FC<EarlySettlementRequestModalPr
                   </HStack>
                 )}
                 <HStack justify="between" style={{ width: '100%' }}>
-                  <Text type="supporting" style={{ color: '#16a34a' }}>Hemat Bunga Sisa Tenor:</Text>
-                  <Text type="body" weight="bold" style={{ color: '#16a34a' }}>
+                  <Text type="supporting" style={{ color: semanticColors.textSuccess }}>Hemat Bunga Sisa Tenor:</Text>
+                  <Text type="body" weight="bold" style={{ color: semanticColors.textSuccess }}>
                     - {formatRp(quote.waivedInterestAmount)}
                   </Text>
                 </HStack>
@@ -349,7 +350,7 @@ export const EarlySettlementRequestModal: React.FC<EarlySettlementRequestModalPr
               </HStack>
             )}
             {proofName && (
-              <Text type="supporting" size="sm" style={{ color: '#16a34a' }}>
+              <Text type="supporting" size="sm" style={{ color: semanticColors.textSuccess }}>
                 ✅ Terunggah: {proofName}
               </Text>
             )}
