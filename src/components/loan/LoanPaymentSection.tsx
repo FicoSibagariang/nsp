@@ -348,6 +348,7 @@ export function LoanPaymentSection({
         purpose="form"
         width={540}
         maxHeight="85vh"
+        padding={0}
       >
         <EarlySettlementDialog
           loanId={loanId}
