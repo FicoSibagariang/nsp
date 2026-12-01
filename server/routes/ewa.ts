@@ -2,6 +2,7 @@ import { Hono } from 'hono';
 import db from '../db';
 import { requirePermission } from '../middleware';
 import { getActor, getClientIp, audit } from '../lib/audit';
+import { clearStatsCache } from './stats';
 import { notifyEwaDisbursed } from '../services/waNotificationService';
 import {
   getEwaRequestsList,
@@ -16,6 +17,7 @@ import {
   calculateEwaFee,
   getEwaPaymentSources,
   getEwaEmployeesList,
+  promoteEmployeesToMembers,
 } from '../services/ewaService';
 import {
   ewaEmployeeSchema,
@@ -24,6 +26,7 @@ import {
   ewaRejectSchema,
   ewaPayrollSettleSchema,
   saveEwaFeeTiersSchema,
+  promoteEmployeesSchema,
 } from '../schemas';
 
 const ewa = new Hono();
@@ -251,6 +254,56 @@ ewa.post('/employees/batch-import', requirePermission('create:members'), async (
   return c.json({
     success: true,
     message: `Berhasil memproses ${result.processedCount} data karyawan perusahaan`,
+    data: result,
+  });
+});
+
+// 7. Promote Employee(s) to Cooperative Members (#346)
+ewa.post('/employees/promote', requirePermission('create:members'), async (c) => {
+  const body = await c.req.json().catch(() => ({}));
+  const parsed = promoteEmployeesSchema.safeParse(body);
+
+  if (!parsed.success) {
+    return c.json({ success: false, errors: parsed.error.format() }, 400);
+  }
+
+  const actor = getActor(c);
+  const result = await promoteEmployeesToMembers(db, parsed.data, actor);
+
+  if (parsed.data.items.length === 1 && result.failedCount === 1) {
+    const err = result.errors[0];
+    return c.json(
+      { success: false, message: err?.message || 'Gagal mempromosikan karyawan', data: result },
+      (err?.statusCode as any) || 400
+    );
+  }
+
+  if (result.promotedCount > 0 || result.reactivatedCount > 0) {
+    await audit(db, {
+      actor,
+      action: 'create_member',
+      entity: 'members',
+      after: {
+        source: 'ewa_employee_promote',
+        promotedCount: result.promotedCount,
+        reactivatedCount: result.reactivatedCount,
+        skippedCount: result.skippedCount,
+        failedCount: result.failedCount,
+        memberIds: result.results.map((r) => r.memberId),
+      },
+      ip: getClientIp(c),
+    });
+
+    clearStatsCache();
+  }
+
+  const successTotal = result.promotedCount + result.reactivatedCount;
+  return c.json({
+    success: true,
+    message:
+      successTotal > 0
+        ? `Berhasil mempromosikan ${successTotal} karyawan menjadi Anggota Koperasi`
+        : 'Tidak ada karyawan baru yang dipromosikan',
     data: result,
   });
 });

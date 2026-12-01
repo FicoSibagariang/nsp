@@ -52,7 +52,7 @@ function isUniqueViolation(err: unknown): boolean {
  * Synchronize employee cooperative membership status (is_member, member_id)
  * whenever a member is created, updated, or deleted.
  */
-async function syncEmployeeCoopMembership(
+export async function syncEmployeeCoopMembership(
   database: Db,
   memberId: string,
   nik: string | null | undefined,
