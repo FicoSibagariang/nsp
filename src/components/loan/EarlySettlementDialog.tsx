@@ -41,12 +41,11 @@ export function EarlySettlementDialog({
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   // Fetch accounts for Kas/Bank
-  const { data: paymentSourcesRes } = useApiQuery<{
-    success: boolean;
-    data: Array<{ id: string; code: string; name: string; type: string }>;
-  }>('/api/loans/payment-sources');
+  const { data: paymentSourcesRes } = useApiQuery<
+    Array<{ id: string; code: string; name: string; type: string }>
+  >('/api/loans/payment-sources');
 
-  const paymentSources = useMemo(() => paymentSourcesRes?.data || [], [paymentSourcesRes?.data]);
+  const paymentSources = useMemo(() => paymentSourcesRes || [], [paymentSourcesRes]);
 
   useEffect(() => {
     if (!selectedAccountId && paymentSources.length > 0) {
@@ -60,12 +59,10 @@ export function EarlySettlementDialog({
 
   // Fetch early settlement quote for chosen settlement date
   const {
-    data: quoteRes,
+    data: quote,
     isLoading: isLoadingQuote,
     error: quoteError,
-  } = useApiQuery<{ success: boolean; data: EarlySettlementQuote }>(quoteUrl);
-
-  const quote = quoteRes?.data;
+  } = useApiQuery<EarlySettlementQuote>(quoteUrl);
 
   const handleConfirm = async () => {
     if (!quote || isSubmitting) return;
