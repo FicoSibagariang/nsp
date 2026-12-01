@@ -260,6 +260,40 @@ export interface EarlySettlementQuote {
   details: EarlySettlementDetailRow[];
 }
 
+export interface EarlySettlementRequestRow extends Record<string, unknown> {
+  id: string;
+  loanId: string;
+  memberId: string;
+  memberName?: string;
+  memberNik?: string | null;
+  loanPurpose?: string | null;
+  loanAmount?: number;
+  transferDate: string;
+  quotedAmount: number;
+  remainingPrincipal: number;
+  payableInterest: number;
+  lateFeeAmount: number;
+  penaltyAmount: number;
+  waivedInterestAmount: number;
+  senderBank?: string | null;
+  senderAccount?: string | null;
+  senderName?: string | null;
+  proofUrl?: string | null;
+  proofName?: string | null;
+  notes?: string | null;
+  status: 'Menunggu' | 'Disetujui' | 'Ditolak';
+  paymentTargetAccountId?: string | null;
+  paymentTargetName?: string | null;
+  paymentId?: string | null;
+  verifiedBy?: string | null;
+  verifiedAt?: string | null;
+  rejectedBy?: string | null;
+  rejectedAt?: string | null;
+  rejectionReason?: string | null;
+  createdAt: string;
+  updatedAt?: string;
+}
+
 export interface SettingsData {
   koperasiName?: string;
   alamat?: string;

@@ -464,3 +464,79 @@ export async function notifyNewFeedback(params: {
   }
   return sent;
 }
+
+export async function notifyEarlySettlementRequest(params: {
+  memberName: string;
+  memberCode?: string;
+  quotedAmount: number;
+  waivedInterestAmount: number;
+  transferDate: string;
+  db?: Db;
+}) {
+  const baseUrl = getAppBaseUrl();
+  const cta = baseUrl ? `\n\nSilakan verifikasi mutasi rekening koperasi:\n🔗 ${baseUrl}/loans` : '';
+  const codeStr = params.memberCode ? ` (${params.memberCode})` : '';
+  const msg =
+    `🔔 *[Koperasi] Pengajuan Pelunasan Dipercepat*\n` +
+    `*${params.memberName}*${codeStr} mengajukan pelunasan pinjaman dipercepat sebesar *${formatRupiah(params.quotedAmount)}* ` +
+    `(Tgl Transfer: ${params.transferDate}, Hemat Bunga: ${formatRupiah(params.waivedInterestAmount)}).` +
+    cta;
+
+  sendWaNotification(msg, { db: params.db }).catch(() => {});
+}
+
+export async function notifyEarlySettlementApproved(params: {
+  memberName: string;
+  memberPhone?: string;
+  payoffAmount: number;
+  waivedInterestAmount: number;
+  db?: Db;
+}): Promise<boolean> {
+  const msg =
+    `✅ *[Koperasi] Pelunasan Pinjaman Dipercepat Disetujui*\n\n` +
+    `Halo *${params.memberName}*,\n` +
+    `Pengajuan pelunasan pinjaman dipercepat Anda telah diverifikasi dan dibukukan.\n\n` +
+    `• Total Dibayarkan: *${formatRupiah(params.payoffAmount)}*\n` +
+    `• Bunga Sisa Tenor Dihapuskan: *${formatRupiah(params.waivedInterestAmount)}*\n` +
+    `• Status Pinjaman: *Lunas*\n\n` +
+    `Terima kasih telah melunasi pinjaman tepat waktu.`;
+
+  let sent = false;
+  try {
+    if (params.memberPhone) {
+      sent = await sendWaNotification(msg, { db: params.db, overrideTarget: params.memberPhone });
+    } else {
+      sent = await sendWaNotification(msg, { db: params.db });
+    }
+  } catch (err: any) {
+    console.warn(`[WA-Notification] notifyEarlySettlementApproved error:`, err?.message || err);
+  }
+  return sent;
+}
+
+export async function notifyEarlySettlementRejected(params: {
+  memberName: string;
+  memberPhone?: string;
+  quotedAmount: number;
+  reason: string;
+  db?: Db;
+}): Promise<boolean> {
+  const msg =
+    `ℹ️ *[Koperasi] Pengajuan Pelunasan Dipercepat Ditolak*\n\n` +
+    `Halo *${params.memberName}*,\n` +
+    `Mohon maaf, pengajuan pelunasan dipercepat Anda sebesar *${formatRupiah(params.quotedAmount)}* belum dapat disetujui.\n\n` +
+    `*Alasan Penolakan:*\n${params.reason}\n\n` +
+    `Silakan periksa kembali bukti transfer/nominal dan ajukan ulang melalui Portal Anggota.`;
+
+  let sent = false;
+  try {
+    if (params.memberPhone) {
+      sent = await sendWaNotification(msg, { db: params.db, overrideTarget: params.memberPhone });
+    } else {
+      sent = await sendWaNotification(msg, { db: params.db });
+    }
+  } catch (err: any) {
+    console.warn(`[WA-Notification] notifyEarlySettlementRejected error:`, err?.message || err);
+  }
+  return sent;
+}

@@ -651,6 +651,26 @@ export const savingsDepositRejectSchema = z.object({
   rejectionReason: z.string().min(1, "Alasan penolakan wajib diisi").transform(sanitize),
 });
 
+export const earlySettlementRequestCreateSchema = z.object({
+  transferDate: z.string().regex(/^\d{4}-\d{2}-\d{2}/, "Format tanggal transfer tidak valid (YYYY-MM-DD)").transform(sanitize),
+  senderBank: z.string().transform(sanitize).optional().nullable(),
+  senderAccount: z.string().transform(sanitize).optional().nullable(),
+  senderName: z.string().transform(sanitize).optional().nullable(),
+  proofUrl: z.string().transform(sanitize).optional().nullable(),
+  proofName: z.string().transform(sanitize).optional().nullable(),
+  notes: z.string().transform(sanitize).optional().nullable(),
+});
+
+export const earlySettlementRequestApproveSchema = z.object({
+  paymentTargetAccountId: z.string().optional().nullable(),
+  paymentDate: z.string().regex(/^\d{4}-\d{2}-\d{2}/, "Format tanggal tidak valid (YYYY-MM-DD)").transform(sanitize).optional(),
+  notes: z.string().transform(sanitize).optional().nullable(),
+});
+
+export const earlySettlementRequestRejectSchema = z.object({
+  rejectionReason: z.string().min(1, "Alasan penolakan wajib diisi").transform(sanitize),
+});
+
 // ---------------------------------------------------------------------------
 // Feedback & Bug Reports
 // ---------------------------------------------------------------------------
