@@ -17,7 +17,9 @@ import { api } from '../../services/api';
 import { Button } from '@astryxdesign/core/Button';
 import { IconButton } from '@astryxdesign/core/IconButton';
 import { Icon } from '@astryxdesign/core/Icon';
-import { AppDialog, FormField, TextareaField } from '../common';
+import { HStack, VStack } from '@astryxdesign/core/Layout';
+import { Text, Heading } from '@astryxdesign/core/Text';
+import { AppDialog, FormField, FormLabel, TextareaField } from '../common';
 
 export type FeedbackType = 'bug' | 'feature' | 'general';
 
@@ -28,6 +30,40 @@ export interface FeedbackDialogProps {
   onRetakeScreenshot?: () => Promise<string | null | void> | string | null | void;
   isRetaking?: boolean;
 }
+
+const FEEDBACK_TYPE_OPTIONS: Array<{
+  value: FeedbackType;
+  label: string;
+  IconComponent: React.ComponentType<React.SVGProps<SVGSVGElement>>;
+  borderColor: string;
+  bgColor: string;
+  iconColor: string;
+}> = [
+  {
+    value: 'bug',
+    label: 'Kendala / Bug',
+    IconComponent: BugAntIcon,
+    borderColor: 'var(--color-critical-500)',
+    bgColor: 'var(--color-background-critical-subtle)',
+    iconColor: 'var(--color-critical-500)',
+  },
+  {
+    value: 'feature',
+    label: 'Usulan Fitur',
+    IconComponent: LightBulbIcon,
+    borderColor: 'var(--color-primary-500)',
+    bgColor: 'var(--color-background-primary-subtle)',
+    iconColor: 'var(--color-primary-500)',
+  },
+  {
+    value: 'general',
+    label: 'Masukan Umum',
+    IconComponent: ChatBubbleBottomCenterTextIcon,
+    borderColor: 'var(--color-success-500)',
+    bgColor: 'var(--color-background-success-subtle)',
+    iconColor: 'var(--color-success-500)',
+  },
+];
 
 export const FeedbackDialog: React.FC<FeedbackDialogProps> = ({
   isOpen,
@@ -95,7 +131,6 @@ export const FeedbackDialog: React.FC<FeedbackDialogProps> = ({
     e.target.value = '';
   };
 
-  // Sync screenshot when parent updates it
   useEffect(() => {
     setScreenshotData(initialScreenshot);
     if (initialScreenshot) {
@@ -103,7 +138,6 @@ export const FeedbackDialog: React.FC<FeedbackDialogProps> = ({
     }
   }, [initialScreenshot]);
 
-  // Support pasting image from clipboard
   useEffect(() => {
     if (!isOpen) return;
 
@@ -130,7 +164,6 @@ export const FeedbackDialog: React.FC<FeedbackDialogProps> = ({
     };
   }, [isOpen]);
 
-  // Reset state when opened
   useEffect(() => {
     if (isOpen) {
       setIsSuccess(false);
@@ -143,12 +176,9 @@ export const FeedbackDialog: React.FC<FeedbackDialogProps> = ({
 
   const currentUrl = typeof window !== 'undefined' ? window.location.href : '';
   const currentResolution =
-    typeof window !== 'undefined'
-      ? `${window.innerWidth}x${window.innerHeight}`
-      : 'Unknown';
+    typeof window !== 'undefined' ? `${window.innerWidth}x${window.innerHeight}` : 'Unknown';
   const currentUserAgent = typeof navigator !== 'undefined' ? navigator.userAgent : 'Unknown';
 
-  // Check auth tokens
   const adminToken = typeof localStorage !== 'undefined' ? localStorage.getItem('token') : null;
   const memberToken =
     typeof localStorage !== 'undefined' ? localStorage.getItem('memberToken') : null;
@@ -212,37 +242,16 @@ export const FeedbackDialog: React.FC<FeedbackDialogProps> = ({
       }}
     >
       <div
-        style={{
-          width: '100%',
-          maxWidth: '560px',
-          maxHeight: '90vh',
-          display: 'flex',
-          flexDirection: 'column',
-          backgroundColor: 'var(--color-background-primary)',
-          color: 'var(--color-text-primary)',
-          borderRadius: '16px',
-          boxShadow: 'var(--shadow-modal)',
-          border: '1px solid var(--color-border-primary)',
-          overflow: 'hidden',
-          animation: 'fadeIn 0.15s ease-out',
-        }}
+        className="modal-shell"
+        style={{ maxWidth: '560px', animation: 'fadeIn 0.15s ease-out' }}
       >
-        {/* Header */}
-        <div
-          style={{
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            padding: '16px 20px',
-            borderBottom: '1px solid var(--color-border-primary)',
-          }}
-        >
-          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+        <div className="modal-header">
+          <HStack gap={3} vAlign="center">
             <div
               style={{
                 width: '36px',
                 height: '36px',
-                borderRadius: '10px',
+                borderRadius: 'var(--radius-lg)',
                 backgroundColor: 'var(--color-background-primary-subtle)',
                 display: 'flex',
                 alignItems: 'center',
@@ -253,23 +262,14 @@ export const FeedbackDialog: React.FC<FeedbackDialogProps> = ({
               <CameraIcon style={{ width: '20px', height: '20px' }} />
             </div>
             <div>
-              <h2
-                id="feedback-dialog-title"
-                style={{ margin: 0, fontSize: '1.1rem', fontWeight: 600 }}
-              >
+              <Heading id="feedback-dialog-title" level={3} style={{ margin: 0 }}>
                 Kirim Masukan & Laporan
-              </h2>
-              <p
-                style={{
-                  margin: 0,
-                  fontSize: '0.8rem',
-                  color: 'var(--color-text-secondary)',
-                }}
-              >
+              </Heading>
+              <Text type="supporting" color="secondary" className="text-sm" style={{ margin: 0 }}>
                 Bantu kami menyempurnakan aplikasi koperasi ini
-              </p>
+              </Text>
             </div>
-          </div>
+          </HStack>
           <IconButton
             icon={<Icon icon={XMarkIcon} />}
             label="Tutup dialog"
@@ -279,172 +279,82 @@ export const FeedbackDialog: React.FC<FeedbackDialogProps> = ({
           />
         </div>
 
-        {/* Content Form */}
-        <div
-          style={{
-            padding: '20px',
-            overflowY: 'auto',
-            flex: 1,
-            display: 'flex',
-            flexDirection: 'column',
-            gap: '16px',
-          }}
-        >
+        <div className="modal-body">
           {isSuccess ? (
-            <div
-              style={{
-                padding: '40px 20px',
-                textAlign: 'center',
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'center',
-                gap: '12px',
-              }}
+            <VStack
+              gap={3}
+              hAlign="center"
+              className="text-center"
+              style={{ padding: 'var(--spacing-8) var(--spacing-4)' }}
             >
               <CheckCircleIcon
                 style={{ width: '56px', height: '56px', color: 'var(--color-success-500)' }}
               />
-              <h3 style={{ margin: 0, fontSize: '1.25rem', fontWeight: 600 }}>
+              <Heading level={3} style={{ margin: 0 }}>
                 Terima Kasih atas Masukan Anda!
-              </h3>
-              <p style={{ margin: 0, color: 'var(--color-text-secondary)', maxWidth: '360px' }}>
-                Laporan Anda telah kami terima dan akan segera ditindaklanjuti oleh tim pengembang koperasi.
-              </p>
-            </div>
+              </Heading>
+              <Text type="body" color="secondary" style={{ margin: 0, maxWidth: '360px' }}>
+                Laporan Anda telah kami terima dan akan segera ditindaklanjuti oleh tim pengembang
+                koperasi.
+              </Text>
+            </VStack>
           ) : (
-            <form onSubmit={handleSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>
+            <form
+              onSubmit={handleSubmit}
+              style={{ display: 'flex', flexDirection: 'column', gap: 'var(--spacing-4)' }}
+            >
               {errorMsg && (
-                <div
-                  style={{
-                    padding: '10px 14px',
-                    borderRadius: '8px',
-                    backgroundColor: 'var(--color-background-critical-subtle)',
-                    color: 'var(--color-critical-500)',
-                    fontSize: '0.85rem',
-                  }}
-                >
-                  {errorMsg}
-                </div>
+                <div className="alert-banner alert-banner-critical">{errorMsg}</div>
               )}
 
-              {/* Feedback Type Selector */}
               <div>
-                <label
-                  style={{
-                    display: 'block',
-                    fontSize: '0.85rem',
-                    fontWeight: 600,
-                    marginBottom: '8px',
-                  }}
-                >
-                  Kategori Masukan
-                </label>
+                <FormLabel>Kategori Masukan</FormLabel>
                 <div
                   style={{
                     display: 'grid',
                     gridTemplateColumns: 'repeat(3, 1fr)',
-                    gap: '8px',
+                    gap: 'var(--spacing-2)',
+                    marginTop: 'var(--spacing-2)',
                   }}
                 >
-                  <button
-                    type="button"
-                    onClick={() => setType('bug')}
-                    style={{
-                      display: 'flex',
-                      flexDirection: 'column',
-                      alignItems: 'center',
-                      gap: '6px',
-                      padding: '10px 8px',
-                      borderRadius: '10px',
-                      border: type === 'bug'
-                        ? '2px solid var(--color-critical-500)'
-                        : '1px solid var(--color-border-primary)',
-                      backgroundColor: type === 'bug'
-                        ? 'var(--color-background-critical-subtle)'
-                        : 'transparent',
-                      cursor: 'pointer',
-                      color: 'var(--color-text-primary)',
-                    }}
-                  >
-                    <BugAntIcon
-                      style={{
-                        width: '20px',
-                        height: '20px',
-                        color: type === 'bug' ? 'var(--color-critical-500)' : 'inherit',
-                      }}
-                    />
-                    <span style={{ fontSize: '0.8rem', fontWeight: type === 'bug' ? 600 : 500 }}>
-                      Kendala / Bug
-                    </span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => setType('feature')}
-                    style={{
-                      display: 'flex',
-                      flexDirection: 'column',
-                      alignItems: 'center',
-                      gap: '6px',
-                      padding: '10px 8px',
-                      borderRadius: '10px',
-                      border: type === 'feature'
-                        ? '2px solid var(--color-primary-500)'
-                        : '1px solid var(--color-border-primary)',
-                      backgroundColor: type === 'feature'
-                        ? 'var(--color-background-primary-subtle)'
-                        : 'transparent',
-                      cursor: 'pointer',
-                      color: 'var(--color-text-primary)',
-                    }}
-                  >
-                    <LightBulbIcon
-                      style={{
-                        width: '20px',
-                        height: '20px',
-                        color: type === 'feature' ? 'var(--color-primary-500)' : 'inherit',
-                      }}
-                    />
-                    <span style={{ fontSize: '0.8rem', fontWeight: type === 'feature' ? 600 : 500 }}>
-                      Usulan Fitur
-                    </span>
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={() => setType('general')}
-                    style={{
-                      display: 'flex',
-                      flexDirection: 'column',
-                      alignItems: 'center',
-                      gap: '6px',
-                      padding: '10px 8px',
-                      borderRadius: '10px',
-                      border: type === 'general'
-                        ? '2px solid var(--color-success-500)'
-                        : '1px solid var(--color-border-primary)',
-                      backgroundColor: type === 'general'
-                        ? 'var(--color-background-success-subtle)'
-                        : 'transparent',
-                      cursor: 'pointer',
-                      color: 'var(--color-text-primary)',
-                    }}
-                  >
-                    <ChatBubbleBottomCenterTextIcon
-                      style={{
-                        width: '20px',
-                        height: '20px',
-                        color: type === 'general' ? 'var(--color-success-500)' : 'inherit',
-                      }}
-                    />
-                    <span style={{ fontSize: '0.8rem', fontWeight: type === 'general' ? 600 : 500 }}>
-                      Masukan Umum
-                    </span>
-                  </button>
+                  {FEEDBACK_TYPE_OPTIONS.map((opt) => {
+                    const isSelected = type === opt.value;
+                    const OptionIcon = opt.IconComponent;
+                    return (
+                      <button
+                        key={opt.value}
+                        type="button"
+                        onClick={() => setType(opt.value)}
+                        className="feedback-type-option"
+                        style={
+                          isSelected
+                            ? {
+                                border: `2px solid ${opt.borderColor}`,
+                                backgroundColor: opt.bgColor,
+                              }
+                            : undefined
+                        }
+                      >
+                        <OptionIcon
+                          style={{
+                            width: '20px',
+                            height: '20px',
+                            color: isSelected ? opt.iconColor : 'inherit',
+                          }}
+                        />
+                        <Text
+                          type="supporting"
+                          className="text-sm"
+                          style={{ fontWeight: isSelected ? 600 : 500 }}
+                        >
+                          {opt.label}
+                        </Text>
+                      </button>
+                    );
+                  })}
                 </div>
               </div>
 
-              {/* Title Input */}
               <FormField
                 label="Judul Ringkas (opsional)"
                 placeholder={
@@ -458,7 +368,6 @@ export const FeedbackDialog: React.FC<FeedbackDialogProps> = ({
                 onChange={setTitle}
               />
 
-              {/* Description Input */}
               <TextareaField
                 label="Deskripsi"
                 required
@@ -474,26 +383,23 @@ export const FeedbackDialog: React.FC<FeedbackDialogProps> = ({
                 onChange={setDescription}
               />
 
-              {/* Screenshot Section */}
               <div
+                className="surface-card-subtle"
                 style={{
-                  border: '1px solid var(--color-border-primary)',
-                  borderRadius: '10px',
-                  padding: '12px',
-                  backgroundColor: 'var(--color-background-subtle)',
+                  padding: 'var(--spacing-3)',
                   display: 'flex',
                   flexDirection: 'column',
-                  gap: '10px',
+                  gap: 'var(--spacing-2)',
                 }}
               >
-                <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+                <HStack justify="between" vAlign="center">
                   <label
+                    className="text-sm"
                     style={{
                       display: 'flex',
                       alignItems: 'center',
-                      gap: '8px',
+                      gap: 'var(--spacing-2)',
                       cursor: screenshotData ? 'pointer' : 'default',
-                      fontSize: '0.85rem',
                       fontWeight: 600,
                     }}
                   >
@@ -512,17 +418,16 @@ export const FeedbackDialog: React.FC<FeedbackDialogProps> = ({
                       type="button"
                       onClick={handleTriggerRetake}
                       disabled={isRetaking}
+                      className="text-sm text-info"
                       style={{
                         display: 'flex',
                         alignItems: 'center',
-                        gap: '4px',
+                        gap: 'var(--spacing-1)',
                         background: 'none',
                         border: 'none',
-                        color: 'var(--color-primary-500)',
-                        fontSize: '0.8rem',
                         cursor: 'pointer',
-                        padding: '4px 6px',
-                        borderRadius: '6px',
+                        padding: 'var(--spacing-1) var(--spacing-2)',
+                        borderRadius: 'var(--radius-md)',
                       }}
                     >
                       <ArrowPathIcon
@@ -535,18 +440,16 @@ export const FeedbackDialog: React.FC<FeedbackDialogProps> = ({
                       <span>{isRetaking ? 'Mengambil...' : 'Ambil Ulang'}</span>
                     </button>
                   )}
-                </div>
+                </HStack>
 
                 {screenshotData && includeScreenshot ? (
                   <div
+                    className="surface-card"
                     style={{
                       display: 'flex',
                       alignItems: 'center',
-                      gap: '12px',
-                      padding: '8px',
-                      backgroundColor: 'var(--color-background-primary)',
-                      borderRadius: '8px',
-                      border: '1px solid var(--color-border-primary)',
+                      gap: 'var(--spacing-3)',
+                      padding: 'var(--spacing-2)',
                     }}
                   >
                     <div
@@ -554,7 +457,7 @@ export const FeedbackDialog: React.FC<FeedbackDialogProps> = ({
                         position: 'relative',
                         width: '100px',
                         height: '60px',
-                        borderRadius: '6px',
+                        borderRadius: 'var(--radius-md)',
                         overflow: 'hidden',
                         border: '1px solid var(--color-border-primary)',
                         flexShrink: 0,
@@ -563,45 +466,30 @@ export const FeedbackDialog: React.FC<FeedbackDialogProps> = ({
                       <img
                         src={screenshotData}
                         alt="Tangkapan layar"
-                        style={{
-                          width: '100%',
-                          height: '100%',
-                          objectFit: 'cover',
-                        }}
+                        style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                       />
                     </div>
 
                     <div style={{ flex: 1, minWidth: 0 }}>
-                      <p style={{ margin: 0, fontSize: '0.8rem', fontWeight: 500 }}>
+                      <Text type="supporting" className="text-sm" style={{ margin: 0, fontWeight: 500 }}>
                         Tangkapan Layar Halaman
-                      </p>
-                      <p
-                        style={{
-                          margin: '2px 0 0 0',
-                          fontSize: '0.75rem',
-                          color: 'var(--color-text-secondary)',
-                        }}
+                      </Text>
+                      <Text
+                        type="supporting"
+                        color="secondary"
+                        className="text-sm"
+                        style={{ margin: '2px 0 0 0', display: 'block' }}
                       >
                         Membantu tim melihat tampilan persis saat laporan dibuat
-                      </p>
+                      </Text>
                     </div>
 
-                    <div style={{ display: 'flex', gap: '6px' }}>
+                    <HStack gap={1}>
                       <button
                         type="button"
                         onClick={() => setShowFullImage(true)}
                         title="Lihat ukuran penuh"
-                        style={{
-                          background: 'none',
-                          border: '1px solid var(--color-border-primary)',
-                          borderRadius: '6px',
-                          padding: '6px',
-                          cursor: 'pointer',
-                          color: 'var(--color-text-secondary)',
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                        }}
+                        className="feedback-icon-btn text-secondary"
                       >
                         <ArrowsPointingOutIcon style={{ width: '16px', height: '16px' }} />
                       </button>
@@ -610,17 +498,7 @@ export const FeedbackDialog: React.FC<FeedbackDialogProps> = ({
                         type="button"
                         onClick={() => fileInputRef.current?.click()}
                         title="Ganti dengan unggah gambar"
-                        style={{
-                          background: 'none',
-                          border: '1px solid var(--color-border-primary)',
-                          borderRadius: '6px',
-                          padding: '6px',
-                          cursor: 'pointer',
-                          color: 'var(--color-text-secondary)',
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                        }}
+                        className="feedback-icon-btn text-secondary"
                       >
                         <ArrowUpTrayIcon style={{ width: '16px', height: '16px' }} />
                       </button>
@@ -632,63 +510,33 @@ export const FeedbackDialog: React.FC<FeedbackDialogProps> = ({
                           setIncludeScreenshot(false);
                         }}
                         title="Hapus tangkapan layar"
-                        style={{
-                          background: 'none',
-                          border: '1px solid var(--color-border-primary)',
-                          borderRadius: '6px',
-                          padding: '6px',
-                          cursor: 'pointer',
-                          color: 'var(--color-critical-500)',
-                          display: 'flex',
-                          alignItems: 'center',
-                          justifyContent: 'center',
-                        }}
+                        className="feedback-icon-btn text-critical"
                       >
                         <TrashIcon style={{ width: '16px', height: '16px' }} />
                       </button>
-                    </div>
+                    </HStack>
                   </div>
                 ) : (
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                    <p
-                      style={{
-                        margin: 0,
-                        fontSize: '0.75rem',
-                        color: 'var(--color-text-secondary)',
-                        fontStyle: 'italic',
-                      }}
+                  <VStack gap={2}>
+                    <Text
+                      type="supporting"
+                      color="secondary"
+                      className="text-sm"
+                      style={{ margin: 0, fontStyle: 'italic' }}
                     >
                       {!screenshotData
                         ? 'Tangkapan layar tidak tersedia atau dihapus.'
                         : 'Tangkapan layar dinonaktifkan untuk laporan ini.'}
-                    </p>
+                    </Text>
                     {!screenshotData && (
-                      <div
-                        style={{
-                          display: 'flex',
-                          flexWrap: 'wrap',
-                          gap: '8px',
-                          alignItems: 'center',
-                        }}
-                      >
+                      <HStack wrap="wrap" gap={2} vAlign="center">
                         {onRetakeScreenshot && (
                           <button
                             type="button"
                             onClick={handleTriggerRetake}
                             disabled={isRetaking}
-                            style={{
-                              display: 'inline-flex',
-                              alignItems: 'center',
-                              gap: '6px',
-                              padding: '5px 10px',
-                              borderRadius: '6px',
-                              border: '1px solid var(--color-border-primary)',
-                              backgroundColor: 'var(--color-background-primary)',
-                              color: 'var(--color-primary-500)',
-                              fontSize: '0.8rem',
-                              fontWeight: 500,
-                              cursor: isRetaking ? 'wait' : 'pointer',
-                            }}
+                            className="feedback-chip-btn text-info"
+                            style={{ cursor: isRetaking ? 'wait' : 'pointer' }}
                           >
                             <CameraIcon style={{ width: '14px', height: '14px' }} />
                             <span>{isRetaking ? 'Mengambil Layar...' : 'Ambil Layar'}</span>
@@ -697,34 +545,27 @@ export const FeedbackDialog: React.FC<FeedbackDialogProps> = ({
                         <button
                           type="button"
                           onClick={() => fileInputRef.current?.click()}
-                          style={{
-                            display: 'inline-flex',
-                            alignItems: 'center',
-                            gap: '6px',
-                            padding: '5px 10px',
-                            borderRadius: '6px',
-                            border: '1px solid var(--color-border-primary)',
-                            backgroundColor: 'var(--color-background-primary)',
-                            color: 'var(--color-text-primary)',
-                            fontSize: '0.8rem',
-                            fontWeight: 500,
-                            cursor: 'pointer',
-                          }}
+                          className="feedback-chip-btn"
                         >
                           <ArrowUpTrayIcon style={{ width: '14px', height: '14px' }} />
                           <span>Unggah Gambar</span>
                         </button>
-                        <span
-                          style={{
-                            fontSize: '0.75rem',
-                            color: 'var(--color-text-secondary)',
-                          }}
-                        >
-                          atau tempel gambar dengan <kbd style={{ padding: '1px 5px', borderRadius: '4px', background: 'var(--color-background-secondary)', border: '1px solid var(--color-border-primary)', fontSize: '0.75rem' }}>Ctrl+V</kbd>
-                        </span>
-                      </div>
+                        <Text type="supporting" color="secondary" className="text-sm">
+                          atau tempel gambar dengan{' '}
+                          <kbd
+                            style={{
+                              padding: '1px 5px',
+                              borderRadius: 'var(--radius-sm)',
+                              background: 'var(--color-background-secondary)',
+                              border: '1px solid var(--color-border-primary)',
+                            }}
+                          >
+                            Ctrl+V
+                          </kbd>
+                        </Text>
+                      </HStack>
                     )}
-                  </div>
+                  </VStack>
                 )}
 
                 <input
@@ -737,16 +578,16 @@ export const FeedbackDialog: React.FC<FeedbackDialogProps> = ({
                 />
               </div>
 
-              {/* Metadata Details Accordion */}
               <div
                 style={{
                   borderTop: '1px solid var(--color-border-primary)',
-                  paddingTop: '10px',
+                  paddingTop: 'var(--spacing-2)',
                 }}
               >
                 <button
                   type="button"
                   onClick={() => setShowMetadata(!showMetadata)}
+                  className="text-sm text-secondary"
                   style={{
                     display: 'flex',
                     alignItems: 'center',
@@ -754,10 +595,8 @@ export const FeedbackDialog: React.FC<FeedbackDialogProps> = ({
                     width: '100%',
                     background: 'none',
                     border: 'none',
-                    padding: '4px 0',
+                    padding: 'var(--spacing-1) 0',
                     cursor: 'pointer',
-                    color: 'var(--color-text-secondary)',
-                    fontSize: '0.75rem',
                   }}
                 >
                   <span>Info Teknis Otomatis (URL, Browser, Resolusi)</span>
@@ -769,32 +608,27 @@ export const FeedbackDialog: React.FC<FeedbackDialogProps> = ({
                 </button>
 
                 {showMetadata && (
-                  <div
-                    style={{
-                      marginTop: '6px',
-                      padding: '8px 10px',
-                      borderRadius: '6px',
-                      backgroundColor: 'var(--color-background-secondary)',
-                      fontSize: '0.75rem',
-                      color: 'var(--color-text-secondary)',
-                      lineHeight: 1.6,
-                    }}
-                  >
-                    <div><strong>Halaman:</strong> {currentUrl}</div>
-                    <div><strong>Resolusi:</strong> {currentResolution}</div>
-                    <div style={{ wordBreak: 'break-all' }}><strong>User Agent:</strong> {currentUserAgent}</div>
+                  <div className="report-note-box">
+                    <div>
+                      <strong>Halaman:</strong> {currentUrl}
+                    </div>
+                    <div>
+                      <strong>Resolusi:</strong> {currentResolution}
+                    </div>
+                    <div style={{ wordBreak: 'break-all' }}>
+                      <strong>User Agent:</strong> {currentUserAgent}
+                    </div>
                   </div>
                 )}
               </div>
 
-              {/* Guest Identity Fields if unauthenticated */}
               {!effectiveToken && (
                 <div
                   style={{
                     display: 'grid',
                     gridTemplateColumns: '1fr 1fr',
-                    gap: '10px',
-                    paddingTop: '4px',
+                    gap: 'var(--spacing-2)',
+                    paddingTop: 'var(--spacing-1)',
                   }}
                 >
                   <FormField
@@ -815,22 +649,13 @@ export const FeedbackDialog: React.FC<FeedbackDialogProps> = ({
                 </div>
               )}
 
-              {/* Action Buttons */}
-              <div
-                style={{
-                  display: 'flex',
-                  justifyContent: 'flex-end',
-                  gap: '10px',
-                  marginTop: '10px',
-                }}
-              >
+              <HStack hAlign="end" gap={2} style={{ marginTop: 'var(--spacing-2)' }}>
                 <Button
                   variant="secondary"
                   onClick={onClose}
                   isDisabled={isSubmitting}
                   label="Batal"
                 />
-
                 <Button
                   type="submit"
                   variant="primary"
@@ -838,32 +663,20 @@ export const FeedbackDialog: React.FC<FeedbackDialogProps> = ({
                   isDisabled={isSubmitting || description.trim().length < 5}
                   label="Kirim Masukan"
                 />
-              </div>
+              </HStack>
             </form>
           )}
         </div>
       </div>
 
-      {/* Lightbox Modal for Full Screenshot Preview */}
       {showFullImage && screenshotData && (
         <AppDialog
           variant="lightbox"
           onClose={() => setShowFullImage(false)}
           ariaLabel="Pratinjau Tangkapan Layar"
         >
-          <div
-            onClick={(e) => e.stopPropagation()}
-            style={{
-              position: 'relative',
-              maxWidth: '90vw',
-              maxHeight: '90vh',
-              borderRadius: '12px',
-              overflow: 'hidden',
-              boxShadow: 'var(--shadow-lightbox)',
-              backgroundColor: 'var(--color-surface-media)',
-            }}
-          >
-            <div style={{ position: 'absolute', top: '12px', right: '12px', zIndex: 2 }}>
+          <div className="lightbox-frame" onClick={(e) => e.stopPropagation()}>
+            <div className="lightbox-close-btn">
               <IconButton
                 icon={<Icon icon={XMarkIcon} />}
                 label="Tutup preview"
@@ -872,16 +685,7 @@ export const FeedbackDialog: React.FC<FeedbackDialogProps> = ({
                 onClick={() => setShowFullImage(false)}
               />
             </div>
-            <img
-              src={screenshotData}
-              alt="Pratinjau Layar Penuh"
-              style={{
-                display: 'block',
-                maxWidth: '90vw',
-                maxHeight: '90vh',
-                objectFit: 'contain',
-              }}
-            />
+            <img src={screenshotData} alt="Pratinjau Layar Penuh" className="lightbox-image" />
           </div>
         </AppDialog>
       )}

@@ -39,13 +39,11 @@ export function FinancialStatementsReport({
           Laporan arus kas masuk (Inflow) dan keluar (Outflow) riil berdasarkan pos aktivitas
           transaksi.
         </Text>
-        <table style={{ width: '100%', borderCollapse: 'collapse', marginTop: '10px' }}>
+        <table className="data-table">
           <thead>
-            <tr style={{ borderBottom: '2px solid var(--color-border-primary)', textAlign: 'left' }}>
-              <th style={{ padding: '12px 8px', fontWeight: 600 }}>Pos Transaksi Arus Kas</th>
-              <th style={{ padding: '12px 8px', fontWeight: 600, textAlign: 'right' }}>
-                Total Nominal
-              </th>
+            <tr className="data-table-header-row">
+              <th className="data-table-th">Pos Transaksi Arus Kas</th>
+              <th className="data-table-th text-right">Total Nominal</th>
             </tr>
           </thead>
           <tbody>
@@ -53,40 +51,21 @@ export function FinancialStatementsReport({
               const isCatInflow = cat === 'inflow';
               const items = cashflowData.filter((c) => c.category === cat);
               const catTotal = isCatInflow ? totalInflow : totalOutflow;
+              const amountClass = isCatInflow ? 'text-success' : 'text-critical';
 
               return (
                 <React.Fragment key={cat}>
-                  <tr>
-                    <td
-                      colSpan={2}
-                      style={{
-                        padding: '12px 8px',
-                        fontWeight: 600,
-                        textTransform: 'uppercase',
-                        backgroundColor: 'var(--color-background-secondary)',
-                      }}
-                    >
+                  <tr className="data-table-section-row">
+                    <td colSpan={2} className="data-table-th" style={{ textTransform: 'uppercase' }}>
                       {isCatInflow ? '🟢 ARUS KAS MASUK (INFLOW)' : '🔴 ARUS KAS KELUAR (OUTFLOW)'}
                     </td>
                   </tr>
                   {items.map((item, idx) => (
-                    <tr
-                      key={idx}
-                      style={{ borderBottom: '1px solid var(--color-border-primary)' }}
-                    >
-                      <td style={{ padding: '12px 8px', fontWeight: 500 }}>
+                    <tr key={idx} className="data-table-row">
+                      <td className="data-table-td" style={{ fontWeight: 500 }}>
                         {item.label || item.subcategory}
                       </td>
-                      <td
-                        style={{
-                          padding: '12px 8px',
-                          textAlign: 'right',
-                          fontWeight: 600,
-                          color: isCatInflow
-                            ? 'var(--color-success-500)'
-                            : 'var(--color-critical-500)',
-                        }}
-                      >
+                      <td className={`data-table-td text-right ${amountClass}`} style={{ fontWeight: 600 }}>
                         {isCatInflow ? '+' : '-'}
                         {formatRp(item.total)}
                       </td>
@@ -94,38 +73,16 @@ export function FinancialStatementsReport({
                   ))}
                   {items.length === 0 && (
                     <tr>
-                      <td
-                        colSpan={2}
-                        style={{
-                          padding: '12px 8px',
-                          color: 'var(--color-text-secondary)',
-                          fontStyle: 'italic',
-                        }}
-                      >
+                      <td colSpan={2} className="data-table-empty">
                         Tidak ada transaksi kas pada periode ini.
                       </td>
                     </tr>
                   )}
-                  <tr
-                    style={{
-                      borderBottom: '1px solid var(--color-border-primary)',
-                      fontWeight: 600,
-                      backgroundColor: 'var(--color-background-subtle)',
-                    }}
-                  >
-                    <td style={{ padding: '12px 8px', textAlign: 'right' }}>
+                  <tr className="data-table-subtotal-row">
+                    <td className="data-table-td text-right">
                       Total {isCatInflow ? 'Kas Masuk' : 'Kas Keluar'}
                     </td>
-                    <td
-                      style={{
-                        padding: '12px 8px',
-                        textAlign: 'right',
-                        fontWeight: 700,
-                        color: isCatInflow
-                          ? 'var(--color-success-500)'
-                          : 'var(--color-critical-500)',
-                      }}
-                    >
+                    <td className={`data-table-td text-right ${amountClass}`} style={{ fontWeight: 700 }}>
                       {formatRp(catTotal)}
                     </td>
                   </tr>
@@ -133,18 +90,9 @@ export function FinancialStatementsReport({
               );
             })}
 
-            <tr
-              style={{
-                borderBottom: '2px solid var(--color-border-primary)',
-                backgroundColor: 'var(--color-background-secondary)',
-                fontWeight: 700,
-                fontSize: '15px',
-              }}
-            >
-              <td style={{ padding: '16px 8px' }}>ARUS KAS BERSIH (NET CASH FLOW)</td>
-              <td style={{ padding: '16px 8px', textAlign: 'right' }}>
-                {formatRp(netCashflow)}
-              </td>
+            <tr className="data-table-grand-total-row">
+              <td className="data-table-td">ARUS KAS BERSIH (NET CASH FLOW)</td>
+              <td className="data-table-td text-right">{formatRp(netCashflow)}</td>
             </tr>
           </tbody>
         </table>
@@ -165,144 +113,76 @@ export function FinancialStatementsReport({
         <Text type="body">
           Laporan Pendapatan dan Beban untuk mengetahui sisa hasil usaha periode berjalan.
         </Text>
-        <table style={{ width: '100%', borderCollapse: 'collapse', marginTop: '10px' }}>
+        <table className="data-table">
           <thead>
-            <tr style={{ borderBottom: '2px solid var(--color-border-primary)', textAlign: 'left' }}>
-              <th style={{ padding: '12px 8px', fontWeight: 600 }}>Kode Akun</th>
-              <th style={{ padding: '12px 8px', fontWeight: 600 }}>Nama Akun</th>
-              <th style={{ padding: '12px 8px', fontWeight: 600, textAlign: 'right' }}>Saldo</th>
+            <tr className="data-table-header-row">
+              <th className="data-table-th">Kode Akun</th>
+              <th className="data-table-th">Nama Akun</th>
+              <th className="data-table-th text-right">Saldo</th>
             </tr>
           </thead>
           <tbody>
-            <tr>
-              <td
-                colSpan={3}
-                style={{
-                  padding: '12px 8px',
-                  fontWeight: 600,
-                  textTransform: 'uppercase',
-                  backgroundColor: 'var(--color-background-secondary)',
-                }}
-              >
+            <tr className="data-table-section-row">
+              <td colSpan={3} className="data-table-th" style={{ textTransform: 'uppercase' }}>
                 PENDAPATAN (REVENUE)
               </td>
             </tr>
             {revenues.map((item, idx) => (
-              <tr key={idx} style={{ borderBottom: '1px solid var(--color-border-primary)' }}>
-                <td style={{ padding: '12px 8px', fontFamily: 'monospace' }}>{item.code}</td>
-                <td style={{ padding: '12px 8px' }}>{item.name}</td>
-                <td
-                  style={{
-                    padding: '12px 8px',
-                    textAlign: 'right',
-                    color: 'var(--color-success-500)',
-                  }}
-                >
-                  {formatRp(item.balance)}
-                </td>
+              <tr key={idx} className="data-table-row">
+                <td className="data-table-td font-mono">{item.code}</td>
+                <td className="data-table-td">{item.name}</td>
+                <td className="data-table-td text-right text-success">{formatRp(item.balance)}</td>
               </tr>
             ))}
             {revenues.length === 0 && (
               <tr>
-                <td
-                  colSpan={3}
-                  style={{
-                    padding: '12px 8px',
-                    textAlign: 'center',
-                    color: 'var(--color-text-secondary)',
-                    fontStyle: 'italic',
-                  }}
-                >
+                <td colSpan={3} className="data-table-empty">
                   Tidak ada pos pendapatan bersaldo pada periode ini.
                 </td>
               </tr>
             )}
-            <tr style={{ borderBottom: '1px solid var(--color-border-primary)', fontWeight: 600 }}>
-              <td colSpan={2} style={{ padding: '12px 8px', textAlign: 'right' }}>
+            <tr className="data-table-subtotal-row">
+              <td colSpan={2} className="data-table-td text-right">
                 Total Pendapatan
               </td>
-              <td
-                style={{
-                  padding: '12px 8px',
-                  textAlign: 'right',
-                  color: 'var(--color-success-500)',
-                }}
-              >
+              <td className="data-table-td text-right text-success">
                 {formatRp(incomeData.totalRevenue)}
               </td>
             </tr>
 
-            <tr>
-              <td
-                colSpan={3}
-                style={{
-                  padding: '12px 8px',
-                  fontWeight: 600,
-                  textTransform: 'uppercase',
-                  backgroundColor: 'var(--color-background-secondary)',
-                }}
-              >
+            <tr className="data-table-section-row">
+              <td colSpan={3} className="data-table-th" style={{ textTransform: 'uppercase' }}>
                 BEBAN (EXPENSE)
               </td>
             </tr>
             {expenses.map((item, idx) => (
-              <tr key={idx} style={{ borderBottom: '1px solid var(--color-border-primary)' }}>
-                <td style={{ padding: '12px 8px', fontFamily: 'monospace' }}>{item.code}</td>
-                <td style={{ padding: '12px 8px' }}>{item.name}</td>
-                <td
-                  style={{
-                    padding: '12px 8px',
-                    textAlign: 'right',
-                    color: 'var(--color-critical-500)',
-                  }}
-                >
-                  {formatRp(item.balance)}
-                </td>
+              <tr key={idx} className="data-table-row">
+                <td className="data-table-td font-mono">{item.code}</td>
+                <td className="data-table-td">{item.name}</td>
+                <td className="data-table-td text-right text-critical">{formatRp(item.balance)}</td>
               </tr>
             ))}
             {expenses.length === 0 && (
               <tr>
-                <td
-                  colSpan={3}
-                  style={{
-                    padding: '12px 8px',
-                    textAlign: 'center',
-                    color: 'var(--color-text-secondary)',
-                    fontStyle: 'italic',
-                  }}
-                >
+                <td colSpan={3} className="data-table-empty">
                   Tidak ada pos beban bersaldo pada periode ini.
                 </td>
               </tr>
             )}
-            <tr style={{ borderBottom: '1px solid var(--color-border-primary)', fontWeight: 600 }}>
-              <td colSpan={2} style={{ padding: '12px 8px', textAlign: 'right' }}>
+            <tr className="data-table-subtotal-row">
+              <td colSpan={2} className="data-table-td text-right">
                 Total Beban
               </td>
-              <td
-                style={{
-                  padding: '12px 8px',
-                  textAlign: 'right',
-                  color: 'var(--color-critical-500)',
-                }}
-              >
+              <td className="data-table-td text-right text-critical">
                 {formatRp(incomeData.totalExpense)}
               </td>
             </tr>
 
-            <tr
-              style={{
-                borderBottom: '2px solid var(--color-border-primary)',
-                backgroundColor: 'var(--color-background-subtle)',
-                fontWeight: 600,
-              }}
-            >
-              <td colSpan={2} style={{ padding: '16px 8px' }}>
+            <tr className="data-table-grand-total-row">
+              <td colSpan={2} className="data-table-td">
                 LABA BERSIH (NET INCOME)
               </td>
-              <td style={{ padding: '16px 8px', textAlign: 'right' }}>
-                {formatRp(incomeData.netIncome)}
-              </td>
+              <td className="data-table-td text-right">{formatRp(incomeData.netIncome)}</td>
             </tr>
           </tbody>
         </table>
@@ -320,72 +200,36 @@ export function FinancialStatementsReport({
     const equity = hideZeroBalance
       ? balanceData.equity.filter((item) => Number(item.balance) !== 0)
       : balanceData.equity;
+    const isBalanced =
+      balanceData.totalAssets === balanceData.totalLiabilities + balanceData.totalEquity;
 
     return (
       <VStack gap={3}>
-        <Text type="body" style={{ fontSize: '13px' }}>
+        <Text type="supporting" color="secondary">
           Laporan Posisi Keuangan (Neraca) menyajikan perbandingan antara Aset (Aktiva) di sisi kiri
           dengan Kewajiban & Ekuitas (Pasiva) di sisi kanan.
         </Text>
 
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(auto-fit, minmax(320px, 1fr))',
-            gap: '16px',
-            alignItems: 'stretch',
-            marginTop: '4px',
-          }}
-        >
+        <div className="balance-sheet-grid">
           {/* SISI KIRI: ASET (AKTIVA) */}
-          <div
-            style={{
-              display: 'flex',
-              flexDirection: 'column',
-              border: '1px solid var(--color-border-primary)',
-              borderRadius: '6px',
-              overflow: 'hidden',
-              backgroundColor: 'var(--color-background-primary)',
-            }}
-          >
-            <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+          <div className="balance-sheet-panel">
+            <table className="balance-sheet-table">
               <thead>
-                <tr
-                  style={{
-                    backgroundColor: 'var(--color-background-secondary)',
-                    borderBottom: '2px solid var(--color-border-primary)',
-                    textAlign: 'left',
-                  }}
-                >
-                  <th
-                    colSpan={3}
-                    style={{
-                      padding: '8px 10px',
-                      fontWeight: 700,
-                      fontSize: '13px',
-                      textTransform: 'uppercase',
-                    }}
-                  >
+                <tr className="data-table-section-row">
+                  <th colSpan={3} className="balance-sheet-title">
                     ASET (AKTIVA)
                   </th>
                 </tr>
-                <tr
-                  style={{
-                    borderBottom: '1px solid var(--color-border-primary)',
-                    fontSize: '12px',
-                    color: 'var(--color-text-secondary)',
-                    textAlign: 'left',
-                  }}
-                >
-                  <th style={{ padding: '6px 10px', width: '65px', fontWeight: 600 }}>Kode</th>
-                  <th style={{ padding: '6px 10px', fontWeight: 600 }}>Nama Akun</th>
+                <tr className="balance-sheet-subhead">
+                  <th className="balance-sheet-cell" style={{ width: '65px', fontWeight: 600 }}>
+                    Kode
+                  </th>
+                  <th className="balance-sheet-cell" style={{ fontWeight: 600 }}>
+                    Nama Akun
+                  </th>
                   <th
-                    style={{
-                      padding: '6px 10px',
-                      width: '110px',
-                      fontWeight: 600,
-                      textAlign: 'right',
-                    }}
+                    className="balance-sheet-cell text-right"
+                    style={{ width: '110px', fontWeight: 600 }}
                   >
                     Saldo
                   </th>
@@ -393,34 +237,15 @@ export function FinancialStatementsReport({
               </thead>
               <tbody>
                 {assets.map((item, idx) => (
-                  <tr
-                    key={idx}
-                    style={{
-                      borderBottom: '1px solid var(--color-border-primary)',
-                      fontSize: '13px',
-                    }}
-                  >
-                    <td style={{ padding: '6px 10px', fontFamily: 'monospace', fontSize: '12px' }}>
-                      {item.code}
-                    </td>
-                    <td style={{ padding: '6px 10px' }}>{item.name}</td>
-                    <td style={{ padding: '6px 10px', textAlign: 'right' }}>
-                      {formatRp(item.balance)}
-                    </td>
+                  <tr key={idx} className="data-table-row">
+                    <td className="balance-sheet-cell font-mono">{item.code}</td>
+                    <td className="balance-sheet-cell">{item.name}</td>
+                    <td className="balance-sheet-cell text-right">{formatRp(item.balance)}</td>
                   </tr>
                 ))}
                 {assets.length === 0 && (
                   <tr>
-                    <td
-                      colSpan={3}
-                      style={{
-                        padding: '12px 10px',
-                        textAlign: 'center',
-                        color: 'var(--color-text-secondary)',
-                        fontStyle: 'italic',
-                        fontSize: '12px',
-                      }}
-                    >
+                    <td colSpan={3} className="data-table-empty">
                       Tidak ada pos aset bersaldo pada periode ini.
                     </td>
                   </tr>
@@ -429,216 +254,96 @@ export function FinancialStatementsReport({
             </table>
 
             {/* TOTAL ASET */}
-            <div
-              style={{
-                marginTop: 'auto',
-                borderTop: '2px solid var(--color-border-primary)',
-                backgroundColor: 'var(--color-background-subtle)',
-                padding: '10px 10px',
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'center',
-                fontWeight: 700,
-                fontSize: '13px',
-              }}
-            >
+            <div className="balance-sheet-footer">
               <span>TOTAL ASET</span>
-              <span style={{ color: 'var(--color-primary-600, inherit)' }}>
-                {formatRp(balanceData.totalAssets)}
-              </span>
+              <span className="text-info">{formatRp(balanceData.totalAssets)}</span>
             </div>
           </div>
 
           {/* SISI KANAN: KEWAJIBAN & EKUITAS (PASIVA) */}
-          <div
-            style={{
-              display: 'flex',
-              flexDirection: 'column',
-              border: '1px solid var(--color-border-primary)',
-              borderRadius: '6px',
-              overflow: 'hidden',
-              backgroundColor: 'var(--color-background-primary)',
-            }}
-          >
-            <table style={{ width: '100%', borderCollapse: 'collapse' }}>
+          <div className="balance-sheet-panel">
+            <table className="balance-sheet-table">
               <thead>
-                <tr
-                  style={{
-                    backgroundColor: 'var(--color-background-secondary)',
-                    borderBottom: '2px solid var(--color-border-primary)',
-                    textAlign: 'left',
-                  }}
-                >
-                  <th
-                    colSpan={3}
-                    style={{
-                      padding: '8px 10px',
-                      fontWeight: 700,
-                      fontSize: '13px',
-                      textTransform: 'uppercase',
-                    }}
-                  >
+                <tr className="data-table-section-row">
+                  <th colSpan={3} className="balance-sheet-title">
                     KEWAJIBAN & EKUITAS (PASIVA)
                   </th>
                 </tr>
-                <tr
-                  style={{
-                    borderBottom: '1px solid var(--color-border-primary)',
-                    fontSize: '12px',
-                    color: 'var(--color-text-secondary)',
-                    textAlign: 'left',
-                  }}
-                >
-                  <th style={{ padding: '6px 10px', width: '65px', fontWeight: 600 }}>Kode</th>
-                  <th style={{ padding: '6px 10px', fontWeight: 600 }}>Nama Akun</th>
+                <tr className="balance-sheet-subhead">
+                  <th className="balance-sheet-cell" style={{ width: '65px', fontWeight: 600 }}>
+                    Kode
+                  </th>
+                  <th className="balance-sheet-cell" style={{ fontWeight: 600 }}>
+                    Nama Akun
+                  </th>
                   <th
-                    style={{
-                      padding: '6px 10px',
-                      width: '110px',
-                      fontWeight: 600,
-                      textAlign: 'right',
-                    }}
+                    className="balance-sheet-cell text-right"
+                    style={{ width: '110px', fontWeight: 600 }}
                   >
                     Saldo
                   </th>
                 </tr>
               </thead>
               <tbody>
-                {/* Sub-header: Kewajiban */}
-                <tr style={{ backgroundColor: 'var(--color-background-subtle)' }}>
-                  <td
-                    colSpan={3}
-                    style={{
-                      padding: '5px 10px',
-                      fontWeight: 600,
-                      fontSize: '11px',
-                      textTransform: 'uppercase',
-                      color: 'var(--color-text-secondary)',
-                    }}
-                  >
+                <tr>
+                  <td colSpan={3} className="balance-sheet-section">
                     1. KEWAJIBAN (LIABILITIES)
                   </td>
                 </tr>
                 {liabilities.map((item, idx) => (
-                  <tr
-                    key={idx}
-                    style={{
-                      borderBottom: '1px solid var(--color-border-primary)',
-                      fontSize: '13px',
-                    }}
-                  >
-                    <td style={{ padding: '6px 10px', fontFamily: 'monospace', fontSize: '12px' }}>
-                      {item.code}
-                    </td>
-                    <td style={{ padding: '6px 10px' }}>{item.name}</td>
-                    <td style={{ padding: '6px 10px', textAlign: 'right' }}>
-                      {formatRp(item.balance)}
-                    </td>
+                  <tr key={idx} className="data-table-row">
+                    <td className="balance-sheet-cell font-mono">{item.code}</td>
+                    <td className="balance-sheet-cell">{item.name}</td>
+                    <td className="balance-sheet-cell text-right">{formatRp(item.balance)}</td>
                   </tr>
                 ))}
                 {liabilities.length === 0 && (
                   <tr>
-                    <td
-                      colSpan={3}
-                      style={{
-                        padding: '6px 10px',
-                        textAlign: 'center',
-                        color: 'var(--color-text-secondary)',
-                        fontStyle: 'italic',
-                        fontSize: '12px',
-                      }}
-                    >
+                    <td colSpan={3} className="data-table-empty">
                       Tidak ada pos kewajiban bersaldo.
                     </td>
                   </tr>
                 )}
-                <tr
-                  style={{
-                    borderBottom: '1px solid var(--color-border-primary)',
-                    fontWeight: 600,
-                    fontSize: '12px',
-                    backgroundColor: 'var(--color-background-primary)',
-                  }}
-                >
-                  <td colSpan={2} style={{ padding: '6px 10px', textAlign: 'right' }}>
+                <tr className="data-table-row" style={{ fontWeight: 600 }}>
+                  <td colSpan={2} className="balance-sheet-cell text-right">
                     Total Kewajiban:
                   </td>
-                  <td style={{ padding: '6px 10px', textAlign: 'right' }}>
+                  <td className="balance-sheet-cell text-right">
                     {formatRp(balanceData.totalLiabilities)}
                   </td>
                 </tr>
 
-                {/* Sub-header: Ekuitas */}
-                <tr style={{ backgroundColor: 'var(--color-background-subtle)' }}>
-                  <td
-                    colSpan={3}
-                    style={{
-                      padding: '5px 10px',
-                      fontWeight: 600,
-                      fontSize: '11px',
-                      textTransform: 'uppercase',
-                      color: 'var(--color-text-secondary)',
-                    }}
-                  >
+                <tr>
+                  <td colSpan={3} className="balance-sheet-section">
                     2. EKUITAS (EQUITY)
                   </td>
                 </tr>
                 {equity.map((item, idx) => (
-                  <tr
-                    key={idx}
-                    style={{
-                      borderBottom: '1px solid var(--color-border-primary)',
-                      fontSize: '13px',
-                    }}
-                  >
-                    <td style={{ padding: '6px 10px', fontFamily: 'monospace', fontSize: '12px' }}>
-                      {item.code}
-                    </td>
-                    <td style={{ padding: '6px 10px' }}>
+                  <tr key={idx} className="data-table-row">
+                    <td className="balance-sheet-cell font-mono">{item.code}</td>
+                    <td className="balance-sheet-cell">
                       {item.name}
                       {item.code === '33102' && (
-                        <Text
-                          type="supporting"
-                          color="secondary"
-                          style={{ display: 'block', fontSize: '10px' }}
-                        >
+                        <Text type="supporting" color="secondary" style={{ display: 'block' }}>
                           * Termasuk Laba Bersih Tahun Berjalan
                         </Text>
                       )}
                     </td>
-                    <td style={{ padding: '6px 10px', textAlign: 'right' }}>
-                      {formatRp(item.balance)}
-                    </td>
+                    <td className="balance-sheet-cell text-right">{formatRp(item.balance)}</td>
                   </tr>
                 ))}
                 {equity.length === 0 && (
                   <tr>
-                    <td
-                      colSpan={3}
-                      style={{
-                        padding: '6px 10px',
-                        textAlign: 'center',
-                        color: 'var(--color-text-secondary)',
-                        fontStyle: 'italic',
-                        fontSize: '12px',
-                      }}
-                    >
+                    <td colSpan={3} className="data-table-empty">
                       Tidak ada pos ekuitas bersaldo.
                     </td>
                   </tr>
                 )}
-                <tr
-                  style={{
-                    borderBottom: '1px solid var(--color-border-primary)',
-                    fontWeight: 600,
-                    fontSize: '12px',
-                    backgroundColor: 'var(--color-background-primary)',
-                  }}
-                >
-                  <td colSpan={2} style={{ padding: '6px 10px', textAlign: 'right' }}>
+                <tr className="data-table-row" style={{ fontWeight: 600 }}>
+                  <td colSpan={2} className="balance-sheet-cell text-right">
                     Total Ekuitas:
                   </td>
-                  <td style={{ padding: '6px 10px', textAlign: 'right' }}>
+                  <td className="balance-sheet-cell text-right">
                     {formatRp(balanceData.totalEquity)}
                   </td>
                 </tr>
@@ -646,28 +351,9 @@ export function FinancialStatementsReport({
             </table>
 
             {/* TOTAL KEWAJIBAN & EKUITAS */}
-            <div
-              style={{
-                marginTop: 'auto',
-                borderTop: '2px solid var(--color-border-primary)',
-                backgroundColor: 'var(--color-background-subtle)',
-                padding: '10px 10px',
-                display: 'flex',
-                justifyContent: 'space-between',
-                alignItems: 'center',
-                fontWeight: 700,
-                fontSize: '13px',
-                color:
-                  balanceData.totalAssets ===
-                  balanceData.totalLiabilities + balanceData.totalEquity
-                    ? 'inherit'
-                    : 'var(--color-critical-500)',
-              }}
-            >
+            <div className={`balance-sheet-footer ${isBalanced ? '' : 'text-critical'}`}>
               <span>TOTAL KEWAJIBAN & EKUITAS</span>
-              <span>
-                {formatRp(balanceData.totalLiabilities + balanceData.totalEquity)}
-              </span>
+              <span>{formatRp(balanceData.totalLiabilities + balanceData.totalEquity)}</span>
             </div>
           </div>
         </div>

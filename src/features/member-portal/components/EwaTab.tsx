@@ -129,7 +129,7 @@ export const EwaTab: React.FC<EwaTabProps> = ({
                     : ''}
                 </Text>
               </VStack>
-              <Text type="supporting" color="secondary" style={{ fontSize: 11, maxWidth: 360 }}>
+              <Text type="supporting" color="secondary" size="sm" style={{ maxWidth: 360 }}>
                 Nominal ini adalah penarikan EWA periode lalu yang akan dipotong pada pembayaran gaji bulan berjalan.
               </Text>
             </HStack>
@@ -139,11 +139,11 @@ export const EwaTab: React.FC<EwaTabProps> = ({
 
       {/* Kuota Grid - 4 Kartu Metrik Komprehensif */}
       <Grid columns={{ minWidth: 200 }} gap={4}>
-        <Card style={{ padding: 16 }}>
+        <Card style={{ padding: 'var(--spacing-4)' }}>
           <VStack gap={1}>
             <Text type="supporting">Plafon Maksimal Sebulan</Text>
             <Heading level={3}>{formatRp(ewaQuota?.maxMonthlyLimit || 0)}</Heading>
-            <Text type="supporting" color="secondary" style={{ fontSize: 11 }}>
+            <Text type="supporting" color="secondary" size="sm">
               {ewaQuota?.coopLoanDeduction && ewaQuota.coopLoanDeduction > 0
                 ? `Maks. ${ewaQuota?.maxAllowedPercentage || 50}% gaji bersih (setelah pot. cicilan ${formatRp(ewaQuota.coopLoanDeduction)})`
                 : `Maks. ${ewaQuota?.maxAllowedPercentage || 50}% gaji pokok per siklus`}
@@ -151,13 +151,13 @@ export const EwaTab: React.FC<EwaTabProps> = ({
           </VStack>
         </Card>
 
-        <Card style={{ padding: 16 }}>
+        <Card style={{ padding: 'var(--spacing-4)' }}>
           <VStack gap={1}>
             <Text type="supporting">
               Plafon Terbuka Hari Ini (Hari {ewaQuota?.currentDayInCycle || 1}/{ewaQuota?.totalDaysInCycle || 31})
             </Text>
             <Heading level={3}>{formatRp(ewaQuota?.dailyAccumulatedLimit ?? ewaQuota?.maxMonthlyLimit ?? 0)}</Heading>
-            <Text type="supporting" color="secondary" style={{ fontSize: 11 }}>
+            <Text type="supporting" color="secondary" size="sm">
               {ewaQuota?.cycleStartDate && ewaQuota?.cycleEndDate
                 ? `Siklus: ${ewaQuota.cycleStartDate} s/d ${ewaQuota.cycleEndDate}`
                 : `Akumulasi progresif harian`}
@@ -165,36 +165,36 @@ export const EwaTab: React.FC<EwaTabProps> = ({
           </VStack>
         </Card>
 
-        <Card style={{ padding: 16 }}>
+        <Card style={{ padding: 'var(--spacing-4)' }}>
           <VStack gap={1}>
             <Text type="supporting">Total Potong Payroll Siklus Ini</Text>
             <Heading level={3}>
               {formatRp(ewaQuota?.totalPayrollDeductionThisMonth ?? ewaQuota?.totalUsedThisMonth ?? 0)}
             </Heading>
-            <Text type="supporting" color="secondary" style={{ fontSize: 11 }}>
+            <Text type="supporting" color="secondary" size="sm">
               Pokok {formatRp(ewaQuota?.totalDisbursedThisMonth ?? ewaQuota?.totalUsedThisMonth ?? 0)} + Biaya Admin {formatRp(ewaQuota?.totalFeeThisMonth ?? 0)}
             </Text>
             {ewaQuota?.cycleStartDate && ewaQuota?.cycleEndDate && (
-              <Text type="supporting" color="secondary" style={{ fontSize: 10 }}>
+              <Text type="supporting" color="secondary" size="sm">
                 Siklus: {ewaQuota.cycleStartDate} s/d {ewaQuota.cycleEndDate}
               </Text>
             )}
             {Boolean(ewaQuota?.pendingPayrollDeductionThisMonth && ewaQuota.pendingPayrollDeductionThisMonth > 0) && (
-              <Text type="supporting" style={{ fontSize: 11, color: 'var(--color-warning-500)', fontWeight: 500 }}>
+              <Text type="supporting" size="sm" className="text-warning" weight="medium">
                 + {formatRp(ewaQuota!.pendingPayrollDeductionThisMonth!)} masih menunggu pencairan
               </Text>
             )}
           </VStack>
         </Card>
 
-        <Card style={{ padding: 16, backgroundColor: 'var(--color-background-primary-subtle)', border: '1px solid var(--color-primary-500)' }}>
+        <Card className="surface-card-primary">
           <VStack gap={1}>
             <HStack justify="between" vAlign="center">
               <Text type="supporting" weight="semibold">Sisa Kuota Siap Ditarik</Text>
               <Badge variant="info" label="Hari Ini" />
             </HStack>
             <Heading level={3} color="primary">{formatRp(ewaQuota?.remainingQuota || 0)}</Heading>
-            <Text type="supporting" color="secondary" style={{ fontSize: 11 }}>
+            <Text type="supporting" color="secondary" size="sm">
               Maksimal pencairan saat ini
             </Text>
           </VStack>
@@ -220,7 +220,7 @@ export const EwaTab: React.FC<EwaTabProps> = ({
                   <Text type="body" weight="bold">
                     Alokasi Plafon Siklus Payroll ({ewaQuota.cycleStartDate} s/d {ewaQuota.cycleEndDate})
                   </Text>
-                  <Text type="supporting" color="secondary" style={{ fontSize: 12 }}>
+                  <Text type="supporting" color="secondary" size="sm">
                     Plafon EWA bertambah secara proporsional setiap hari kerja berjalan hingga batas bulanan penuh.
                   </Text>
                 </VStack>
@@ -276,17 +276,17 @@ export const EwaTab: React.FC<EwaTabProps> = ({
               </div>
 
               {/* Keterangan Warna / Legend */}
-              <HStack gap={4} wrap="wrap" style={{ fontSize: 12, marginTop: 4 }}>
+              <HStack gap={4} wrap="wrap" className="text-sm" style={{ marginTop: 'var(--spacing-1)' }}>
                 <HStack gap={1} vAlign="center">
-                  <span style={{ width: 10, height: 10, borderRadius: 2, backgroundColor: 'var(--color-warning-500)', display: 'inline-block' }} />
+                  <span className="legend-dot" style={{ backgroundColor: 'var(--color-warning-500)' }} />
                   <Text type="supporting" size="sm">Sudah Ditarik: <b>{formatRp(used)}</b> ({usedPct}%)</Text>
                 </HStack>
                 <HStack gap={1} vAlign="center">
-                  <span style={{ width: 10, height: 10, borderRadius: 2, backgroundColor: 'var(--color-primary-500)', display: 'inline-block' }} />
+                  <span className="legend-dot" style={{ backgroundColor: 'var(--color-primary-500)' }} />
                   <Text type="supporting" size="sm">Siap Ditarik Hari Ini: <b>{formatRp(remaining)}</b> ({remainingPct}%)</Text>
                 </HStack>
                 <HStack gap={1} vAlign="center">
-                  <span style={{ width: 10, height: 10, borderRadius: 2, backgroundColor: 'var(--color-border-primary)', display: 'inline-block' }} />
+                  <span className="legend-dot" style={{ backgroundColor: 'var(--color-border-primary)' }} />
                   <Text type="supporting" size="sm" color="secondary">Terbuka Bertahap: <b>{formatRp(future)}</b> ({futurePct}%)</Text>
                 </HStack>
               </HStack>
@@ -345,11 +345,11 @@ export const EwaTab: React.FC<EwaTabProps> = ({
               </HStack>
               <HStack gap={4} wrap="wrap">
                 <VStack gap={0}>
-                  <Text type="supporting" color="secondary" style={{ fontSize: 11 }}>Bank</Text>
+                  <Text type="supporting" color="secondary" size="sm">Bank</Text>
                   <Text type="body" weight="medium">{ewaQuota?.employee?.bankName || 'Bank Mandiri'}</Text>
                 </VStack>
                 <VStack gap={0}>
-                  <Text type="supporting" color="secondary" style={{ fontSize: 11 }}>Nomor Rekening</Text>
+                  <Text type="supporting" color="secondary" size="sm">Nomor Rekening</Text>
                   <Text type="body" weight="semibold">
                     {isDemoMode && ewaQuota?.employee?.bankAccountNumber
                       ? maskAccountNumber(ewaQuota.employee.bankAccountNumber, ewaQuota.employee.bankAccountNumber)
@@ -357,7 +357,7 @@ export const EwaTab: React.FC<EwaTabProps> = ({
                   </Text>
                 </VStack>
                 <VStack gap={0}>
-                  <Text type="supporting" color="secondary" style={{ fontSize: 11 }}>Nama Pemilik Rekening</Text>
+                  <Text type="supporting" color="secondary" size="sm">Nama Pemilik Rekening</Text>
                   <Text type="body" weight="medium">
                     {isDemoMode
                       ? maskName(
@@ -506,7 +506,7 @@ export const EwaTab: React.FC<EwaTabProps> = ({
                   <VStack gap={1}>
                     <StatusBadge status={h.status} />
                     {h.status === 'REJECTED' && h.rejectionReason && (
-                      <Text type="supporting" style={{ color: 'var(--color-text-critical)', fontSize: 11 }}>
+                      <Text type="supporting" size="sm" className="text-critical">
                         Alasan: {h.rejectionReason}
                       </Text>
                     )}
