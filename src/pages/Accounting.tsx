@@ -24,6 +24,7 @@ import { useApiQuery } from '../hooks/useApiQuery';
 import { api } from '../services/api';
 import { formatRp } from '../utils/format';
 import { DataStateView } from '../components/DataStateView';
+import { ConfirmDialog } from '../components/common';
 import { TrashIcon, PlusIcon, ArrowPathIcon } from '@heroicons/react/24/outline';
 import { useAuth } from '../hooks/useAuth';
 import { useDemoMode } from '../contexts/DemoModeContextDef';
@@ -197,6 +198,11 @@ export default function Accounting() {
   const { isDemoMode } = useDemoMode();
   const dialog = useA11yDialog();
   const apiAction = useApiAction();
+  const [journalConfirm, setJournalConfirm] = useState<{
+    type: 'reverse' | 'delete';
+    id: string;
+    description: string;
+  } | null>(null);
 
   const {
     items: journalRows,
@@ -300,17 +306,13 @@ export default function Accounting() {
                                   icon={<ArrowPathIcon width={14} />}
                                   size="sm"
                                   variant="secondary"
-                                  onClick={() => {
-                                    if (!confirm(`Buat jurnal koreksi (reversal) untuk "${displayDescription}"?\n\nIni akan membuat entri baru yang membalik semua Debit dan Kredit jurnal ini.`)) return;
-                                    apiAction.execute(
-                                      () => api.post(`/api/accounting/journals/${entry.id}/reverse`, {}),
-                                      {
-                                        successMsg: 'Jurnal koreksi berhasil dibuat',
-                                        errorMsg: 'Gagal membuat koreksi',
-                                        onSuccess: () => refetch(),
-                                      }
-                                    );
-                                  }}
+                                  onClick={() =>
+                                    setJournalConfirm({
+                                      type: 'reverse',
+                                      id: entry.id,
+                                      description: displayDescription,
+                                    })
+                                  }
                                 />
                               )}
                               {isSuperAdmin && (
@@ -319,17 +321,13 @@ export default function Accounting() {
                                   icon={<TrashIcon width={14} />}
                                   size="sm"
                                   variant="destructive"
-                                  onClick={() => {
-                                    if (!confirm(`HAPUS PERMANEN jurnal "${displayDescription}"?\n\nData tidak dapat dipulihkan. Yakin?`)) return;
-                                    apiAction.execute(
-                                      () => api.delete(`/api/accounting/journals/${entry.id}`),
-                                      {
-                                        successMsg: 'Jurnal berhasil dihapus',
-                                        errorMsg: 'Gagal menghapus jurnal',
-                                        onSuccess: () => refetch(),
-                                      }
-                                    );
-                                  }}
+                                  onClick={() =>
+                                    setJournalConfirm({
+                                      type: 'delete',
+                                      id: entry.id,
+                                      description: displayDescription,
+                                    })
+                                  }
                                 />
                               )}
                             </HStack>
@@ -385,6 +383,44 @@ export default function Accounting() {
         </DataStateView>
       </LayoutContent>
         }
+      />
+      <ConfirmDialog
+        isOpen={Boolean(journalConfirm)}
+        title={journalConfirm?.type === 'delete' ? 'Hapus Permanen Jurnal' : 'Buat Jurnal Koreksi'}
+        message={
+          journalConfirm?.type === 'delete'
+            ? `HAPUS PERMANEN jurnal "${journalConfirm.description}"?\n\nData tidak dapat dipulihkan. Yakin?`
+            : journalConfirm
+            ? `Buat jurnal koreksi (reversal) untuk "${journalConfirm.description}"?\n\nIni akan membuat entri baru yang membalik semua Debit dan Kredit jurnal ini.`
+            : ''
+        }
+        confirmLabel={journalConfirm?.type === 'delete' ? 'Hapus Permanen' : 'Buat Koreksi'}
+        variant={journalConfirm?.type === 'delete' ? 'destructive' : 'primary'}
+        onConfirm={() => {
+          if (!journalConfirm) return;
+          const target = journalConfirm;
+          setJournalConfirm(null);
+          if (target.type === 'reverse') {
+            apiAction.execute(
+              () => api.post(`/api/accounting/journals/${target.id}/reverse`, {}),
+              {
+                successMsg: 'Jurnal koreksi berhasil dibuat',
+                errorMsg: 'Gagal membuat koreksi',
+                onSuccess: () => refetch(),
+              }
+            );
+          } else {
+            apiAction.execute(
+              () => api.delete(`/api/accounting/journals/${target.id}`),
+              {
+                successMsg: 'Jurnal berhasil dihapus',
+                errorMsg: 'Gagal menghapus jurnal',
+                onSuccess: () => refetch(),
+              }
+            );
+          }
+        }}
+        onCancel={() => setJournalConfirm(null)}
       />
     </>
   );

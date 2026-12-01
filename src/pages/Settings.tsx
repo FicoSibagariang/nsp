@@ -25,8 +25,10 @@ import {Button} from '@astryxdesign/core/Button';
 import {Divider} from '@astryxdesign/core/Divider';
 import {CheckboxInput} from '@astryxdesign/core/CheckboxInput';
 import {Typeahead} from '@astryxdesign/core/Typeahead';
+import {useToast} from '@astryxdesign/core/Toast';
 import {MagnifyingGlassIcon} from '@heroicons/react/24/outline';
 import type {SearchableItem, SearchSource} from '@astryxdesign/core/Typeahead';
+import {ConfirmDialog, PromptDialog} from '../components/common';
 import {ProfileSettings} from '../components/settings/ProfileSettings';
 import {ParameterSettings} from '../components/settings/ParameterSettings';
 import {TwoFactorSettings} from '../components/settings/TwoFactorSettings';
@@ -106,6 +108,10 @@ export default function SettingsTemplate() {
   const [showEnableModal, setShowEnableModal] = useState(false);
   const [verifyToken, setVerifyToken] = useState('');
   const [step, setStep] = useState<'setup' | 'verify'>('setup');
+  const [twoFaPrompt, setTwoFaPrompt] = useState<'disable' | 'regenerate' | null>(null);
+  const [twoFaPromptLoading, setTwoFaPromptLoading] = useState(false);
+  const [newRecoveryCodes, setNewRecoveryCodes] = useState<string[] | null>(null);
+  const toast = useToast();
 
   const [searchValue, setSearchValue] = useState<SearchableItem | null>(null);
 
@@ -207,7 +213,7 @@ export default function SettingsTemplate() {
       setShowEnableModal(true);
     } catch (e: any) {
       console.error('Failed to setup 2FA:', e);
-      alert(e.message || 'Gagal menyiapkan 2FA');
+      toast({ body: e.message || 'Gagal menyiapkan 2FA', type: 'error' });
     }
   };
 
@@ -217,33 +223,43 @@ export default function SettingsTemplate() {
       setShowEnableModal(false);
       setVerifyToken('');
       fetchTotpStatus();
+      toast({ body: '2FA berhasil diaktifkan', type: 'info' });
     } catch (e: any) {
       console.error('Failed to verify 2FA:', e);
-      alert(e.message || 'Verifikasi gagal');
+      toast({ body: e.message || 'Verifikasi gagal', type: 'error' });
     }
   };
 
-  const handleDisable2Fa = async () => {
-    const code = prompt('Masukkan kode pemulihan atau token TOTP untuk menonaktifkan 2FA:');
-    if (!code) return;
-    try {
-      await api.post('/api/auth/totp/disable', { recoveryCode: code });
-      fetchTotpStatus();
-    } catch (e: any) {
-      console.error('Failed to disable 2FA:', e);
-      alert(e.message || 'Penonaktifan gagal');
-    }
+  const handleDisable2Fa = () => {
+    setTwoFaPrompt('disable');
   };
 
-  const handleRegenerateRecoveryCodes = async () => {
-    const token = prompt('Masukkan token TOTP Anda untuk verifikasi:');
-    if (!token) return;
+  const handleRegenerateRecoveryCodes = () => {
+    setTwoFaPrompt('regenerate');
+  };
+
+  const handleTwoFaPromptConfirm = async (value: string) => {
+    if (!twoFaPrompt) return;
+    setTwoFaPromptLoading(true);
     try {
-      const data = await api.post<{ recoveryCodes: string[] }>('/api/auth/totp/recovery-codes', { token });
-      alert(`Kode pemulihan baru:\n${data.recoveryCodes.join('\n')}\n\nSimpan kode ini dengan aman!`);
+      if (twoFaPrompt === 'disable') {
+        await api.post('/api/auth/totp/disable', { recoveryCode: value });
+        setTwoFaPrompt(null);
+        fetchTotpStatus();
+        toast({ body: '2FA berhasil dinonaktifkan', type: 'info' });
+      } else {
+        const data = await api.post<{ recoveryCodes: string[] }>('/api/auth/totp/recovery-codes', { token: value });
+        setTwoFaPrompt(null);
+        setNewRecoveryCodes(data.recoveryCodes);
+      }
     } catch (e: any) {
-      console.error('Failed to regenerate recovery codes:', e);
-      alert(e.message || 'Regenerasi gagal');
+      console.error('Failed 2FA action:', e);
+      toast({
+        body: e.message || (twoFaPrompt === 'disable' ? 'Penonaktifan gagal' : 'Regenerasi gagal'),
+        type: 'error',
+      });
+    } finally {
+      setTwoFaPromptLoading(false);
     }
   };
 
@@ -426,6 +442,43 @@ export default function SettingsTemplate() {
                 </Grid>
           </VStack>
           </DataStateView>
+
+          <PromptDialog
+            isOpen={twoFaPrompt !== null}
+            title={twoFaPrompt === 'disable' ? 'Nonaktifkan 2FA' : 'Buat Ulang Kode Pemulihan'}
+            message={
+              twoFaPrompt === 'disable'
+                ? 'Masukkan kode pemulihan atau token TOTP untuk menonaktifkan 2FA:'
+                : 'Masukkan token TOTP Anda untuk verifikasi:'
+            }
+            label={twoFaPrompt === 'disable' ? 'Kode Pemulihan / Token TOTP' : 'Token TOTP'}
+            placeholder="Contoh: 123456"
+            confirmLabel={twoFaPrompt === 'disable' ? 'Nonaktifkan' : 'Buat Ulang'}
+            isLoading={twoFaPromptLoading}
+            onConfirm={handleTwoFaPromptConfirm}
+            onCancel={() => setTwoFaPrompt(null)}
+          />
+
+          <ConfirmDialog
+            isOpen={Boolean(newRecoveryCodes)}
+            title="Kode Pemulihan Baru"
+            message={
+              newRecoveryCodes ? (
+                <VStack gap={2}>
+                  <Text type="body" style={{ margin: 0 }}>
+                    Simpan kode pemulihan berikut di tempat yang aman:
+                  </Text>
+                  <div className="surface-card-subtle font-mono text-sm" style={{ whiteSpace: 'pre-line' }}>
+                    {newRecoveryCodes.join('\n')}
+                  </div>
+                </VStack>
+              ) : null
+            }
+            confirmLabel="Tutup"
+            hideCancel
+            onConfirm={() => setNewRecoveryCodes(null)}
+            onCancel={() => setNewRecoveryCodes(null)}
+          />
         </LayoutContent>
       }
     />

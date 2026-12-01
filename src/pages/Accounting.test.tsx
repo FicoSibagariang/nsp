@@ -67,7 +67,6 @@ describe("Accounting Page Privacy Masking (Issue #312)", () => {
   let authSpy: any;
   let scrollSpy: any;
   let apiQuerySpy: any;
-  let confirmSpy: any;
 
   beforeEach(() => {
     cleanup();
@@ -104,7 +103,6 @@ describe("Accounting Page Privacy Masking (Issue #312)", () => {
     authSpy?.mockRestore?.();
     scrollSpy?.mockRestore?.();
     apiQuerySpy?.mockRestore?.();
-    confirmSpy?.mockRestore?.();
   });
 
   it("masks PII in journal descriptions and creator names when Demo Mode is ACTIVE", () => {
@@ -158,8 +156,6 @@ describe("Accounting Page Privacy Masking (Issue #312)", () => {
   });
 
   it("uses masked description in confirmation dialogs when Demo Mode is ACTIVE", () => {
-    confirmSpy = spyOn(window, "confirm").mockReturnValue(false);
-
     render(
       <DemoModeContext.Provider
         value={{
@@ -175,10 +171,10 @@ describe("Accounting Page Privacy Masking (Issue #312)", () => {
     const koreksiButtons = screen.getAllByRole("button", { name: "Koreksi" });
     fireEvent.click(koreksiButtons[0]);
 
-    expect(confirmSpy).toHaveBeenCalled();
-    const confirmPrompt = confirmSpy.mock.calls[0][0];
-    expect(confirmPrompt).not.toContain("Irwan Pancariadi");
-    expect(confirmPrompt).not.toContain("0202549");
-    expect(confirmPrompt).toMatch(/Pencairan EWA Kasbon Karyawan: [A-Za-z]+ [A-Za-z]+ \(EMP-\d{4}\)/);
+    const dialog = screen.getByRole("dialog", { name: "Buat Jurnal Koreksi" });
+    const dialogText = dialog.textContent || "";
+    expect(dialogText).not.toContain("Irwan Pancariadi");
+    expect(dialogText).not.toContain("0202549");
+    expect(dialogText).toMatch(/Pencairan EWA Kasbon Karyawan: [A-Za-z]+ [A-Za-z]+ \(EMP-\d{4}\)/);
   });
 });

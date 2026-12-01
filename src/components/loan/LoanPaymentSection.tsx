@@ -18,6 +18,7 @@ import { useToast } from '@astryxdesign/core/Toast';
 import { api, ApiError } from '../../services/api';
 import { formatAmountInput, formatRp, parseAmountInput } from '../../utils/format';
 import { EarlySettlementDialog } from './EarlySettlementDialog';
+import { ConfirmDialog } from '../common';
 import { semanticColors } from '../../design/tokens';
 
 interface Payment extends Record<string, unknown> {
@@ -148,25 +149,27 @@ export function LoanPaymentSection({
     }
   };
 
-  const handleDelete = useCallback(async (payment: Payment) => {
-    if (
-      !window.confirm(
-        `Hapus angsuran ${formatRp(payment.amount)}? Jadwal dan sisa hutang akan dihitung ulang.`
-      )
-    )
-      return;
+  const [deleteTarget, setDeleteTarget] = useState<Payment | null>(null);
+
+  const handleDelete = useCallback((payment: Payment) => {
+    setDeleteTarget(payment);
+  }, []);
+
+  const confirmDeletePayment = useCallback(async () => {
+    if (!deleteTarget) return;
     setIsSubmitting(true);
     try {
-      await api.delete(`/api/loans/${loanId}/payments/${payment.id}`);
+      await api.delete(`/api/loans/${loanId}/payments/${deleteTarget.id}`);
       toast({ body: 'Pembayaran dihapus', type: 'info' });
-      if (editing?.id === payment.id) cancelEdit();
+      if (editing?.id === deleteTarget.id) cancelEdit();
+      setDeleteTarget(null);
       onSaved();
     } catch (err) {
       toast({ body: errMessage(err, 'Gagal menghapus pembayaran'), type: 'error' });
     } finally {
       setIsSubmitting(false);
     }
-  }, [cancelEdit, editing?.id, loanId, onSaved, toast]);
+  }, [cancelEdit, deleteTarget, editing?.id, loanId, onSaved, toast]);
 
   const columns: TableColumn<Payment>[] = useMemo(() => {
     const cols: TableColumn<Payment>[] = [
@@ -422,6 +425,21 @@ export function LoanPaymentSection({
           </Text>
         )}
       </VStack>
+
+      <ConfirmDialog
+        isOpen={Boolean(deleteTarget)}
+        title="Hapus Riwayat Pembayaran"
+        message={
+          deleteTarget
+            ? `Hapus angsuran ${formatRp(deleteTarget.amount)}? Jadwal dan sisa hutang akan dihitung ulang.`
+            : ''
+        }
+        confirmLabel="Hapus"
+        variant="destructive"
+        isLoading={isSubmitting}
+        onConfirm={confirmDeletePayment}
+        onCancel={() => setDeleteTarget(null)}
+      />
     </VStack>
   );
 }

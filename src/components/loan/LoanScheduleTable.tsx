@@ -10,6 +10,7 @@ import { Center } from '@astryxdesign/core/Center';
 import { useToast } from '@astryxdesign/core/Toast';
 import { api, ApiError } from '../../services/api';
 import { formatAmountInput, formatRp, parseAmountInput } from '../../utils/format';
+import { ConfirmDialog } from '../common';
 
 interface ScheduleRow {
   id: string;
@@ -113,24 +114,24 @@ export function LoanScheduleTable({
     []
   );
 
-  const handleRegenerateSchedule = async () => {
+  const [pendingAction, setPendingAction] = useState<'regenerate' | 'save' | null>(null);
+
+  const handleRegenerateSchedule = () => {
     const rate = Number(String(rateInput).replace(',', '.'));
     if (!Number.isFinite(rate) || rate < 0 || rate > 100) {
       toast({ body: 'Biaya admin harus 0–100 (% per tahun)', type: 'error' });
       return;
     }
-    if (
-      !window.confirm(
-        `Generate ulang jadwal angsuran dengan biaya admin ${rate}% p.a.?\n` +
-          'Pembayaran yang sudah ada akan dialokasikan ulang ke jadwal baru.'
-      )
-    )
-      return;
+    setPendingAction('regenerate');
+  };
 
+  const confirmRegenerateSchedule = async () => {
+    const rate = Number(String(rateInput).replace(',', '.'));
     setIsSaving(true);
     try {
       await api.post(`/api/loans/${loanId}/schedule/regenerate`, { interestRate: rate });
       toast({ body: 'Jadwal angsuran di-generate ulang', type: 'info' });
+      setPendingAction(null);
       setIsEditingSchedule(false);
       onSaved();
     } catch (err) {
@@ -140,7 +141,7 @@ export function LoanScheduleTable({
     }
   };
 
-  const handleSaveSchedule = async () => {
+  const handleSaveSchedule = () => {
     if (!scheduleDraft.length) {
       toast({ body: 'Jadwal kosong', type: 'error' });
       return;
@@ -152,13 +153,10 @@ export function LoanScheduleTable({
       });
       return;
     }
-    if (
-      !window.confirm(
-        'Simpan perubahan jadwal angsuran? Pembayaran yang sudah ada akan dialokasikan ulang.'
-      )
-    )
-      return;
+    setPendingAction('save');
+  };
 
+  const confirmSaveSchedule = async () => {
     const rows = scheduleDraft.map((r) => ({
       installmentNo: r.installmentNo,
       dueDate: r.dueDate,
@@ -170,6 +168,7 @@ export function LoanScheduleTable({
     try {
       await api.put(`/api/loans/${loanId}/schedule`, { rows });
       toast({ body: 'Jadwal angsuran disimpan', type: 'info' });
+      setPendingAction(null);
       setIsEditingSchedule(false);
       onSaved();
     } catch (err) {
@@ -436,6 +435,20 @@ export function LoanScheduleTable({
           </table>
         </div>
       )}
+
+      <ConfirmDialog
+        isOpen={pendingAction !== null}
+        title={pendingAction === 'regenerate' ? 'Generate Ulang Jadwal' : 'Simpan Perubahan Jadwal'}
+        message={
+          pendingAction === 'regenerate'
+            ? `Generate ulang jadwal angsuran dengan biaya admin ${Number(String(rateInput).replace(',', '.'))}% p.a.?\nPembayaran yang sudah ada akan dialokasikan ulang ke jadwal baru.`
+            : 'Simpan perubahan jadwal angsuran? Pembayaran yang sudah ada akan dialokasikan ulang.'
+        }
+        confirmLabel={pendingAction === 'regenerate' ? 'Generate Ulang' : 'Simpan Jadwal'}
+        isLoading={isSaving}
+        onConfirm={pendingAction === 'regenerate' ? confirmRegenerateSchedule : confirmSaveSchedule}
+        onCancel={() => setPendingAction(null)}
+      />
     </VStack>
   );
 }

@@ -18,7 +18,7 @@ import { Selector } from '@astryxdesign/core/Selector';
 import { Table, proportional, pixel } from '@astryxdesign/core/Table';
 import type { TableColumn } from '@astryxdesign/core/Table';
 import { HStack, VStack } from '@astryxdesign/core/Layout';
-import { AppDialog, FormLabel, SelectField, TextareaField } from '../common';
+import { AppDialog, ConfirmDialog, FormLabel, SelectField, TextareaField } from '../common';
 
 export interface FeedbackItem {
   id: string;
@@ -74,6 +74,8 @@ export const FeedbackSettings: React.FC<FeedbackSettingsProps> = ({ hideHeader =
 
   // Fullscreen image preview lightbox
   const [previewImage, setPreviewImage] = useState<string | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<FeedbackItem | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
 
   const toast = useToast();
 
@@ -131,18 +133,26 @@ export const FeedbackSettings: React.FC<FeedbackSettingsProps> = ({ hideHeader =
     }
   };
 
-  const handleDelete = async (item: FeedbackItem) => {
-    if (!window.confirm('Yakin ingin menghapus laporan masukan ini?')) return;
+  const handleDelete = (item: FeedbackItem) => {
+    setDeleteTarget(item);
+  };
+
+  const confirmDelete = async () => {
+    if (!deleteTarget) return;
+    setIsDeleting(true);
     try {
-      await api.delete(`/api/feedbacks/${item.id}`);
+      await api.delete(`/api/feedbacks/${deleteTarget.id}`);
       toast({ body: 'Laporan berhasil dihapus', type: 'info' });
-      if (selectedItem?.id === item.id) {
+      if (selectedItem?.id === deleteTarget.id) {
         setSelectedItem(null);
       }
+      setDeleteTarget(null);
       loadData();
     } catch (err: any) {
       console.error('Error deleting feedback:', err);
       toast({ body: err?.message || 'Gagal menghapus laporan', type: 'error' });
+    } finally {
+      setIsDeleting(false);
     }
   };
 
@@ -545,6 +555,17 @@ export const FeedbackSettings: React.FC<FeedbackSettingsProps> = ({ hideHeader =
           </div>
         </AppDialog>
       )}
+
+      <ConfirmDialog
+        isOpen={Boolean(deleteTarget)}
+        title="Hapus Laporan Masukan"
+        message="Yakin ingin menghapus laporan masukan ini?"
+        confirmLabel="Hapus"
+        variant="destructive"
+        isLoading={isDeleting}
+        onConfirm={confirmDelete}
+        onCancel={() => setDeleteTarget(null)}
+      />
     </VStack>
   );
 };

@@ -10,6 +10,7 @@ import { Table, proportional } from '@astryxdesign/core/Table';
 import type { TableColumn } from '@astryxdesign/core/Table';
 import { Button } from '@astryxdesign/core/Button';
 import { Icon } from '@astryxdesign/core/Icon';
+import { useToast } from '@astryxdesign/core/Toast';
 import { ArrowDownTrayIcon } from '@heroicons/react/24/outline';
 import { useApiQuery } from '../../../hooks/useApiQuery';
 import { apiFetch } from '../../../config';
@@ -38,6 +39,7 @@ const fieldDefs = [
 ] as const;
 
 export function SavingsMutationsTab() {
+  const toast = useToast();
   const dialog = useA11yDialog({ purpose: 'form', width: 600 });
   const { hasPermission } = useAuth();
   const { isDemoMode } = useDemoMode();
@@ -97,7 +99,7 @@ export function SavingsMutationsTab() {
       link.click();
       document.body.removeChild(link);
     } catch {
-      alert('Gagal mengekspor data transaksi.');
+      toast({ body: 'Gagal mengekspor data transaksi.', type: 'error' });
     }
   };
 

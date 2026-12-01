@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Card } from '@astryxdesign/core/Card';
 import { Heading, Text } from '@astryxdesign/core/Text';
 import { VStack, HStack } from '@astryxdesign/core/Stack';
@@ -7,7 +7,9 @@ import { Table, proportional, pixel } from '@astryxdesign/core/Table';
 import type { TableColumn } from '@astryxdesign/core/Table';
 import { Spinner } from '@astryxdesign/core/Spinner';
 import { Icon } from '@astryxdesign/core/Icon';
+import { useToast } from '@astryxdesign/core/Toast';
 import { PlusIcon } from '@heroicons/react/24/outline';
+import { ConfirmDialog } from '../../../components/common';
 import { formatRp } from '../../../utils/format';
 import { apiFetch } from '../../../config';
 import type { EwaFeeTier } from '../types';
@@ -27,12 +29,26 @@ export function FeeTiersTab({
   onEditTier,
   onTiersUpdated,
 }: FeeTiersTabProps) {
-  const handleDeleteTier = async (id: string) => {
-    if (!confirm('Apakah Anda yakin ingin menghapus rentang tarif ini?')) return;
+  const toast = useToast();
+  const [deleteTierId, setDeleteTierId] = useState<string | null>(null);
+  const [isDeleting, setIsDeleting] = useState(false);
+
+  const handleDeleteTier = (id: string) => {
+    if (feeTiers.length <= 1) {
+      toast({ body: 'Minimal harus ada 1 rentang tarif dalam tabel.', type: 'error' });
+      return;
+    }
+    setDeleteTierId(id);
+  };
+
+  const confirmDeleteTier = async () => {
+    if (!deleteTierId) return;
+    setIsDeleting(true);
     try {
-      let remaining = feeTiers.filter((t) => t.id !== id);
+      let remaining = feeTiers.filter((t) => t.id !== deleteTierId);
       if (remaining.length === 0) {
-        alert('Minimal harus ada 1 rentang tarif dalam tabel.');
+        toast({ body: 'Minimal harus ada 1 rentang tarif dalam tabel.', type: 'error' });
+        setDeleteTierId(null);
         return;
       }
       remaining.sort((a, b) => a.minAmount - b.minAmount);
@@ -46,8 +62,11 @@ export function FeeTiersTab({
       if (data.success) {
         onTiersUpdated(data.data || [], 'Rentang tarif berhasil dihapus!');
       }
+      setDeleteTierId(null);
     } catch (err: any) {
-      alert(err?.message || 'Gagal menghapus tarif');
+      toast({ body: err?.message || 'Gagal menghapus tarif', type: 'error' });
+    } finally {
+      setIsDeleting(false);
     }
   };
 
@@ -165,6 +184,17 @@ export function FeeTiersTab({
           />
         )}
       </VStack>
+
+      <ConfirmDialog
+        isOpen={Boolean(deleteTierId)}
+        title="Hapus Rentang Tarif"
+        message="Apakah Anda yakin ingin menghapus rentang tarif ini?"
+        confirmLabel="Hapus"
+        variant="destructive"
+        isLoading={isDeleting}
+        onConfirm={confirmDeleteTier}
+        onCancel={() => setDeleteTierId(null)}
+      />
     </Card>
   );
 }
