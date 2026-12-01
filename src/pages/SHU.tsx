@@ -283,7 +283,7 @@ export default function SHU() {
             <VStack gap={6}>
               {/* Alert Mode Proyeksi */}
               {isProjection && (
-                <Card style={{ padding: '12px 16px', backgroundColor: 'var(--color-background-info-subtle)', border: '1px solid var(--color-border-info)' }}>
+                <Card style={{ padding: '12px 16px', backgroundColor: 'var(--color-background-primary-subtle)', border: '1px solid var(--color-border-info)' }}>
                   <HStack gap={2} vAlign="center">
                     <Badge variant="info" label="Simulasi Prognosis RAT" />
                     <Text type="supporting" style={{ color: 'var(--color-text-info)' }}>
@@ -316,7 +316,7 @@ export default function SHU() {
                 <Card style={{ flex: '1 1 200px', padding: 20 }}>
                   <VStack gap={1}>
                     <Text type="supporting" color="secondary">Biaya Operasional</Text>
-                    <Heading level={3} style={{ color: 'var(--color-text-error)' }}>{formatRp(data.biayaOperasional)}</Heading>
+                    <Heading level={3} style={{ color: 'var(--color-text-critical)' }}>{formatRp(data.biayaOperasional)}</Heading>
                     <Text type="supporting" color="secondary">Realisasi Beban Akuntansi</Text>
                   </VStack>
                 </Card>

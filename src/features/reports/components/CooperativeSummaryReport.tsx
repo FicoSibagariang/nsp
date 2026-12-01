@@ -19,7 +19,7 @@ export function CooperativeSummaryReport({ selectedReport, data }: CooperativeSu
         </Text>
         <table style={{ width: '100%', borderCollapse: 'collapse', marginTop: '10px' }}>
           <thead>
-            <tr style={{ borderBottom: '2px solid var(--color-border)', textAlign: 'left' }}>
+            <tr style={{ borderBottom: '2px solid var(--color-border-primary)', textAlign: 'left' }}>
               <th style={{ padding: '12px 8px', fontWeight: 600 }}>
                 Parameter Keuangan & Operasional
               </th>
@@ -67,7 +67,7 @@ export function CooperativeSummaryReport({ selectedReport, data }: CooperativeSu
                 {formatRp(data.loans?.totalLoansAmount)}
               </td>
             </tr>
-            <tr style={{ borderBottom: '1px solid var(--color-border)' }}>
+            <tr style={{ borderBottom: '1px solid var(--color-border-primary)' }}>
               <td style={{ padding: '12px 8px' }}>Total Penerimaan Angsuran Pinjaman</td>
               <td
                 style={{
@@ -95,7 +95,7 @@ export function CooperativeSummaryReport({ selectedReport, data }: CooperativeSu
         </Text>
         <table style={{ width: '100%', borderCollapse: 'collapse', marginTop: '10px' }}>
           <thead>
-            <tr style={{ borderBottom: '2px solid var(--color-border)', textAlign: 'left' }}>
+            <tr style={{ borderBottom: '2px solid var(--color-border-primary)', textAlign: 'left' }}>
               <th style={{ padding: '12px 8px', fontWeight: 600 }}>Jenis Simpanan</th>
               <th style={{ padding: '12px 8px', fontWeight: 600, textAlign: 'right' }}>
                 Total Akumulasi
@@ -123,7 +123,7 @@ export function CooperativeSummaryReport({ selectedReport, data }: CooperativeSu
             </tr>
             <tr
               style={{
-                borderBottom: '2px solid var(--color-border)',
+                borderBottom: '2px solid var(--color-border-primary)',
                 backgroundColor: 'var(--color-background-secondary)',
               }}
             >
@@ -154,7 +154,7 @@ export function CooperativeSummaryReport({ selectedReport, data }: CooperativeSu
         </Text>
         <table style={{ width: '100%', borderCollapse: 'collapse', marginTop: '10px' }}>
           <thead>
-            <tr style={{ borderBottom: '2px solid var(--color-border)', textAlign: 'left' }}>
+            <tr style={{ borderBottom: '2px solid var(--color-border-primary)', textAlign: 'left' }}>
               <th style={{ padding: '12px 8px', fontWeight: 600 }}>Status Portofolio Kredit</th>
               <th style={{ padding: '12px 8px', fontWeight: 600, textAlign: 'right' }}>
                 Total Nominal
@@ -203,7 +203,7 @@ export function CooperativeSummaryReport({ selectedReport, data }: CooperativeSu
             </tr>
             <tr
               style={{
-                borderBottom: '2px solid var(--color-border)',
+                borderBottom: '2px solid var(--color-border-primary)',
                 backgroundColor: 'var(--color-background-secondary)',
               }}
             >

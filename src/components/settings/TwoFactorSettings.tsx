@@ -99,7 +99,7 @@ export function TwoFactorSettings({
           style={{
             position: 'fixed',
             inset: 0,
-            backgroundColor: 'rgba(0, 0, 0, 0.5)',
+            backgroundColor: 'var(--color-overlay-backdrop)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -181,7 +181,7 @@ export function TwoFactorSettings({
                       style={{
                         fontFamily: 'monospace',
                         fontSize: '12px',
-                        backgroundColor: 'rgba(0, 0, 0, 0.05)',
+                        backgroundColor: 'var(--color-background-secondary)',
                         padding: '12px',
                         borderRadius: '4px',
                         overflow: 'auto',

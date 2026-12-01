@@ -151,7 +151,7 @@ export function CreateLetterDialog({
       style={{
         position: 'fixed',
         inset: 0,
-        backgroundColor: 'rgba(0, 0, 0, 0.5)',
+        backgroundColor: 'var(--color-overlay-backdrop)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -167,7 +167,7 @@ export function CreateLetterDialog({
           width: '100%',
           maxHeight: '90vh',
           overflowY: 'auto',
-          boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.2)',
+          boxShadow: 'var(--shadow-modal)',
           border: '1px solid var(--color-border-primary)',
         }}
       >
@@ -197,7 +197,7 @@ export function CreateLetterDialog({
         <form onSubmit={handleCreateLetter} style={{ padding: '20px 24px' }}>
           <VStack gap={4}>
             {formError && (
-              <Text type="supporting" style={{ color: 'var(--color-text-error)', fontWeight: 600 }}>
+              <Text type="supporting" style={{ color: 'var(--color-text-critical)', fontWeight: 600 }}>
                 ⚠️ {formError}
               </Text>
             )}
@@ -371,7 +371,7 @@ export function CreateLetterDialog({
               )}
 
               {uploadError && (
-                <Text type="supporting" style={{ color: 'var(--color-text-error)' }}>⚠️ {uploadError}</Text>
+                <Text type="supporting" style={{ color: 'var(--color-text-critical)' }}>⚠️ {uploadError}</Text>
               )}
             </VStack>
 

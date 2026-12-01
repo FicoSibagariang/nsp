@@ -211,7 +211,7 @@ export const FeedbackDialog: React.FC<FeedbackDialogProps> = ({
         alignItems: 'center',
         justifyContent: 'center',
         padding: '16px',
-        backgroundColor: 'rgba(0, 0, 0, 0.55)',
+        backgroundColor: 'var(--color-overlay-backdrop)',
         backdropFilter: 'blur(3px)',
       }}
     >
@@ -225,7 +225,7 @@ export const FeedbackDialog: React.FC<FeedbackDialogProps> = ({
           backgroundColor: 'var(--color-background-primary)',
           color: 'var(--color-text-primary)',
           borderRadius: '16px',
-          boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.2), 0 8px 10px -6px rgba(0, 0, 0, 0.1)',
+          boxShadow: 'var(--shadow-modal)',
           border: '1px solid var(--color-border-primary)',
           overflow: 'hidden',
           animation: 'fadeIn 0.15s ease-out',
@@ -333,7 +333,7 @@ export const FeedbackDialog: React.FC<FeedbackDialogProps> = ({
                   style={{
                     padding: '10px 14px',
                     borderRadius: '8px',
-                    backgroundColor: 'var(--color-background-danger-subtle)',
+                    backgroundColor: 'var(--color-background-critical-subtle)',
                     color: 'var(--color-critical-500)',
                     fontSize: '0.85rem',
                   }}
@@ -375,7 +375,7 @@ export const FeedbackDialog: React.FC<FeedbackDialogProps> = ({
                         ? '2px solid var(--color-critical-500)'
                         : '1px solid var(--color-border-primary)',
                       backgroundColor: type === 'bug'
-                        ? 'var(--color-background-danger-subtle)'
+                        ? 'var(--color-background-critical-subtle)'
                         : 'transparent',
                       cursor: 'pointer',
                       color: 'var(--color-text-primary)',
@@ -963,7 +963,7 @@ export const FeedbackDialog: React.FC<FeedbackDialogProps> = ({
             position: 'fixed',
             inset: 0,
             zIndex: 10000,
-            backgroundColor: 'rgba(0, 0, 0, 0.85)',
+            backgroundColor: 'var(--color-overlay-scrim)',
             display: 'flex',
             alignItems: 'center',
             justifyContent: 'center',
@@ -979,8 +979,8 @@ export const FeedbackDialog: React.FC<FeedbackDialogProps> = ({
               maxHeight: '90vh',
               borderRadius: '12px',
               overflow: 'hidden',
-              boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.5)',
-              backgroundColor: '#000',
+              boxShadow: 'var(--shadow-lightbox)',
+              backgroundColor: 'var(--color-surface-media)',
             }}
           >
             <button
@@ -991,8 +991,8 @@ export const FeedbackDialog: React.FC<FeedbackDialogProps> = ({
                 position: 'absolute',
                 top: '12px',
                 right: '12px',
-                backgroundColor: 'rgba(0, 0, 0, 0.6)',
-                color: '#fff',
+                backgroundColor: 'var(--color-overlay-surface)',
+                color: 'var(--color-text-inverse)',
                 border: 'none',
                 borderRadius: '50%',
                 width: '32px',

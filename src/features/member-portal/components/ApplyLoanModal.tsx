@@ -182,7 +182,7 @@ export const ApplyLoanModal: React.FC<ApplyLoanModalProps> = ({
         <Heading level={4}>Formulir Pengajuan Pinjaman Baru</Heading>
 
         {applyError ? (
-          <Text type="supporting" style={{ color: 'var(--color-text-error)', fontWeight: 600 }}>
+          <Text type="supporting" style={{ color: 'var(--color-text-critical)', fontWeight: 600 }}>
             ⚠️ {applyError}
           </Text>
         ) : null}
@@ -340,7 +340,7 @@ export const ApplyLoanModal: React.FC<ApplyLoanModalProps> = ({
           )}
 
           {attachmentError && (
-            <Text type="supporting" style={{ color: 'var(--color-text-error)', fontWeight: 500 }}>
+            <Text type="supporting" style={{ color: 'var(--color-text-critical)', fontWeight: 500 }}>
               ⚠️ {attachmentError}
             </Text>
           )}
@@ -390,7 +390,7 @@ export const ApplyLoanModal: React.FC<ApplyLoanModalProps> = ({
 
         <HStack justify="between" vAlign="center" wrap="wrap" gap={2}>
           {attachments.length === 0 ? (
-            <Text type="supporting" size="sm" style={{ color: 'var(--color-text-error)' }}>
+            <Text type="supporting" size="sm" style={{ color: 'var(--color-text-critical)' }}>
               * Lampiran dokumen pendukung wajib diunggah
             </Text>
           ) : <div />}

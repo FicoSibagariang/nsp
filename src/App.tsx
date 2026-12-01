@@ -291,7 +291,7 @@ function PendingActionsWidget({
 
   if (totalCount === 0) {
     return (
-      <Card style={{ borderLeft: '4px solid var(--color-success)', padding: '16px 20px' }}>
+      <Card style={{ borderLeft: '4px solid var(--color-success-500)', padding: '16px 20px' }}>
         <HStack gap={3} vAlign="center">
           <Icon icon={CheckCircleIcon} size="md" color="success" />
           <VStack gap={1}>
@@ -312,7 +312,7 @@ function PendingActionsWidget({
     <Card
       style={{
         borderLeft: '4px solid var(--color-warning-500)',
-        backgroundColor: 'var(--color-background-secondary, rgba(0, 0, 0, 0.02))',
+        backgroundColor: 'var(--color-background-secondary)',
         padding: '20px',
       }}
     >
@@ -346,7 +346,7 @@ function PendingActionsWidget({
                 justifyContent: 'space-between',
                 padding: '16px',
                 backgroundColor: 'var(--color-background-primary)',
-                border: '1px solid var(--color-border-primary, rgba(0, 0, 0, 0.08))',
+                border: '1px solid var(--color-border-primary)',
               }}
             >
               <VStack gap={3}>

@@ -202,7 +202,7 @@ export function ApproveLoanDialogContent({loan, onClose, onConfirm}: Props) {
           <div style={{
             padding: '8px 12px',
             borderRadius: '6px',
-            backgroundColor: 'rgba(16, 185, 129, 0.1)',
+            backgroundColor: 'var(--color-background-success-subtle)',
             border: '1px solid var(--color-success-500)',
             fontSize: '12px',
             color: 'var(--color-success-500)',
@@ -243,7 +243,7 @@ export function ApproveLoanDialogContent({loan, onClose, onConfirm}: Props) {
           isRequired
         />
         {rateError ? (
-          <Text type="supporting" style={{ color: 'var(--color-text-error)' }}>
+          <Text type="supporting" style={{ color: 'var(--color-text-critical)' }}>
             {rateError}
           </Text>
         ) : null}
@@ -278,9 +278,9 @@ export function ApproveLoanDialogContent({loan, onClose, onConfirm}: Props) {
           gap={2}
           style={{
             padding: 'var(--spacing-3)',
-            backgroundColor: 'var(--color-background-secondary, var(--color-background-body))',
+            backgroundColor: 'var(--color-background-secondary, var(--color-background-primary))',
             borderRadius: 'var(--radius-md, 8px)',
-            border: '1px solid var(--color-border-primary, var(--color-border))',
+            border: '1px solid var(--color-border-primary, var(--color-border-primary))',
             width: '100%',
           }}
         >

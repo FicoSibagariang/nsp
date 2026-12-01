@@ -82,13 +82,13 @@ export const EwaTab: React.FC<EwaTabProps> = ({
 
       {/* Alert jika Kontrak Berakhir / Tidak Eligible */}
       {ewaQuota?.isEligible === false && (
-        <Card style={{ padding: 16, backgroundColor: 'var(--color-background-danger-subtle)', border: '1px solid var(--color-critical-500)' }}>
+        <Card style={{ padding: 16, backgroundColor: 'var(--color-background-critical-subtle)', border: '1px solid var(--color-critical-500)' }}>
           <HStack gap={3} vAlign="center">
             <VStack gap={1}>
-              <Text type="body" weight="bold" style={{ color: 'var(--color-text-error)' }}>
+              <Text type="body" weight="bold" style={{ color: 'var(--color-text-critical)' }}>
                 ⚠️ Pengajuan EWA Tidak Tersedia
               </Text>
-              <Text type="supporting" style={{ color: 'var(--color-text-error)' }}>
+              <Text type="supporting" style={{ color: 'var(--color-text-critical)' }}>
                 {ewaQuota?.ineligibilityReason || 'Masa kontrak kerja Anda telah berakhir atau status kepegawaian tidak aktif.'}
               </Text>
             </VStack>
@@ -304,7 +304,7 @@ export const EwaTab: React.FC<EwaTabProps> = ({
           </VStack>
 
           {ewaError && (
-            <Text type="supporting" style={{ color: 'var(--color-text-error)', fontWeight: 600 }}>
+            <Text type="supporting" style={{ color: 'var(--color-text-critical)', fontWeight: 600 }}>
               ⚠️ {ewaError}
             </Text>
           )}
@@ -464,7 +464,7 @@ export const EwaTab: React.FC<EwaTabProps> = ({
                       <VStack gap={1} hAlign="center">
                         <StatusBadge status={h.status} />
                         {h.status === 'REJECTED' && h.rejectionReason && (
-                          <Text type="supporting" style={{ color: 'var(--color-text-error)', fontSize: 11 }}>
+                          <Text type="supporting" style={{ color: 'var(--color-text-critical)', fontSize: 11 }}>
                             Alasan: {h.rejectionReason}
                           </Text>
                         )}

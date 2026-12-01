@@ -101,7 +101,7 @@ export default function MemberPortal() {
         <LayoutContent padding={4}>
           <VStack gap={6} style={{ paddingBottom: '80px' }}>
             {data.error ? (
-              <Text type="supporting" style={{ color: 'var(--color-text-error)' }}>
+              <Text type="supporting" style={{ color: 'var(--color-text-critical)' }}>
                 {data.error}
               </Text>
             ) : null}

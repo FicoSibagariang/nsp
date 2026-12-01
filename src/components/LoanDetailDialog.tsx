@@ -172,10 +172,10 @@ export function LoanDetailDialogContent({
                   backgroundColor: 'var(--color-critical-50)',
                 }}
               >
-                <Text type="body" weight="semibold" style={{ color: 'var(--color-text-error)' }}>
+                <Text type="body" weight="semibold" style={{ color: 'var(--color-text-critical)' }}>
                   Pengajuan Pinjaman Ditolak
                 </Text>
-                <Text type="supporting" style={{ color: 'var(--color-text-error)' }}>
+                <Text type="supporting" style={{ color: 'var(--color-text-critical)' }}>
                   Alasan: {loan.rejectionReason || (loan as any).rejection_reason}
                 </Text>
               </VStack>

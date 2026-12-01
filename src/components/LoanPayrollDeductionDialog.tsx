@@ -175,19 +175,19 @@ export function LoanPayrollDeductionDialogContent({ onClose }: Props) {
                 style={{
                   padding: '12px 16px',
                   borderRadius: 8,
-                  backgroundColor: 'var(--color-background-success-subtle, #ecfdf5)',
-                  border: '1px solid var(--color-success-500, #10b981)',
+                  backgroundColor: 'var(--color-background-success-subtle)',
+                  border: '1px solid var(--color-success-500)',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'space-between',
                   gap: 12,
                 }}
               >
-                <Text weight="semibold" style={{ color: 'var(--color-success-700, #047857)' }}>
+                <Text weight="semibold" style={{ color: 'var(--color-success-700)' }}>
                   ✅ Angsuran Payroll Periode Ini Sudah Lunas Dibukukan
                 </Text>
                 {data.settledAt && (
-                  <Text type="supporting" style={{ color: 'var(--color-success-700, #047857)', fontSize: 12 }}>
+                  <Text type="supporting" style={{ color: 'var(--color-success-700)', fontSize: 12 }}>
                     Dibukukan: {new Date(data.settledAt).toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' })}
                   </Text>
                 )}
@@ -200,9 +200,9 @@ export function LoanPayrollDeductionDialogContent({ onClose }: Props) {
                 style={{
                   padding: '10px 14px',
                   borderRadius: 6,
-                  backgroundColor: 'var(--color-background-success-subtle, #ecfdf5)',
-                  border: '1px solid var(--color-success-500, #10b981)',
-                  color: 'var(--color-success-700, #047857)',
+                  backgroundColor: 'var(--color-background-success-subtle)',
+                  border: '1px solid var(--color-success-500)',
+                  color: 'var(--color-success-700)',
                   fontSize: 13,
                 }}
               >
@@ -273,10 +273,10 @@ export function LoanPayrollDeductionDialogContent({ onClose }: Props) {
             ) : error ? (
               <Card style={{ padding: 16, backgroundColor: 'var(--color-critical-50)' }}>
                 <VStack gap={2}>
-                  <Text style={{ color: 'var(--color-text-error)' }} weight="medium">
+                  <Text style={{ color: 'var(--color-text-critical)' }} weight="medium">
                     Gagal memuat pratinjau potongan payroll
                   </Text>
-                  <Text type="supporting" style={{ color: 'var(--color-text-error)' }}>
+                  <Text type="supporting" style={{ color: 'var(--color-text-critical)' }}>
                     {error}
                   </Text>
                   <HStack justify="end">
@@ -409,7 +409,7 @@ export function LoanPayrollDeductionDialogContent({ onClose }: Props) {
           position: 'fixed',
           inset: 0,
           zIndex: 9999,
-          backgroundColor: 'rgba(0, 0, 0, 0.5)',
+          backgroundColor: 'var(--color-overlay-backdrop)',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'center',
@@ -420,8 +420,8 @@ export function LoanPayrollDeductionDialogContent({ onClose }: Props) {
           style={{
             width: '100%',
             maxWidth: 520,
-            backgroundColor: 'var(--color-background-primary, #ffffff)',
-            boxShadow: '0 20px 25px -5px rgba(0, 0, 0, 0.2)',
+            backgroundColor: 'var(--color-background-primary)',
+            boxShadow: 'var(--shadow-modal)',
             borderRadius: 12,
             padding: 24,
           }}
@@ -439,9 +439,9 @@ export function LoanPayrollDeductionDialogContent({ onClose }: Props) {
                 style={{
                   padding: '10px 12px',
                   borderRadius: 6,
-                  backgroundColor: 'var(--color-background-danger-subtle, #fef2f2)',
-                  border: '1px solid var(--color-critical-500, #ef4444)',
-                  color: 'var(--color-text-error, #dc2626)',
+                  backgroundColor: 'var(--color-background-critical-subtle)',
+                  border: '1px solid var(--color-critical-500)',
+                  color: 'var(--color-text-critical)',
                   fontSize: 13,
                 }}
               >
@@ -474,8 +474,8 @@ export function LoanPayrollDeductionDialogContent({ onClose }: Props) {
               style={{
                 padding: 16,
                 borderRadius: 8,
-                backgroundColor: 'var(--color-background-secondary, #f8fafc)',
-                border: '1px solid var(--color-border-primary, #e2e8f0)',
+                backgroundColor: 'var(--color-background-secondary)',
+                border: '1px solid var(--color-border-primary)',
               }}
             >
               <VStack gap={2}>
@@ -491,7 +491,7 @@ export function LoanPayrollDeductionDialogContent({ onClose }: Props) {
                   <Text type="supporting" color="secondary">Akumulasi Jasa / Bunga Pinjaman:</Text>
                   <Text weight="medium">{formatRp(calculatedInterest)}</Text>
                 </HStack>
-                <div style={{ height: 1, backgroundColor: 'var(--color-border-primary, #e2e8f0)', margin: '4px 0' }} />
+                <div style={{ height: 1, backgroundColor: 'var(--color-border-primary)', margin: '4px 0' }} />
                 <HStack justify="between">
                   <Text weight="semibold">Grand Total Pembukuan (Debit Bank):</Text>
                   <Heading level={3} color="primary">{formatRp(totalAmount)}</Heading>

@@ -113,7 +113,7 @@ export function ShuConfigDialog({ currentConfig, onClose, onSuccess }: ShuConfig
       style={{
         position: 'fixed',
         inset: 0,
-        backgroundColor: 'rgba(0,0,0,0.5)',
+        backgroundColor: 'var(--color-overlay-backdrop)',
         display: 'flex',
         alignItems: 'center',
         justifyContent: 'center',
@@ -136,7 +136,7 @@ export function ShuConfigDialog({ currentConfig, onClose, onSuccess }: ShuConfig
                 style={{
                   padding: '8px 12px',
                   borderRadius: 'var(--radius-md, 6px)',
-                  backgroundColor: 'var(--color-background-danger-subtle)',
+                  backgroundColor: 'var(--color-background-critical-subtle)',
                   border: '1px solid var(--color-critical-500)',
                   color: 'var(--color-critical-500)',
                   fontSize: 13,

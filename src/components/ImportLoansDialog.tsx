@@ -251,13 +251,13 @@ export function ImportLoansDialogContent({ onClose, onSuccess }: Props) {
             </VStack>
 
             {/* Messages */}
-            {errorMsg && <Text type="supporting" style={{ color: 'var(--color-text-error)',  fontWeight: 600  }}>⚠️ {errorMsg}</Text>}
+            {errorMsg && <Text type="supporting" style={{ color: 'var(--color-text-critical)',  fontWeight: 600  }}>⚠️ {errorMsg}</Text>}
             {resultMsg && <Text type="supporting" style={{ fontWeight: 600, color: 'var(--color-text-success)' }}>✅ {resultMsg}</Text>}
             {importErrors.length > 0 && (
               <VStack gap={1} style={{ padding: '8px', backgroundColor: 'var(--color-critical-50)', borderRadius: '6px' }}>
                 <Text type="supporting" style={{ fontWeight: 600 }}>Baris yang gagal:</Text>
                 {importErrors.map((e, i) => (
-                  <Text key={i} type="supporting" style={{ color: 'var(--color-text-error)' }}>• {e.identifier}: {e.message}</Text>
+                  <Text key={i} type="supporting" style={{ color: 'var(--color-text-critical)' }}>• {e.identifier}: {e.message}</Text>
                 ))}
               </VStack>
             )}
@@ -269,7 +269,7 @@ export function ImportLoansDialogContent({ onClose, onSuccess }: Props) {
                   <Heading level={4}>3. Pratinjau ({rows.length} baris)</Heading>
                   <HStack gap={2}>
                     <Text type="supporting" style={{ color: 'var(--color-text-success)' }}>Siap: {validRows.length}</Text>
-                    {invalidRows.length > 0 && <Text type="supporting" style={{ color: 'var(--color-text-error)' }}>Error: {invalidRows.length}</Text>}
+                    {invalidRows.length > 0 && <Text type="supporting" style={{ color: 'var(--color-text-critical)' }}>Error: {invalidRows.length}</Text>}
                   </HStack>
                 </HStack>
                 <Text type="supporting">Total Plafon Valid: <strong>{formatRp(totalAmount)}</strong></Text>

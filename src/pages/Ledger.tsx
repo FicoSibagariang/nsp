@@ -60,11 +60,11 @@ function ExpandedTransactions({ accountId, startDate, endDate }: { accountId: st
   const { data, isLoading, error } = useApiQuery<LedgerDetailsResponse>(queryStr);
 
   if (isLoading) return <Center style={{ padding: 20 }}><Spinner /></Center>;
-  if (error) return <Text style={{ color: 'var(--color-text-error)' }}>Gagal memuat rincian transaksi.</Text>;
+  if (error) return <Text style={{ color: 'var(--color-text-critical)' }}>Gagal memuat rincian transaksi.</Text>;
   if (!data) return null;
 
   return (
-    <div style={{ padding: '16px 32px', backgroundColor: 'var(--color-background-subtle)', borderTop: '1px solid var(--color-border)' }}>
+    <div style={{ padding: '16px 32px', backgroundColor: 'var(--color-background-subtle)', borderTop: '1px solid var(--color-border-primary)' }}>
       <Text style={{ fontWeight: 600, marginBottom: 8 }}>Histori Transaksi Akun {data.account.name}</Text>
       
       {data.transactions.length === 0 ? (
@@ -72,7 +72,7 @@ function ExpandedTransactions({ accountId, startDate, endDate }: { accountId: st
       ) : (
         <table style={{ width: '100%', borderCollapse: 'collapse', marginTop: '10px' }}>
           <thead>
-            <tr style={{ borderBottom: '1px solid var(--color-border)', textAlign: 'left' }}>
+            <tr style={{ borderBottom: '1px solid var(--color-border-primary)', textAlign: 'left' }}>
               <th style={{ padding: '8px 4px', fontWeight: 600, fontSize: 13 }}>Tanggal</th>
               <th style={{ padding: '8px 4px', fontWeight: 600, fontSize: 13 }}>Keterangan</th>
               <th style={{ padding: '8px 4px', fontWeight: 600, fontSize: 13, textAlign: 'right' }}>Debit</th>
@@ -81,7 +81,7 @@ function ExpandedTransactions({ accountId, startDate, endDate }: { accountId: st
             </tr>
           </thead>
           <tbody>
-            <tr style={{ borderBottom: '1px dashed var(--color-border)' }}>
+            <tr style={{ borderBottom: '1px dashed var(--color-border-primary)' }}>
               <td colSpan={2} style={{ padding: '8px 4px', fontStyle: 'italic', fontSize: 13 }}>Saldo Awal</td>
               <td colSpan={2}></td>
               <td style={{ padding: '8px 4px', textAlign: 'right', fontWeight: 500, fontSize: 13 }}>{formatRp(data.openingBalance)}</td>
@@ -170,7 +170,7 @@ export default function Ledger() {
                       style={{ 
                         padding: '8px', 
                         borderRadius: '4px', 
-                        border: '1px solid var(--color-border)',
+                        border: '1px solid var(--color-border-primary)',
                         backgroundColor: 'var(--color-background-primary)',
                         color: 'var(--color-text-primary)'
                       }} 
@@ -187,7 +187,7 @@ export default function Ledger() {
                       style={{ 
                         padding: '8px', 
                         borderRadius: '4px', 
-                        border: '1px solid var(--color-border)',
+                        border: '1px solid var(--color-border-primary)',
                         backgroundColor: 'var(--color-background-primary)',
                         color: 'var(--color-text-primary)'
                       }} 
@@ -213,7 +213,7 @@ export default function Ledger() {
                 <Card style={{ overflow: 'hidden' }}>
                   <table style={{ width: '100%', borderCollapse: 'collapse' }}>
                     <thead style={{ backgroundColor: 'var(--color-background-secondary)' }}>
-                      <tr style={{ borderBottom: '2px solid var(--color-border)', textAlign: 'left' }}>
+                      <tr style={{ borderBottom: '2px solid var(--color-border-primary)', textAlign: 'left' }}>
                         <th style={{ padding: '12px 16px', fontWeight: 600, width: 40 }}></th>
                         <th style={{ padding: '12px 8px', fontWeight: 600 }}>Kode Akun</th>
                         <th style={{ padding: '12px 8px', fontWeight: 600 }}>Nama Akun</th>

@@ -18,7 +18,7 @@ export function RevenueProjectionReport({ data }: RevenueProjectionReportProps) 
   const statusBg = isProfit
     ? 'var(--color-background-success-subtle)'
     : isLoss
-    ? 'var(--color-background-danger-subtle)'
+    ? 'var(--color-background-critical-subtle)'
     : 'var(--color-background-subtle)';
   const statusBorder = isProfit
     ? 'var(--color-success-500)'
@@ -91,7 +91,7 @@ export function RevenueProjectionReport({ data }: RevenueProjectionReportProps) 
                 : isLoss
                 ? 'var(--color-critical-500)'
                 : 'var(--color-text-secondary)',
-              color: '#ffffff',
+              color: 'var(--color-text-on-primary)',
               fontWeight: 700,
               fontSize: '13px',
               letterSpacing: '0.3px',
@@ -234,7 +234,7 @@ export function RevenueProjectionReport({ data }: RevenueProjectionReportProps) 
               fontWeight: 700,
               color:
                 (data.summary.totalRealizedExpense ?? 0) > 0
-                  ? 'var(--color-error-500)'
+                  ? 'var(--color-critical-500)'
                   : 'var(--color-text-primary)',
               marginTop: '4px',
             }}
@@ -287,7 +287,7 @@ export function RevenueProjectionReport({ data }: RevenueProjectionReportProps) 
           <thead>
             <tr
               style={{
-                borderBottom: '2px solid var(--color-border)',
+                borderBottom: '2px solid var(--color-border-primary)',
                 textAlign: 'left',
                 backgroundColor: 'var(--color-background-secondary)',
               }}
@@ -374,7 +374,7 @@ export function RevenueProjectionReport({ data }: RevenueProjectionReportProps) 
                   fontWeight: 600,
                   color:
                     (data.summary.totalRealizedExpense ?? 0) > 0
-                      ? 'var(--color-error-500)'
+                      ? 'var(--color-critical-500)'
                       : 'inherit',
                 }}
               >
@@ -386,7 +386,7 @@ export function RevenueProjectionReport({ data }: RevenueProjectionReportProps) 
             </tr>
             <tr
               style={{
-                borderBottom: '2px solid var(--color-border)',
+                borderBottom: '2px solid var(--color-border-primary)',
                 backgroundColor: 'var(--color-background-secondary)',
                 fontWeight: 700,
                 fontSize: '14px',
@@ -401,7 +401,7 @@ export function RevenueProjectionReport({ data }: RevenueProjectionReportProps) 
                   color:
                     (data.summary.projectedNetIncome ?? 0) >= 0
                       ? 'var(--color-success-500)'
-                      : 'var(--color-error-500)',
+                      : 'var(--color-critical-500)',
                 }}
               >
                 {(data.summary.projectedNetIncome ?? 0) >= 0 ? '+' : ''}
@@ -415,15 +415,15 @@ export function RevenueProjectionReport({ data }: RevenueProjectionReportProps) 
                     borderRadius: '12px',
                     backgroundColor:
                       (data.summary.projectedNetIncome ?? 0) > 0
-                        ? 'rgba(16, 185, 129, 0.15)'
+                        ? 'var(--color-background-success-subtle)'
                         : (data.summary.projectedNetIncome ?? 0) < 0
-                        ? 'rgba(239, 68, 68, 0.15)'
-                        : 'rgba(107, 114, 128, 0.15)',
+                        ? 'var(--color-background-critical-subtle)'
+                        : 'var(--color-background-secondary)',
                     color:
                       (data.summary.projectedNetIncome ?? 0) > 0
                         ? 'var(--color-success-500)'
                         : (data.summary.projectedNetIncome ?? 0) < 0
-                        ? 'var(--color-error-500)'
+                        ? 'var(--color-critical-500)'
                         : 'inherit',
                     fontWeight: 600,
                     fontSize: '12px',
@@ -466,7 +466,7 @@ export function RevenueProjectionReport({ data }: RevenueProjectionReportProps) 
           <thead>
             <tr
               style={{
-                borderBottom: '2px solid var(--color-border)',
+                borderBottom: '2px solid var(--color-border-primary)',
                 textAlign: 'left',
                 backgroundColor: 'var(--color-background-secondary)',
               }}
@@ -531,7 +531,7 @@ export function RevenueProjectionReport({ data }: RevenueProjectionReportProps) 
             ))}
             <tr
               style={{
-                borderBottom: '2px solid var(--color-border)',
+                borderBottom: '2px solid var(--color-border-primary)',
                 backgroundColor: 'var(--color-background-secondary)',
                 fontWeight: 600,
               }}

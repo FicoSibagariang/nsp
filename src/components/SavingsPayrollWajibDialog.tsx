@@ -19,6 +19,7 @@ import { api } from '../services/api';
 import { formatRp } from '../utils/format';
 import { useDemoMode } from '../contexts/DemoModeContextDef';
 import { maskName } from '../utils/privacyMask';
+import { semanticColors } from '../design/tokens';
 
 export interface PendingSavingsMember extends Record<string, unknown> {
   id: string;
@@ -150,7 +151,7 @@ export function SavingsPayrollWajibDialogContent({ onClose, onSuccess }: Props) 
       header: 'Setoran Periode Ini',
       width: proportional(3),
       renderCell: () => (
-        <Text weight="semibold" style={{ color: 'var(--color-primary-600, #2563eb)' }}>
+        <Text weight="semibold" style={{ color: 'var(--color-primary-600)' }}>
           + {formatRp(defaultAmount)}
         </Text>
       ),
@@ -183,19 +184,19 @@ export function SavingsPayrollWajibDialogContent({ onClose, onSuccess }: Props) 
                   style={{
                     padding: '12px 16px',
                     borderRadius: 8,
-                    backgroundColor: 'var(--color-background-success-subtle, #ecfdf5)',
-                    border: '1px solid var(--color-success-500, #10b981)',
+                    backgroundColor: 'var(--color-background-success-subtle)',
+                    border: '1px solid var(--color-success-500)',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'space-between',
                     gap: 12,
                   }}
                 >
-                  <Text weight="semibold" style={{ color: 'var(--color-success-700, #047857)' }}>
+                  <Text weight="semibold" style={{ color: 'var(--color-success-700)' }}>
                     ✅ Simpanan Wajib Periode Ini Sudah Lengkap Dibukukan
                   </Text>
                   {data.settledAt && (
-                    <Text type="supporting" style={{ color: 'var(--color-success-700, #047857)', fontSize: 12 }}>
+                    <Text type="supporting" style={{ color: 'var(--color-success-700)', fontSize: 12 }}>
                       Dibukukan: {new Date(data.settledAt).toLocaleDateString('id-ID', { day: '2-digit', month: 'short', year: 'numeric' })}
                     </Text>
                   )}
@@ -208,9 +209,9 @@ export function SavingsPayrollWajibDialogContent({ onClose, onSuccess }: Props) 
                   style={{
                     padding: '10px 14px',
                     borderRadius: 6,
-                    backgroundColor: 'var(--color-background-success-subtle, #ecfdf5)',
-                    border: '1px solid var(--color-success-500, #10b981)',
-                    color: 'var(--color-success-700, #047857)',
+                    backgroundColor: 'var(--color-background-success-subtle)',
+                    border: '1px solid var(--color-success-500)',
+                    color: 'var(--color-success-700)',
                     fontSize: 13,
                   }}
                 >
@@ -262,7 +263,7 @@ export function SavingsPayrollWajibDialogContent({ onClose, onSuccess }: Props) 
                 <Card style={{ padding: 14 }}>
                   <VStack gap={1}>
                     <Text type="supporting" color="secondary">Sudah Setor</Text>
-                    <Heading level={3} style={{ color: 'var(--color-success-600, #16a34a)' }}>
+                    <Heading level={3} style={{ color: 'var(--color-success-600)' }}>
                       {data ? `${data.alreadyPaidCount} orang` : '-'}
                     </Heading>
                   </VStack>
@@ -273,7 +274,7 @@ export function SavingsPayrollWajibDialogContent({ onClose, onSuccess }: Props) 
                     <Heading
                       level={3}
                       style={{
-                        color: (data?.pendingCount || 0) > 0 ? 'var(--color-warning-600, #d97706)' : undefined,
+                        color: (data?.pendingCount || 0) > 0 ? 'var(--color-warning-600)' : undefined,
                       }}
                     >
                       {data ? `${data.pendingCount} orang` : '-'}
@@ -283,7 +284,7 @@ export function SavingsPayrollWajibDialogContent({ onClose, onSuccess }: Props) 
                 <Card style={{ padding: 14 }}>
                   <VStack gap={1}>
                     <Text type="supporting" color="secondary">Total Tagihan Belum Setor</Text>
-                    <Heading level={3} style={{ color: 'var(--color-primary-600, #2563eb)' }}>
+                    <Heading level={3} style={{ color: 'var(--color-primary-600)' }}>
                       {data ? formatRp(data.totalPendingAmount) : '-'}
                     </Heading>
                   </VStack>
@@ -296,8 +297,8 @@ export function SavingsPayrollWajibDialogContent({ onClose, onSuccess }: Props) 
                   style={{
                     padding: 16,
                     borderRadius: 8,
-                    backgroundColor: 'var(--color-background-secondary, #f8fafc)',
-                    border: '1px solid var(--color-border-primary, #e2e8f0)',
+                    backgroundColor: 'var(--color-background-secondary)',
+                    border: '1px solid var(--color-border-primary)',
                   }}
                 >
                   {!isConfirmOpen ? (
@@ -323,9 +324,9 @@ export function SavingsPayrollWajibDialogContent({ onClose, onSuccess }: Props) 
                       <div
                         style={{
                           padding: '10px 14px',
-                          backgroundColor: 'var(--color-background-primary, #ffffff)',
+                          backgroundColor: 'var(--color-background-primary)',
                           borderRadius: 6,
-                          border: '1px solid var(--color-border-secondary, #cbd5e1)',
+                          border: '1px solid var(--color-border-primary)',
                           fontSize: 13,
                         }}
                       >
@@ -359,8 +360,8 @@ export function SavingsPayrollWajibDialogContent({ onClose, onSuccess }: Props) 
                           style={{
                             padding: '8px 12px',
                             borderRadius: 6,
-                            backgroundColor: '#fee2e2',
-                            color: '#b91c1c',
+                            backgroundColor: semanticColors.bgCriticalSubtle,
+                            color: semanticColors.criticalStrong,
                             fontSize: 13,
                           }}
                         >
@@ -397,7 +398,7 @@ export function SavingsPayrollWajibDialogContent({ onClose, onSuccess }: Props) 
                     <Spinner size="lg" />
                   </div>
                 ) : error ? (
-                  <div style={{ color: '#ef4444', padding: 16 }}>{error}</div>
+                  <div style={{ color: semanticColors.critical, padding: 16 }}>{error}</div>
                 ) : pendingMembers.length === 0 ? (
                   <div
                     style={{

@@ -179,7 +179,7 @@ export function EmployeesTab({
           return (
             <VStack gap={0}>
               <Badge variant={isExpired ? 'error' : 'warning'} label={isExpired ? 'Kontrak Berakhir' : 'Kontrak Aktif'} />
-              <Text type="supporting" color={isExpired ? undefined : 'secondary'} style={{ fontSize: 11, ...(isExpired ? { color: 'var(--color-text-error)' } : {}) }}>
+              <Text type="supporting" color={isExpired ? undefined : 'secondary'} style={{ fontSize: 11, ...(isExpired ? { color: 'var(--color-text-critical)' } : {}) }}>
                 s/d {endStr}
               </Text>
             </VStack>

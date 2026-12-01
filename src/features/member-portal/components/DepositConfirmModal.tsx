@@ -171,7 +171,7 @@ export const DepositConfirmModal: React.FC<DepositConfirmModalProps> = ({
         </VStack>
 
         {depositError && (
-          <Text type="supporting" style={{ color: 'var(--color-text-error)', fontWeight: 600 }}>
+          <Text type="supporting" style={{ color: 'var(--color-text-critical)', fontWeight: 600 }}>
             ⚠️ {depositError}
           </Text>
         )}
@@ -183,7 +183,7 @@ export const DepositConfirmModal: React.FC<DepositConfirmModalProps> = ({
         )}
 
         {/* Info Rekening Bank Resmi Koperasi */}
-        <Card style={{ padding: 14, backgroundColor: 'rgba(37, 99, 235, 0.05)', border: '1px solid var(--color-primary-200)' }}>
+        <Card style={{ padding: 14, backgroundColor: 'var(--color-background-primary-subtle)', border: '1px solid var(--color-primary-200)' }}>
           <VStack gap={2}>
             <Text type="supporting" weight="bold" color="primary">
               🏦 Rekening Tujuan Transfer Koperasi:

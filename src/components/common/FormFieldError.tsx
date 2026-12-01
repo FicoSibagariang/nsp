@@ -11,7 +11,7 @@ export interface FormFieldErrorProps {
  */
 export function FormFieldError({ children }: FormFieldErrorProps) {
   return (
-    <Text type="supporting" style={{ color: 'var(--color-text-error)' }}>
+    <Text type="supporting" style={{ color: 'var(--color-text-critical)' }}>
       {children}
     </Text>
   );

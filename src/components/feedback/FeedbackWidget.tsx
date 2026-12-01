@@ -186,7 +186,7 @@ export const FeedbackWidget: React.FC = () => {
             alignItems: 'center',
             padding: isHovered || isCapturing ? '10px 14px 10px 12px' : '10px 10px 10px 10px',
             backgroundColor: 'var(--color-primary-500)',
-            color: '#ffffff',
+            color: 'var(--color-text-on-primary)',
             border: 'none',
             borderTopLeftRadius: '12px',
             borderBottomLeftRadius: '12px',
@@ -194,8 +194,8 @@ export const FeedbackWidget: React.FC = () => {
             borderBottomRightRadius: '0px',
             cursor: isCapturing ? 'wait' : 'pointer',
             boxShadow: isHovered
-              ? '-4px 8px 24px -2px rgba(1, 113, 227, 0.45)'
-              : '-2px 4px 14px 0 rgba(0, 0, 0, 0.16)',
+              ? 'var(--shadow-fab-hover)'
+              : 'var(--shadow-fab)',
             transform: isHovered ? 'translateX(-3px)' : 'none',
             transition: 'all 0.25s cubic-bezier(0.16, 1, 0.3, 1)',
             fontSize: '0.85rem',
@@ -210,8 +210,8 @@ export const FeedbackWidget: React.FC = () => {
                 style={{
                   width: '16px',
                   height: '16px',
-                  border: '2px solid rgba(255,255,255,0.3)',
-                  borderTopColor: '#ffffff',
+                  border: '2px solid var(--color-spinner-track-inverse)',
+                  borderTopColor: 'var(--color-text-on-primary)',
                   borderRadius: '50%',
                   animation: 'spin 0.8s linear infinite',
                   flexShrink: 0,

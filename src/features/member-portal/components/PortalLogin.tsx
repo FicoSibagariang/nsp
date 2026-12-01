@@ -74,7 +74,7 @@ export const PortalLogin: React.FC<PortalLoginProps> = ({
             Masuk untuk melihat simpanan, pinjaman, dan jadwal angsuran Anda.
           </Text>
           {error ? (
-            <Text type="supporting" style={{ color: 'var(--color-text-error)' }}>
+            <Text type="supporting" style={{ color: 'var(--color-text-critical)' }}>
               {error}
             </Text>
           ) : null}

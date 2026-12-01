@@ -105,7 +105,7 @@ function JournalDialog({
           style={{
             padding: '8px 12px',
             borderRadius: 'var(--radius-md, 6px)',
-            backgroundColor: 'var(--color-background-danger-subtle)',
+            backgroundColor: 'var(--color-background-critical-subtle)',
             border: '1px solid var(--color-critical-500)',
             color: 'var(--color-critical-500)',
             fontSize: '13px',
@@ -177,11 +177,11 @@ function JournalDialog({
           </HStack>
         ))}
         
-        <HStack gap={4} hAlign="end" style={{ marginTop: 16, padding: '8px 32px', backgroundColor: isBalance ? 'var(--color-background-success-subtle)' : 'var(--color-background-danger-subtle)', borderRadius: 'var(--radius-md, 8px)', border: `1px solid ${isBalance ? 'var(--color-success-500)' : 'var(--color-critical-500)'}` }}>
+        <HStack gap={4} hAlign="end" style={{ marginTop: 16, padding: '8px 32px', backgroundColor: isBalance ? 'var(--color-background-success-subtle)' : 'var(--color-background-critical-subtle)', borderRadius: 'var(--radius-md, 8px)', border: `1px solid ${isBalance ? 'var(--color-success-500)' : 'var(--color-critical-500)'}` }}>
           <Text>Total Debit: <b>{formatRp(totalDebit)}</b></Text>
           <Text>Total Kredit: <b>{formatRp(totalCredit)}</b></Text>
         </HStack>
-        {!isBalance && <Text type="supporting" style={{ color: 'var(--color-text-error)',  textAlign: 'right', marginTop: 4  }}>Jurnal belum balance (selisih {formatRp(Math.abs(totalDebit - totalCredit))})</Text>}
+        {!isBalance && <Text type="supporting" style={{ color: 'var(--color-text-critical)',  textAlign: 'right', marginTop: 4  }}>Jurnal belum balance (selisih {formatRp(Math.abs(totalDebit - totalCredit))})</Text>}
       </div>
 
       <HStack gap={2} hAlign="end" style={{ marginTop: 16 }}>
@@ -258,9 +258,9 @@ export default function Accounting() {
               onRetry={refetch}
             >
               <VStack gap={4}>
-            <div style={{ backgroundColor: 'var(--color-background-surface)', border: '1px solid var(--color-border)', borderRadius: 8, overflowX: 'auto', WebkitOverflowScrolling: 'touch' }}>
+            <div style={{ backgroundColor: 'var(--color-background-surface)', border: '1px solid var(--color-border-primary)', borderRadius: 8, overflowX: 'auto', WebkitOverflowScrolling: 'touch' }}>
               <table style={{ width: '100%', minWidth: 720, borderCollapse: 'collapse', textAlign: 'left', fontSize: '14px' }}>
-                <thead style={{ backgroundColor: 'var(--color-background-muted)', borderBottom: '1px solid var(--color-border)' }}>
+                <thead style={{ backgroundColor: 'var(--color-background-secondary)', borderBottom: '1px solid var(--color-border-primary)' }}>
                   <tr>
                     <th style={{ padding: '12px 16px', fontWeight: 600, color: 'var(--color-text-secondary)', width: 110, whiteSpace: 'nowrap' }}>Tanggal</th>
                     <th style={{ padding: '12px 16px', fontWeight: 600, color: 'var(--color-text-secondary)', minWidth: 260 }}>Akun / Keterangan</th>
@@ -278,7 +278,7 @@ export default function Accounting() {
 
                     return (
                       <React.Fragment key={entry.id}>
-                        <tr style={{ borderTop: '1px solid var(--color-border)', backgroundColor: 'var(--color-background-muted)' }}>
+                        <tr style={{ borderTop: '1px solid var(--color-border-primary)', backgroundColor: 'var(--color-background-secondary)' }}>
                           <td style={{ padding: '16px 16px 4px', verticalAlign: 'top', width: 110, whiteSpace: 'nowrap' }}>
                              <Text type="supporting" color="secondary" style={{ fontWeight: 500 }}>
                                {new Date(entry.transaction_date).toLocaleDateString('id-ID', {

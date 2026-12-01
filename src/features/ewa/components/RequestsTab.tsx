@@ -261,7 +261,7 @@ export function RequestsTab({
                 </>
               )}
               {r.status === 'REJECTED' && reason && (
-                <Text type="supporting" style={{ color: 'var(--color-text-error)', fontSize: 11, lineHeight: 1.2 }}>
+                <Text type="supporting" style={{ color: 'var(--color-text-critical)', fontSize: 11, lineHeight: 1.2 }}>
                   Alasan: {reason}
                 </Text>
               )}
@@ -473,7 +473,7 @@ export function RequestsTab({
           <Card
             style={{
               padding: '14px 18px',
-              backgroundColor: 'var(--color-background-secondary, rgba(0, 0, 0, 0.02))',
+              backgroundColor: 'var(--color-background-secondary)',
               border: '1px solid var(--color-border-primary)',
               borderRadius: 8,
             }}

@@ -59,14 +59,14 @@ export function ReportPrintableArea({
         backgroundColor: 'var(--color-background-primary)',
         border: '1px solid var(--color-border-primary)',
         borderRadius: '8px',
-        boxShadow: '0 4px 6px -1px rgba(0, 0, 0, 0.1)',
+        boxShadow: 'var(--shadow-md)',
       }}
     >
       <VStack gap={4}>
         {/* Document Header */}
         <div
           style={{
-            borderBottom: '3px double var(--color-border)',
+            borderBottom: '3px double var(--color-border-primary)',
             paddingBottom: '12px',
             textAlign: 'center',
             marginBottom: '12px',

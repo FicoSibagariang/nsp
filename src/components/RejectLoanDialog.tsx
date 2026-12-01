@@ -67,7 +67,7 @@ export function RejectLoanDialogContent({
           </HStack>
           <HStack justify="between" vAlign="center">
             <Text type="supporting" color="secondary">Nominal Pengajuan:</Text>
-            <Text type="body" weight="bold" style={{ color: 'var(--color-text-error)' }}>{formatRp(loan.amount)}</Text>
+            <Text type="body" weight="bold" style={{ color: 'var(--color-text-critical)' }}>{formatRp(loan.amount)}</Text>
           </HStack>
           <HStack justify="between" vAlign="center">
             <Text type="supporting" color="secondary">Tenor:</Text>
@@ -126,7 +126,7 @@ export function RejectLoanDialogContent({
             required
           />
           {error && (
-            <Text type="supporting" style={{ color: 'var(--color-text-error)',  fontSize: 12  }}>
+            <Text type="supporting" style={{ color: 'var(--color-text-critical)',  fontSize: 12  }}>
               {error}
             </Text>
           )}

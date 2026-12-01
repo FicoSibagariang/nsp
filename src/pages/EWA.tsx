@@ -317,8 +317,8 @@ export default function EWA() {
                 padding: 12,
                 backgroundColor:
                   actionMessage.type === 'success'
-                    ? 'var(--color-background-success-subtle, rgba(34, 197, 94, 0.1))'
-                    : 'var(--color-background-critical-subtle, rgba(239, 68, 68, 0.1))',
+                    ? 'var(--color-background-success-subtle)'
+                    : 'var(--color-background-critical-subtle)',
                 border: `1px solid ${actionMessage.type === 'success' ? 'var(--color-success-500)' : 'var(--color-critical-500)'}`,
               }}
             >

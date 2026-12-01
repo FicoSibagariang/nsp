@@ -149,7 +149,7 @@ export function EditMemberDialogContent({
               width="100%"
             />
             {localError ? (
-              <Text type="supporting" style={{ color: 'var(--color-text-error)' }}>
+              <Text type="supporting" style={{ color: 'var(--color-text-critical)' }}>
                 {localError}
               </Text>
             ) : null}

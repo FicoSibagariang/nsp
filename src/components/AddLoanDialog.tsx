@@ -157,7 +157,7 @@ export function AddLoanDialogContent({onClose, onAdd}: Props) {
                   hasEntriesOnFocus
                 />
                 {selectedMemberError ? (
-                  <Text type="supporting" style={{ color: 'var(--color-text-error)' }}>
+                  <Text type="supporting" style={{ color: 'var(--color-text-critical)' }}>
                     {selectedMemberError}
                   </Text>
                 ) : null}
@@ -177,7 +177,7 @@ export function AddLoanDialogContent({onClose, onAdd}: Props) {
                   placeholder="Contoh: 5.000.000"
                   description="Pemisah ribuan ditambahkan otomatis"
                 />
-                {errors.amount && <Text type="supporting" style={{ color: 'var(--color-text-error)' }}>{errors.amount.message}</Text>}
+                {errors.amount && <Text type="supporting" style={{ color: 'var(--color-text-critical)' }}>{errors.amount.message}</Text>}
               </VStack>
             )}
           />
@@ -193,7 +193,7 @@ export function AddLoanDialogContent({onClose, onAdd}: Props) {
                   onChange={(raw) => field.onChange(raw.replace(/\D/g, ''))}
                   placeholder="12"
                 />
-                {errors.tenor && <Text type="supporting" style={{ color: 'var(--color-text-error)' }}>{errors.tenor.message}</Text>}
+                {errors.tenor && <Text type="supporting" style={{ color: 'var(--color-text-critical)' }}>{errors.tenor.message}</Text>}
               </VStack>
             )}
           />
@@ -208,7 +208,7 @@ export function AddLoanDialogContent({onClose, onAdd}: Props) {
                   onChange={field.onChange}
                   placeholder="Contoh: Modal Usaha"
                 />
-                {errors.purpose && <Text type="supporting" style={{ color: 'var(--color-text-error)' }}>{errors.purpose.message}</Text>}
+                {errors.purpose && <Text type="supporting" style={{ color: 'var(--color-text-critical)' }}>{errors.purpose.message}</Text>}
               </VStack>
             )}
           />
@@ -225,7 +225,7 @@ export function AddLoanDialogContent({onClose, onAdd}: Props) {
                   max={todayIsoDate() as any}
                   isRequired
                 />
-                {errors.loanDate && <Text type="supporting" style={{ color: 'var(--color-text-error)' }}>{errors.loanDate.message}</Text>}
+                {errors.loanDate && <Text type="supporting" style={{ color: 'var(--color-text-critical)' }}>{errors.loanDate.message}</Text>}
               </VStack>
             )}
           />
@@ -235,9 +235,9 @@ export function AddLoanDialogContent({onClose, onAdd}: Props) {
           gap={2}
           style={{
             padding: 'var(--spacing-4)',
-            backgroundColor: 'var(--color-background-secondary, var(--color-background-body))',
+            backgroundColor: 'var(--color-background-secondary, var(--color-background-primary))',
             borderRadius: 'var(--radius-md, 8px)',
-            border: '1px solid var(--color-border-primary, var(--color-border))',
+            border: '1px solid var(--color-border-primary, var(--color-border-primary))',
             width: '100%',
           }}
         >
@@ -294,8 +294,8 @@ export function AddLoanDialogContent({onClose, onAdd}: Props) {
             bottom: 0,
             paddingTop: 'var(--spacing-3)',
             paddingBottom: 'var(--spacing-1)',
-            backgroundColor: 'var(--color-background-primary, var(--color-background-body))',
-            borderTop: '1px solid var(--color-border-primary, rgba(0,0,0,0.08))',
+            backgroundColor: 'var(--color-background-primary, var(--color-background-primary))',
+            borderTop: '1px solid var(--color-border-primary)',
             zIndex: 1,
           }}
         >

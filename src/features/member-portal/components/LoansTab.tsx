@@ -12,6 +12,7 @@ import { LoanAttachmentsModal } from './LoanAttachmentsModal';
 import { EarlySettlementRequestModal } from './EarlySettlementRequestModal';
 import type { PortalLoan, ScheduleRow, PaymentRow, MemberProfile } from '../types';
 import type { EarlySettlementQuote, EarlySettlementRequestRow } from '@shared/types';
+import { semanticColors } from '../../../design/tokens';
 
 interface LoansTabProps {
   loans: PortalLoan[];
@@ -133,7 +134,7 @@ function EarlySettlementSimulationCard({
           <Text type="supporting" color="secondary">Menghitung simulasi pelunasan...</Text>
         </HStack>
       ) : error ? (
-        <Text type="supporting" style={{ color: 'var(--color-text-error)' }}>
+        <Text type="supporting" style={{ color: 'var(--color-text-critical)' }}>
           {error}
         </Text>
       ) : quote ? (
@@ -148,8 +149,8 @@ function EarlySettlementSimulationCard({
           </HStack>
           {quote.lateFeeAmount > 0 && (
             <HStack justify="between" style={{ width: '100%' }}>
-              <Text type="supporting" style={{ color: 'var(--color-text-error)' }}>Denda Keterlambatan</Text>
-              <Text type="body" weight="semibold" style={{ color: 'var(--color-text-error)' }}>
+              <Text type="supporting" style={{ color: 'var(--color-text-critical)' }}>Denda Keterlambatan</Text>
+              <Text type="body" weight="semibold" style={{ color: 'var(--color-text-critical)' }}>
                 {formatRp(quote.lateFeeAmount)}
               </Text>
             </HStack>
@@ -166,17 +167,17 @@ function EarlySettlementSimulationCard({
             style={{
               padding: '8px 12px',
               borderRadius: '6px',
-              backgroundColor: 'rgba(34, 197, 94, 0.1)',
-              border: '1px solid rgba(34, 197, 94, 0.3)',
+              backgroundColor: semanticColors.bgSuccessSubtle,
+              border: `1px solid ${semanticColors.borderSuccess}`,
               display: 'flex',
               justifyContent: 'space-between',
               alignItems: 'center',
             }}
           >
-            <Text type="supporting" weight="bold" style={{ color: '#16a34a' }}>
+            <Text type="supporting" weight="bold" style={{ color: semanticColors.textSuccess }}>
               Hemat Bunga (Dihapuskan):
             </Text>
-            <Text type="body" weight="bold" style={{ color: '#16a34a' }}>
+            <Text type="body" weight="bold" style={{ color: semanticColors.textSuccess }}>
               - {formatRp(quote.waivedInterestAmount)}
             </Text>
           </div>
@@ -411,7 +412,7 @@ export const LoansTab: React.FC<LoansTabProps> = ({
             {i.status === 'Ditolak' && i.rejectionReason && (
               <Text
                 type="supporting"
-                style={{ color: 'var(--color-text-error)', fontSize: 11, wordBreak: 'break-word', maxWidth: 160 }}
+                style={{ color: 'var(--color-text-critical)', fontSize: 11, wordBreak: 'break-word', maxWidth: 160 }}
               >
                 Alasan: {i.rejectionReason}
               </Text>
@@ -522,13 +523,13 @@ export const LoansTab: React.FC<LoansTabProps> = ({
               style={{
                 padding: '12px 16px',
                 borderRadius: '8px',
-                backgroundColor: 'rgba(34, 197, 94, 0.08)',
-                border: '1px solid rgba(34, 197, 94, 0.3)',
+                backgroundColor: semanticColors.bgSuccessSubtle,
+                border: `1px solid ${semanticColors.borderSuccess}`,
               }}
             >
               <HStack justify="between" vAlign="center" wrap="wrap" gap={2}>
                 <VStack gap={1}>
-                  <Text type="body" weight="bold" style={{ color: '#16a34a' }}>
+                  <Text type="body" weight="bold" style={{ color: semanticColors.textSuccess }}>
                     Pinjaman Telah Dilunasi Dipercepat
                   </Text>
                   <Text type="supporting" color="secondary" size="sm">
@@ -547,7 +548,7 @@ export const LoansTab: React.FC<LoansTabProps> = ({
                     <Text type="supporting" size="sm" color="secondary">
                       Bunga Dihapuskan
                     </Text>
-                    <Text type="body" weight="semibold" style={{ color: '#16a34a' }}>
+                    <Text type="body" weight="semibold" style={{ color: semanticColors.textSuccess }}>
                       {formatRp(Number(selectedLoan.waivedInterestAmount))}
                     </Text>
                   </VStack>
