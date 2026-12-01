@@ -4,7 +4,9 @@ import { Heading, Text } from '@astryxdesign/core/Text';
 import { VStack, HStack } from '@astryxdesign/core/Stack';
 import { Button } from '@astryxdesign/core/Button';
 import { Selector } from '@astryxdesign/core/Selector';
+import { DateInput } from '@astryxdesign/core/DateInput';
 import { Spinner } from '@astryxdesign/core/Spinner';
+import { FormField } from '../../../components/common';
 import { useDemoMode } from '../../../contexts/DemoModeContextDef';
 import { maskName } from '../../../utils/privacyMask';
 import { formatRp } from '../../../utils/format';
@@ -19,18 +21,6 @@ interface DepositConfirmModalProps {
   initialSenderName?: string;
   onSuccess: () => void;
 }
-
-const inputStyle: React.CSSProperties = {
-  padding: '8px 12px',
-  border: '1px solid var(--color-border-primary)',
-  borderRadius: 'var(--radius-md, 6px)',
-  backgroundColor: 'var(--color-background-primary)',
-  color: 'var(--color-text-primary)',
-  fontFamily: 'inherit',
-  fontSize: '14px',
-  width: '100%',
-  boxSizing: 'border-box',
-};
 
 export const DepositConfirmModal: React.FC<DepositConfirmModalProps> = ({
   isOpen,
@@ -221,66 +211,45 @@ export const DepositConfirmModal: React.FC<DepositConfirmModalProps> = ({
             width="100%"
           />
 
-          <VStack gap={2}>
-            <Text type="supporting" weight="semibold">Nominal Setoran (Rp):</Text>
-            <input
-              type="text"
-              inputMode="numeric"
-              placeholder="Contoh: 100.000"
-              value={depositAmount}
-              onChange={(e) => {
-                const digits = e.target.value.replace(/\D/g, '');
-                setDepositAmount(digits ? Number(digits).toLocaleString('id-ID') : '');
-              }}
-              style={{ ...inputStyle, fontSize: 16, fontWeight: 600 }}
-              required
-            />
-          </VStack>
+          <FormField
+            label="Nominal Setoran (Rp)"
+            required
+            placeholder="Contoh: 100.000"
+            value={depositAmount}
+            onChange={(val) => {
+              const digits = val.replace(/\D/g, '');
+              setDepositAmount(digits ? Number(digits).toLocaleString('id-ID') : '');
+            }}
+          />
 
-          <VStack gap={2}>
-            <Text type="supporting" weight="semibold">Tanggal Transfer:</Text>
-            <input
-              type="date"
-              value={depositTransferDate}
-              max={new Date().toISOString().slice(0, 10)}
-              onChange={(e) => setDepositTransferDate(e.target.value)}
-              style={inputStyle}
-              required
-            />
-          </VStack>
+          <DateInput
+            label="Tanggal Transfer"
+            value={depositTransferDate as any}
+            max={new Date().toISOString().slice(0, 10) as any}
+            onChange={(val) => setDepositTransferDate(val ?? new Date().toISOString().slice(0, 10))}
+            isRequired
+          />
 
-          <VStack gap={2}>
-            <Text type="supporting" weight="semibold">Bank Pengirim (Opsional):</Text>
-            <input
-              type="text"
-              placeholder="Contoh: Bank Mandiri / BCA / BRI"
-              value={depositSenderBank}
-              onChange={(e) => setDepositSenderBank(e.target.value)}
-              style={inputStyle}
-            />
-          </VStack>
+          <FormField
+            label="Bank Pengirim (Opsional)"
+            placeholder="Contoh: Bank Mandiri / BCA / BRI"
+            value={depositSenderBank}
+            onChange={setDepositSenderBank}
+          />
 
-          <VStack gap={2}>
-            <Text type="supporting" weight="semibold">Nomor Rekening Pengirim (Opsional):</Text>
-            <input
-              type="text"
-              placeholder="Contoh: 1234567890"
-              value={depositSenderAccount}
-              onChange={(e) => setDepositSenderAccount(e.target.value)}
-              style={inputStyle}
-            />
-          </VStack>
+          <FormField
+            label="Nomor Rekening Pengirim (Opsional)"
+            placeholder="Contoh: 1234567890"
+            value={depositSenderAccount}
+            onChange={setDepositSenderAccount}
+          />
 
-          <VStack gap={2}>
-            <Text type="supporting" weight="semibold">Nama Pemilik Rekening Pengirim (Opsional):</Text>
-            <input
-              type="text"
-              placeholder="Nama pengirim sesuai rekening"
-              value={depositSenderName}
-              onChange={(e) => setDepositSenderName(e.target.value)}
-              style={inputStyle}
-            />
-          </VStack>
+          <FormField
+            label="Nama Pemilik Rekening Pengirim (Opsional)"
+            placeholder="Nama pengirim sesuai rekening"
+            value={depositSenderName}
+            onChange={setDepositSenderName}
+          />
         </Grid>
 
         {/* Bukti Transfer (Opsional) */}
@@ -325,16 +294,12 @@ export const DepositConfirmModal: React.FC<DepositConfirmModalProps> = ({
           </Text>
         </VStack>
 
-        <VStack gap={2}>
-          <Text type="supporting">Catatan Tambahan (Opsional):</Text>
-          <input
-            type="text"
-            placeholder="Contoh: Setoran simpanan wajib bulan September 2026"
-            value={depositNotes}
-            onChange={(e) => setDepositNotes(e.target.value)}
-            style={inputStyle}
-          />
-        </VStack>
+        <FormField
+          label="Catatan Tambahan (Opsional)"
+          placeholder="Contoh: Setoran simpanan wajib bulan September 2026"
+          value={depositNotes}
+          onChange={setDepositNotes}
+        />
 
         <HStack justify="end" gap={2}>
           <Button

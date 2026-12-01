@@ -12,6 +12,12 @@ export type { AppDialogProps, AppDialogLayer } from './AppDialog';
 export { FormField } from './FormField';
 export type { FormFieldProps } from './FormField';
 
+export { SelectField } from './SelectField';
+export type { SelectFieldProps } from './SelectField';
+
+export { TextareaField } from './TextareaField';
+export type { TextareaFieldProps } from './TextareaField';
+
 export { FormFieldError } from './FormFieldError';
 export type { FormFieldErrorProps } from './FormFieldError';
 
