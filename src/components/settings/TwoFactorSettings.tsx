@@ -4,6 +4,7 @@ import { VStack, HStack } from '@astryxdesign/core/Layout';
 import { Text, Heading } from '@astryxdesign/core/Text';
 import { Button } from '@astryxdesign/core/Button';
 import { TextInput } from '@astryxdesign/core/TextInput';
+import { AppDialog } from '../common';
 
 interface TwoFactorSettingsProps {
   twoFactorEnabled: boolean;
@@ -92,21 +93,7 @@ export function TwoFactorSettings({
 
       {/* Enable 2FA Modal */}
       {showEnableModal && (step === 'setup' || step === 'verify') && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label="Pengaturan Autentikasi Dua Faktor"
-          style={{
-            position: 'fixed',
-            inset: 0,
-            backgroundColor: 'var(--color-overlay-backdrop)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            zIndex: 1000,
-            padding: '16px',
-          }}
-        >
+        <AppDialog onClose={onCloseModal} ariaLabel="Pengaturan Autentikasi Dua Faktor">
           <div
             style={{
               backgroundColor: 'var(--color-background-primary)',
@@ -229,7 +216,7 @@ export function TwoFactorSettings({
               <Button label="Batal" variant="ghost" size="sm" onClick={onCloseModal} />
             </div>
           </div>
-        </div>
+        </AppDialog>
       )}
     </VStack>
   );

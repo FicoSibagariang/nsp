@@ -9,7 +9,7 @@ import { apiFetch } from '../../../config';
 import { formatAmountInput, parseAmountInput } from '../../../utils/format';
 import { maskName, maskNip, maskEmail } from '../../../utils/privacyMask';
 import type { CompanyEmployee } from '../types';
-import { semanticColors } from '../../../design/tokens';
+import { AppDialog } from '../../../components/common';
 
 interface PromoteEmployeeModalProps {
   isOpen: boolean;
@@ -114,21 +114,7 @@ export function PromoteEmployeeModal({
   };
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-label="Promosikan Karyawan menjadi Anggota Koperasi"
-      style={{
-        position: 'fixed',
-        inset: 0,
-        backgroundColor: semanticColors.overlayBackdrop,
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        zIndex: 1000,
-        padding: '16px',
-      }}
-    >
+    <AppDialog onClose={onClose} ariaLabel="Promosikan Karyawan menjadi Anggota Koperasi">
       <Card style={{ width: 580, maxWidth: '95%', maxHeight: '90vh', overflowY: 'auto', padding: 24 }}>
         <form onSubmit={handleConfirm}>
           <VStack gap={4}>
@@ -273,6 +259,6 @@ export function PromoteEmployeeModal({
           </VStack>
         </form>
       </Card>
-    </div>
+    </AppDialog>
   );
 }

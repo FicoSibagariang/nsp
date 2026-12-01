@@ -3,8 +3,11 @@
  * Import from this barrel file for cleaner imports.
  *
  * @example
- * import { FormField, StatusBadge } from '../components/common';
+ * import { AppDialog, FormField, StatusBadge } from '../components/common';
  */
+
+export { AppDialog } from './AppDialog';
+export type { AppDialogProps, AppDialogLayer } from './AppDialog';
 
 export { FormField } from './FormField';
 export type { FormFieldProps } from './FormField';

@@ -5,6 +5,7 @@ import { Card } from '@astryxdesign/core/Card';
 import { Button } from '@astryxdesign/core/Button';
 import { apiFetch } from '../../../config';
 import type { EwaFeeTier } from '../types';
+import { AppDialog } from '../../../components/common';
 
 interface FeeTierModalProps {
   isOpen: boolean;
@@ -107,21 +108,7 @@ export function FeeTierModal({
   };
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-label="Atur Rentang Biaya Admin EWA"
-      style={{
-        position: 'fixed',
-        inset: 0,
-        backgroundColor: 'var(--color-overlay-backdrop)',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        zIndex: 1000,
-        padding: '16px',
-      }}
-    >
+    <AppDialog onClose={onClose} ariaLabel="Atur Rentang Biaya Admin EWA">
       <Card style={{ width: 500, padding: 24, maxWidth: '90%' }}>
         <form onSubmit={handleSaveTierSubmit}>
           <VStack gap={4}>
@@ -266,6 +253,6 @@ export function FeeTierModal({
           </VStack>
         </form>
       </Card>
-    </div>
+    </AppDialog>
   );
 }

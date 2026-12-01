@@ -15,6 +15,7 @@ import { IconButton } from '@astryxdesign/core/IconButton';
 import { Icon } from '@astryxdesign/core/Icon';
 import { Text, Heading } from '@astryxdesign/core/Text';
 import { HStack, VStack } from '@astryxdesign/core/Layout';
+import { AppDialog } from '../common';
 
 export interface FeedbackItem {
   id: string;
@@ -517,20 +518,12 @@ export const FeedbackSettings: React.FC<FeedbackSettingsProps> = ({ hideHeader =
 
       {/* Detail and Status Update Modal */}
       {selectedItem && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          style={{
-            position: 'fixed',
-            inset: 0,
-            zIndex: 9999,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            padding: '16px',
-            backgroundColor: 'var(--color-overlay-backdrop)',
-            backdropFilter: 'blur(3px)',
-          }}
+        <AppDialog
+          onClose={() => setSelectedItem(null)}
+          closeOnEscape={!previewImage}
+          ariaLabel="Detail dan Pembaruan Status Feedback"
+          layer="elevated"
+          blurBackdrop
         >
           <div
             style={{
@@ -775,26 +768,15 @@ export const FeedbackSettings: React.FC<FeedbackSettingsProps> = ({ hideHeader =
               />
             </div>
           </div>
-        </div>
+        </AppDialog>
       )}
 
       {/* Lightbox for Fullscreen Image Preview */}
       {previewImage && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          onClick={() => setPreviewImage(null)}
-          style={{
-            position: 'fixed',
-            inset: 0,
-            zIndex: 10000,
-            backgroundColor: 'var(--color-overlay-scrim)',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            padding: '24px',
-            cursor: 'zoom-out',
-          }}
+        <AppDialog
+          variant="lightbox"
+          onClose={() => setPreviewImage(null)}
+          ariaLabel="Pratinjau Gambar Lampiran"
         >
           <div
             onClick={(e) => e.stopPropagation()}
@@ -840,7 +822,7 @@ export const FeedbackSettings: React.FC<FeedbackSettingsProps> = ({ hideHeader =
               }}
             />
           </div>
-        </div>
+        </AppDialog>
       )}
     </div>
   );

@@ -11,6 +11,7 @@ import { XMarkIcon } from '@heroicons/react/24/outline';
 import { useApiQuery } from '../../../hooks/useApiQuery';
 import { apiFetch } from '../../../config';
 import type { LetterCategory } from '../types';
+import { AppDialog } from '../../../components/common';
 
 interface CreateLetterDialogProps {
   isOpen: boolean;
@@ -147,18 +148,7 @@ export function CreateLetterDialog({
   };
 
   return (
-    <div
-      style={{
-        position: 'fixed',
-        inset: 0,
-        backgroundColor: 'var(--color-overlay-backdrop)',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        zIndex: 1000,
-        padding: '16px',
-      }}
-    >
+    <AppDialog onClose={onClose} ariaLabel="Buat Surat Baru">
       <div
         style={{
           backgroundColor: 'var(--color-background-primary)',
@@ -393,6 +383,6 @@ export function CreateLetterDialog({
           </VStack>
         </form>
       </div>
-    </div>
+    </AppDialog>
   );
 }

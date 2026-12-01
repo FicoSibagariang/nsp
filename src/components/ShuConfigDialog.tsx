@@ -11,6 +11,7 @@ import { Grid } from '@astryxdesign/core/Grid';
 import { CheckboxInput } from '@astryxdesign/core/CheckboxInput';
 import { api } from '../services/api';
 import type { ShuConfig } from '@shared/types';
+import { AppDialog } from './common';
 
 interface ShuConfigDialogProps {
   currentConfig?: ShuConfig | null;
@@ -106,21 +107,7 @@ export function ShuConfigDialog({ currentConfig, onClose, onSuccess }: ShuConfig
   };
 
   return (
-    <div
-      role="dialog"
-      aria-modal="true"
-      aria-label="Atur Alokasi SHU"
-      style={{
-        position: 'fixed',
-        inset: 0,
-        backgroundColor: 'var(--color-overlay-backdrop)',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        zIndex: 1000,
-        padding: '16px',
-      }}
-    >
+    <AppDialog onClose={onClose} ariaLabel="Atur Alokasi SHU">
       <Card style={{ width: 560, padding: 24, maxWidth: '92%', maxHeight: '90vh', overflowY: 'auto' }}>
         <form onSubmit={handleSave}>
           <VStack gap={5}>
@@ -262,6 +249,6 @@ export function ShuConfigDialog({ currentConfig, onClose, onSuccess }: ShuConfig
           </VStack>
         </form>
       </Card>
-    </div>
+    </AppDialog>
   );
 }

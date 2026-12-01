@@ -24,6 +24,7 @@ import {
 } from '../utils/exportUtils';
 import { useDemoMode } from '../contexts/DemoModeContextDef';
 import { maskName, maskNip } from '../utils/privacyMask';
+import { AppDialog } from './common';
 
 interface DeductionItem {
   employeeId: string;
@@ -404,17 +405,13 @@ export function LoanPayrollDeductionDialogContent({ onClose }: Props) {
 
     {/* Confirmation Modal */}
     {isConfirmOpen && (
-      <div
-        style={{
-          position: 'fixed',
-          inset: 0,
-          zIndex: 9999,
-          backgroundColor: 'var(--color-overlay-backdrop)',
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          padding: 16,
+      <AppDialog
+        isOpen={isConfirmOpen}
+        onClose={() => {
+          if (!isSettling) setIsConfirmOpen(false);
         }}
+        ariaLabel="Konfirmasi Pelunasan Potong Gaji"
+        layer="elevated"
       >
         <Card
           style={{
@@ -515,7 +512,7 @@ export function LoanPayrollDeductionDialogContent({ onClose }: Props) {
             </HStack>
           </VStack>
         </Card>
-      </div>
+      </AppDialog>
     )}
   </div>
 );
