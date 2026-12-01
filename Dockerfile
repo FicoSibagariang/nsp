@@ -1,9 +1,9 @@
-FROM oven/bun:1.0.35 AS base
+FROM oven/bun:1.2 AS base
 WORKDIR /app
 
 # Install dependencies
 FROM base AS install
-COPY package.json bun.lockb ./
+COPY package.json bun.lock ./
 RUN bun install --frozen-lockfile
 
 # Build frontend
