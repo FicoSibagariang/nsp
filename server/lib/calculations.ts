@@ -466,10 +466,12 @@ export function calculateEarlySettlementQuote(
   options: {
     penaltyPercent?: number;
     dendaPercent?: number;
+    waiveCurrentInterest?: boolean;
   } = {}
 ): EarlySettlementQuote {
   const penaltyPercent = Math.max(0, Number(options.penaltyPercent) || 0);
   const dendaPercent = Math.max(0, Number(options.dendaPercent) || 0);
+  const waiveCurrentInterest = Boolean(options.waiveCurrentInterest);
   const toIsoDateString = (d: unknown): string => {
     if (d instanceof Date) return d.toISOString().slice(0, 10);
     return String(d || '').slice(0, 10);
@@ -557,7 +559,12 @@ export function calculateEarlySettlementQuote(
       } else if (unpaidIdx === currentIndex) {
         classification = "current";
         currentInstallmentNo = r.schedule.installmentNo;
-        payableInterest = r.remainingInterest;
+        if (waiveCurrentInterest) {
+          payableInterest = 0;
+          waivedInterest = r.remainingInterest;
+        } else {
+          payableInterest = r.remainingInterest;
+        }
       } else {
         classification = "future";
         futureCount++;

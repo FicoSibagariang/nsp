@@ -95,6 +95,45 @@ describe("VerifyEarlySettlementRequestDialog Components", () => {
     const payload = (onConfirm.mock.calls as any)[0][0];
     expect(payload.paymentTargetAccountId).toBe("acc-mandiri");
     expect(payload.paymentDate).toBe("2026-11-05");
+    expect(payload.waiveCurrentInterest).toBe(false);
+  });
+
+  it("ApproveEarlySettlementRequestDialogContent toggles waiveCurrentInterest and submits flag with notes (Issue #371)", async () => {
+    const onClose = mock(() => {});
+    const onConfirm = mock(async () => {});
+
+    render(
+      <ApproveEarlySettlementRequestDialogContent
+        request={sampleRequest}
+        onClose={onClose}
+        onConfirm={onConfirm}
+      />
+    );
+
+    const checkbox = screen.getByRole("checkbox", {
+      name: /Bebaskan bunga periode berjalan/i,
+    });
+    fireEvent.click(checkbox);
+
+    const notesInput = screen.getByLabelText(/Catatan Admin/i) as HTMLInputElement;
+    fireEvent.change(notesInput, { target: { value: "Toleransi telat 1 hari" } });
+
+    await waitFor(() => {
+      const queriedUrls = (apiQuerySpy.mock.calls as any[]).map((c) => c[0]);
+      expect(
+        queriedUrls.some((u: string) => u.includes("/early-settlement-quote") && u.includes("waiveCurrentInterest=true"))
+      ).toBe(true);
+    });
+
+    const submitBtn = screen.getByRole("button", { name: "Setujui & Bukukan" });
+    fireEvent.click(submitBtn);
+
+    await waitFor(() => {
+      expect(onConfirm).toHaveBeenCalledTimes(1);
+    });
+    const payload = (onConfirm.mock.calls as any)[0][0];
+    expect(payload.waiveCurrentInterest).toBe(true);
+    expect(payload.notes).toBe("Toleransi telat 1 hari");
   });
 
   it("RejectEarlySettlementRequestDialogContent requires reason and submits", async () => {

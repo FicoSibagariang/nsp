@@ -7,6 +7,7 @@ import { Button } from '@astryxdesign/core/Button';
 import { DateInput } from '@astryxdesign/core/DateInput';
 import { TextInput } from '@astryxdesign/core/TextInput';
 import { Selector } from '@astryxdesign/core/Selector';
+import { CheckboxInput } from '@astryxdesign/core/CheckboxInput';
 import { Spinner } from '@astryxdesign/core/Spinner';
 import { Center } from '@astryxdesign/core/Center';
 import { useToast } from '@astryxdesign/core/Toast';
@@ -36,6 +37,7 @@ export function EarlySettlementDialog({
   const [method, setMethod] = useState<'Transfer Bank' | 'Tunai' | 'Potong Gaji'>('Transfer Bank');
   const [selectedAccountId, setSelectedAccountId] = useState<string>('');
   const [notes, setNotes] = useState('');
+  const [waiveCurrentInterest, setWaiveCurrentInterest] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   // Fetch accounts for Kas/Bank
@@ -54,14 +56,14 @@ export function EarlySettlementDialog({
     }
   }, [paymentSources, selectedAccountId]);
 
+  const quoteUrl = `/api/v1/loans/${loanId}/early-settlement-quote?date=${encodeURIComponent(settlementDate)}${waiveCurrentInterest ? '&waiveCurrentInterest=true' : ''}`;
+
   // Fetch early settlement quote for chosen settlement date
   const {
     data: quoteRes,
     isLoading: isLoadingQuote,
     error: quoteError,
-  } = useApiQuery<{ success: boolean; data: EarlySettlementQuote }>(
-    `/api/v1/loans/${loanId}/early-settlement-quote?date=${settlementDate}`
-  );
+  } = useApiQuery<{ success: boolean; data: EarlySettlementQuote }>(quoteUrl);
 
   const quote = quoteRes?.data;
 
@@ -70,10 +72,13 @@ export function EarlySettlementDialog({
     setIsSubmitting(true);
     try {
       await api.post(`/api/v1/loans/${loanId}/early-settlement`, {
+        paymentDate: settlementDate,
         settlementDate,
         method,
+        paymentSourceAccountId: selectedAccountId || undefined,
         accountId: selectedAccountId || undefined,
         notes: notes.trim() || undefined,
+        waiveCurrentInterest,
       });
       toast({ body: 'Pelunasan pinjaman dipercepat berhasil diproses', type: 'info' });
       onSuccess();
@@ -141,6 +146,14 @@ export function EarlySettlementDialog({
           placeholder="Contoh: Pelunasan dipercepat via transfer Mandiri"
           value={notes}
           onChange={(val) => setNotes(val)}
+        />
+
+        <CheckboxInput
+          label="Bebaskan bunga periode berjalan (kebijakan/toleransi pengurus)"
+          description="Bila dicentang, bunga angsuran periode berjalan ikut dihapuskan (berguna jika pelunasan masuk 1–2 hari setelah akhir bulan). Angsuran menunggak tetap ditagih."
+          value={waiveCurrentInterest}
+          onChange={setWaiveCurrentInterest}
+          isDisabled={isSubmitting}
         />
       </VStack>
 
@@ -215,7 +228,9 @@ export function EarlySettlementDialog({
                   Hemat Bunga Sisa Tenor
                 </Text>
                 <Text type="supporting" size="sm" style={{ color: semanticColors.successStrong }}>
-                  {quote.futureInstallmentsCount} angsuran masa depan dihapuskan bunganya
+                  {waiveCurrentInterest
+                    ? `${quote.futureInstallmentsCount} angsuran masa depan & periode berjalan dihapuskan bunganya`
+                    : `${quote.futureInstallmentsCount} angsuran masa depan dihapuskan bunganya`}
                 </Text>
               </VStack>
               <Text type="body" weight="bold" style={{ color: semanticColors.textSuccess }}>

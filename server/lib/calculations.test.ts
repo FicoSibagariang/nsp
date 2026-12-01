@@ -364,6 +364,37 @@ describe("Pure Calculation Logic (Database-Independent)", () => {
       expect(quote.waivedInterestAmount).toBe(100_000);
       expect(quote.totalPayoffAmount).toBe(2_050_000);
     });
+
+    test("waives active current period interest when waiveCurrentInterest is true (Issue #371)", () => {
+      const quote = calculateEarlySettlementQuote(mockSchedules, "2026-11-05", {
+        penaltyPercent: 0,
+        dendaPercent: 0.5,
+        waiveCurrentInterest: true,
+      });
+
+      expect(quote.remainingPrincipal).toBe(3_000_000);
+      expect(quote.payableInterest).toBe(0);
+      expect(quote.waivedInterestAmount).toBe(300_000); // Installment 1 (current) + 2 & 3 (future)
+      expect(quote.totalPayoffAmount).toBe(3_000_000);
+      expect(quote.currentInstallmentNo).toBe(1);
+      expect(quote.details[0].classification).toBe("current");
+      expect(quote.details[0].payableInterest).toBe(0);
+      expect(quote.details[0].waivedInterest).toBe(100_000);
+    });
+
+    test("waiveCurrentInterest only waives active current period and still charges overdue interest and late fee", () => {
+      const quote = calculateEarlySettlementQuote(mockSchedules, "2026-11-20", {
+        penaltyPercent: 0,
+        dendaPercent: 0.5,
+        waiveCurrentInterest: true,
+      });
+
+      // Installment 1 is overdue (100k interest + 5k late fee), installment 2 (current) & 3 (future) waived
+      expect(quote.payableInterest).toBe(100_000);
+      expect(quote.waivedInterestAmount).toBe(200_000);
+      expect(quote.lateFeeAmount).toBe(5_000);
+      expect(quote.totalPayoffAmount).toBe(3_105_000);
+    });
   });
 
   describe("Schedule Remaining Split (Interest-First)", () => {
