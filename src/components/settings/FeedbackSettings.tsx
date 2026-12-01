@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import {
   ArrowPathIcon,
-  MagnifyingGlassIcon,
   ArrowsPointingOutIcon,
   TrashIcon,
   XMarkIcon,
@@ -14,8 +13,10 @@ import { Button } from '@astryxdesign/core/Button';
 import { IconButton } from '@astryxdesign/core/IconButton';
 import { Icon } from '@astryxdesign/core/Icon';
 import { Text, Heading } from '@astryxdesign/core/Text';
+import { TextInput } from '@astryxdesign/core/TextInput';
+import { Selector } from '@astryxdesign/core/Selector';
 import { HStack, VStack } from '@astryxdesign/core/Layout';
-import { AppDialog } from '../common';
+import { AppDialog, FormLabel, SelectField, TextareaField } from '../common';
 
 export interface FeedbackItem {
   id: string;
@@ -254,86 +255,57 @@ export const FeedbackSettings: React.FC<FeedbackSettingsProps> = ({ hideHeader =
       )}
 
       {/* Filters & Actions Bar */}
-      <div
+      <HStack
+        gap={3}
+        vAlign="end"
+        wrap="wrap"
         style={{
-          display: 'flex',
-          flexWrap: 'wrap',
-          alignItems: 'center',
-          gap: '10px',
           padding: '12px 16px',
           borderRadius: '12px',
           backgroundColor: 'var(--color-background-secondary)',
           border: '1px solid var(--color-border-primary)',
         }}
       >
-        <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-          <label style={{ fontSize: '0.8rem', fontWeight: 600 }}>Tipe:</label>
-          <select
+        <div style={{ minWidth: '170px' }}>
+          <Selector
+            label="Tipe"
+            size="sm"
             value={typeFilter}
-            onChange={(e) => setTypeFilter(e.target.value)}
-            style={{
-              padding: '6px 10px',
-              borderRadius: '6px',
-              border: '1px solid var(--color-border-primary)',
-              backgroundColor: 'var(--color-background-primary)',
-              color: 'var(--color-text-primary)',
-              fontSize: '0.85rem',
-            }}
-          >
-            <option value="all">Semua Tipe</option>
-            <option value="bug">Bug / Kendala</option>
-            <option value="feature">Usulan Fitur</option>
-            <option value="general">Masukan Umum</option>
-          </select>
-        </div>
-
-        <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-          <label style={{ fontSize: '0.8rem', fontWeight: 600 }}>Status:</label>
-          <select
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
-            style={{
-              padding: '6px 10px',
-              borderRadius: '6px',
-              border: '1px solid var(--color-border-primary)',
-              backgroundColor: 'var(--color-background-primary)',
-              color: 'var(--color-text-primary)',
-              fontSize: '0.85rem',
-            }}
-          >
-            <option value="all">Semua Status</option>
-            <option value="open">Baru (Open)</option>
-            <option value="in_review">Ditinjau</option>
-            <option value="resolved">Selesai</option>
-            <option value="closed">Ditutup</option>
-          </select>
-        </div>
-
-        <div style={{ flex: 1, minWidth: '180px', display: 'flex', alignItems: 'center', position: 'relative' }}>
-          <MagnifyingGlassIcon
-            style={{
-              position: 'absolute',
-              left: '10px',
-              width: '16px',
-              height: '16px',
-              color: 'var(--color-text-secondary)',
-            }}
+            onChange={setTypeFilter}
+            options={[
+              { value: 'all', label: 'Semua Tipe' },
+              { value: 'bug', label: 'Bug / Kendala' },
+              { value: 'feature', label: 'Usulan Fitur' },
+              { value: 'general', label: 'Masukan Umum' },
+            ]}
           />
-          <input
-            type="text"
+        </div>
+
+        <div style={{ minWidth: '170px' }}>
+          <Selector
+            label="Status"
+            size="sm"
+            value={statusFilter}
+            onChange={setStatusFilter}
+            options={[
+              { value: 'all', label: 'Semua Status' },
+              { value: 'open', label: 'Baru (Open)' },
+              { value: 'in_review', label: 'Ditinjau' },
+              { value: 'resolved', label: 'Selesai' },
+              { value: 'closed', label: 'Ditutup' },
+            ]}
+          />
+        </div>
+
+        <div style={{ flex: 1, minWidth: '200px' }}>
+          <TextInput
+            label="Cari masukan"
+            isLabelHidden
+            size="sm"
             placeholder="Cari judul, deskripsi, pelapor..."
             value={searchQuery}
-            onChange={(e) => setSearchQuery(e.target.value)}
-            style={{
-              width: '100%',
-              padding: '6px 10px 6px 32px',
-              borderRadius: '6px',
-              border: '1px solid var(--color-border-primary)',
-              backgroundColor: 'var(--color-background-primary)',
-              color: 'var(--color-text-primary)',
-              fontSize: '0.85rem',
-              boxSizing: 'border-box',
-            }}
+            onChange={setSearchQuery}
+            hasClear
           />
         </div>
 
@@ -354,7 +326,7 @@ export const FeedbackSettings: React.FC<FeedbackSettingsProps> = ({ hideHeader =
             <span>Segarkan</span>
           </HStack>
         </Button>
-      </div>
+      </HStack>
 
       {/* Feedbacks List Table */}
       <div
@@ -603,10 +575,8 @@ export const FeedbackSettings: React.FC<FeedbackSettingsProps> = ({ hideHeader =
               </div>
 
               {/* Description */}
-              <div>
-                <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, marginBottom: '6px' }}>
-                  Deskripsi Lengkap
-                </label>
+              <VStack gap={1}>
+                <FormLabel>Deskripsi Lengkap</FormLabel>
                 <div
                   style={{
                     padding: '12px',
@@ -620,31 +590,21 @@ export const FeedbackSettings: React.FC<FeedbackSettingsProps> = ({ hideHeader =
                 >
                   {selectedItem.description}
                 </div>
-              </div>
+              </VStack>
 
               {/* Screenshot Preview */}
               {selectedItem.screenshot_url && (
-                <div>
-                  <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '6px' }}>
-                    <label style={{ fontSize: '0.85rem', fontWeight: 600 }}>Tangkapan Layar</label>
-                    <button
-                      type="button"
+                <VStack gap={1}>
+                  <HStack hAlign="between" vAlign="center" style={{ width: '100%' }}>
+                    <FormLabel>Tangkapan Layar</FormLabel>
+                    <Button
+                      label="Perbesar Layar Penuh"
+                      icon={<Icon icon={ArrowsPointingOutIcon} size="sm" />}
+                      variant="ghost"
+                      size="sm"
                       onClick={() => setPreviewImage(selectedItem.screenshot_url)}
-                      style={{
-                        background: 'none',
-                        border: 'none',
-                        color: 'var(--color-primary-500)',
-                        fontSize: '0.8rem',
-                        cursor: 'pointer',
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: '4px',
-                      }}
-                    >
-                      <ArrowsPointingOutIcon style={{ width: '14px', height: '14px' }} />
-                      <span>Perbesar Layar Penuh</span>
-                    </button>
-                  </div>
+                    />
+                  </HStack>
                   <div
                     onClick={() => setPreviewImage(selectedItem.screenshot_url)}
                     style={{
@@ -668,7 +628,7 @@ export const FeedbackSettings: React.FC<FeedbackSettingsProps> = ({ hideHeader =
                       }}
                     />
                   </div>
-                </div>
+                </VStack>
               )}
 
               {/* Technical Environment Info */}
@@ -687,61 +647,33 @@ export const FeedbackSettings: React.FC<FeedbackSettingsProps> = ({ hideHeader =
               </div>
 
               {/* Status and Admin Notes Form */}
-              <div
+              <VStack
+                gap={3}
                 style={{
                   borderTop: '1px solid var(--color-border-primary)',
                   paddingTop: '14px',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  gap: '12px',
                 }}
               >
-                <div style={{ display: 'grid', gridTemplateColumns: '140px 1fr', gap: '10px', alignItems: 'center' }}>
-                  <label style={{ fontSize: '0.85rem', fontWeight: 600 }}>Ubah Status:</label>
-                  <select
-                    value={editStatus}
-                    onChange={(e) => setEditStatus(e.target.value)}
-                    style={{
-                      padding: '8px 12px',
-                      borderRadius: '8px',
-                      border: '1px solid var(--color-border-primary)',
-                      backgroundColor: 'var(--color-background-primary)',
-                      color: 'var(--color-text-primary)',
-                      fontSize: '0.85rem',
-                      fontWeight: 500,
-                    }}
-                  >
-                    <option value="open">Baru (Open)</option>
-                    <option value="in_review">Sedang Ditinjau (In Review)</option>
-                    <option value="resolved">Selesai (Resolved)</option>
-                    <option value="closed">Ditutup (Closed)</option>
-                  </select>
-                </div>
+                <SelectField
+                  label="Ubah Status"
+                  value={editStatus}
+                  onChange={setEditStatus}
+                  options={[
+                    { value: 'open', label: 'Baru (Open)' },
+                    { value: 'in_review', label: 'Sedang Ditinjau (In Review)' },
+                    { value: 'resolved', label: 'Selesai (Resolved)' },
+                    { value: 'closed', label: 'Ditutup (Closed)' },
+                  ]}
+                />
 
-                <div>
-                  <label style={{ display: 'block', fontSize: '0.85rem', fontWeight: 600, marginBottom: '6px' }}>
-                    Catatan Admin / Tindak Lanjut:
-                  </label>
-                  <textarea
-                    rows={3}
-                    placeholder="Tuliskan catatan perbaikan, rilis terkait, atau verifikasi..."
-                    value={adminNotes}
-                    onChange={(e) => setAdminNotes(e.target.value)}
-                    style={{
-                      width: '100%',
-                      padding: '8px 12px',
-                      borderRadius: '8px',
-                      border: '1px solid var(--color-border-primary)',
-                      backgroundColor: 'var(--color-background-primary)',
-                      color: 'var(--color-text-primary)',
-                      fontSize: '0.85rem',
-                      fontFamily: 'inherit',
-                      resize: 'vertical',
-                      boxSizing: 'border-box',
-                    }}
-                  />
-                </div>
-              </div>
+                <TextareaField
+                  label="Catatan Admin / Tindak Lanjut"
+                  rows={3}
+                  placeholder="Tuliskan catatan perbaikan, rilis terkait, atau verifikasi..."
+                  value={adminNotes}
+                  onChange={setAdminNotes}
+                />
+              </VStack>
             </div>
 
             {/* Footer Actions */}
@@ -790,27 +722,15 @@ export const FeedbackSettings: React.FC<FeedbackSettingsProps> = ({ hideHeader =
               backgroundColor: 'var(--color-surface-media)',
             }}
           >
-            <button
-              type="button"
-              onClick={() => setPreviewImage(null)}
-              style={{
-                position: 'absolute',
-                top: '12px',
-                right: '12px',
-                backgroundColor: 'var(--color-overlay-surface)',
-                color: 'var(--color-text-inverse)',
-                border: 'none',
-                borderRadius: '50%',
-                width: '32px',
-                height: '32px',
-                cursor: 'pointer',
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-              }}
-            >
-              <XMarkIcon style={{ width: '20px', height: '20px' }} />
-            </button>
+            <div style={{ position: 'absolute', top: '12px', right: '12px', zIndex: 2 }}>
+              <IconButton
+                icon={<Icon icon={XMarkIcon} />}
+                label="Tutup pratinjau"
+                variant="secondary"
+                size="sm"
+                onClick={() => setPreviewImage(null)}
+              />
+            </div>
             <img
               src={previewImage}
               alt="Pratinjau Layar Penuh"

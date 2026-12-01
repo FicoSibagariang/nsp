@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { VStack, HStack } from '@astryxdesign/core/Layout';
 import { Heading, Text } from '@astryxdesign/core/Text';
 import { Button } from '@astryxdesign/core/Button';
+import { TextareaField } from './common';
 import { formatRp } from '../utils/format';
 import type { LoanRow } from '@shared/types';
 import { useDemoMode } from '../contexts/DemoModeContextDef';
@@ -82,10 +83,6 @@ export function RejectLoanDialogContent({
         </VStack>
 
         <VStack gap={2}>
-          <label htmlFor="rejection-reason" style={{ fontSize: 14, fontWeight: 600 }}>
-            Alasan Penolakan <span style={{ color: 'var(--color-critical-500)' }}>*</span>
-          </label>
-
           {/* Quick template suggestions */}
           <HStack gap={2} wrap="wrap">
             {COMMON_REASONS.map((common) => (
@@ -103,27 +100,16 @@ export function RejectLoanDialogContent({
             ))}
           </HStack>
 
-          <textarea
-            id="rejection-reason"
+          <TextareaField
+            label="Alasan Penolakan"
+            required
             rows={3}
             placeholder="Pilih opsi di atas atau ketik alasan penolakan secara spesifik..."
             value={reason}
-            onChange={(e) => {
-              setReason(e.target.value);
+            onChange={(val) => {
+              setReason(val);
               if (error) setError('');
             }}
-            style={{
-              width: '100%',
-              padding: '10px 12px',
-              borderRadius: 6,
-              border: `1px solid ${error ? 'var(--color-critical-500)' : 'var(--color-border-primary)'}`,
-              backgroundColor: 'var(--color-background-primary)',
-              color: 'var(--color-text-primary)',
-              fontSize: 14,
-              boxSizing: 'border-box',
-              resize: 'vertical',
-            }}
-            required
           />
           {error && (
             <Text type="supporting" style={{ color: 'var(--color-text-critical)',  fontSize: 12  }}>

@@ -3,6 +3,7 @@ import { Card } from '@astryxdesign/core/Card';
 import { Heading, Text } from '@astryxdesign/core/Text';
 import { VStack, HStack } from '@astryxdesign/core/Stack';
 import { Button } from '@astryxdesign/core/Button';
+import { FormField } from '../../../components/common';
 import { useDemoMode } from '../../../contexts/DemoModeContextDef';
 import { maskName, maskAccountNumber } from '../../../utils/privacyMask';
 import { formatRp } from '../../../utils/format';
@@ -19,18 +20,6 @@ interface WithdrawSavingsModalProps {
   initialName?: string;
   onSuccess: () => void;
 }
-
-const inputStyle: React.CSSProperties = {
-  padding: '8px 12px',
-  border: '1px solid var(--color-border-primary)',
-  borderRadius: 'var(--radius-md, 6px)',
-  backgroundColor: 'var(--color-background-primary)',
-  color: 'var(--color-text-primary)',
-  fontFamily: 'inherit',
-  fontSize: '14px',
-  width: '100%',
-  boxSizing: 'border-box',
-};
 
 export const WithdrawSavingsModal: React.FC<WithdrawSavingsModalProps> = ({
   isOpen,
@@ -166,69 +155,48 @@ export const WithdrawSavingsModal: React.FC<WithdrawSavingsModalProps> = ({
         </Card>
 
         <Grid gap={4}>
-          <VStack gap={2}>
-            <Text type="supporting" weight="semibold">Nominal Penarikan (Rp):</Text>
-            <input
-              type="text"
-              inputMode="numeric"
-              placeholder="Contoh: 500.000"
-              value={withdrawAmount}
-              onChange={(e) => {
-                const digits = e.target.value.replace(/\D/g, '');
-                setWithdrawAmount(digits ? Number(digits).toLocaleString('id-ID') : '');
-              }}
-              style={{ ...inputStyle, fontSize: 16, fontWeight: 600 }}
-              required
-            />
-          </VStack>
+          <FormField
+            label="Nominal Penarikan (Rp)"
+            required
+            placeholder="Contoh: 500.000"
+            value={withdrawAmount}
+            onChange={(val) => {
+              const digits = val.replace(/\D/g, '');
+              setWithdrawAmount(digits ? Number(digits).toLocaleString('id-ID') : '');
+            }}
+          />
 
-          <VStack gap={2}>
-            <Text type="supporting" weight="semibold">Nama Bank Tujuan:</Text>
-            <input
-              type="text"
-              placeholder="Contoh: Bank Mandiri / BCA / BRI"
-              value={withdrawBank}
-              onChange={(e) => setWithdrawBank(e.target.value)}
-              style={inputStyle}
-              required
-            />
-          </VStack>
+          <FormField
+            label="Nama Bank Tujuan"
+            required
+            placeholder="Contoh: Bank Mandiri / BCA / BRI"
+            value={withdrawBank}
+            onChange={setWithdrawBank}
+          />
 
-          <VStack gap={2}>
-            <Text type="supporting" weight="semibold">Nomor Rekening Tujuan:</Text>
-            <input
-              type="text"
-              placeholder="Contoh: 1234567890"
-              value={withdrawAccount}
-              onChange={(e) => setWithdrawAccount(e.target.value)}
-              style={inputStyle}
-              required
-            />
-          </VStack>
+          <FormField
+            label="Nomor Rekening Tujuan"
+            required
+            placeholder="Contoh: 1234567890"
+            value={withdrawAccount}
+            onChange={setWithdrawAccount}
+          />
 
-          <VStack gap={2}>
-            <Text type="supporting" weight="semibold">Nama Pemilik Rekening:</Text>
-            <input
-              type="text"
-              placeholder="Nama lengkap sesuai buku tabungan"
-              value={withdrawName}
-              onChange={(e) => setWithdrawName(e.target.value)}
-              style={inputStyle}
-              required
-            />
-          </VStack>
+          <FormField
+            label="Nama Pemilik Rekening"
+            required
+            placeholder="Nama lengkap sesuai buku tabungan"
+            value={withdrawName}
+            onChange={setWithdrawName}
+          />
         </Grid>
 
-        <VStack gap={2}>
-          <Text type="supporting">Catatan / Keperluan (Opsional):</Text>
-          <input
-            type="text"
-            placeholder="Contoh: Kebutuhan keluarga mendesak"
-            value={withdrawNotes}
-            onChange={(e) => setWithdrawNotes(e.target.value)}
-            style={inputStyle}
-          />
-        </VStack>
+        <FormField
+          label="Catatan / Keperluan (Opsional)"
+          placeholder="Contoh: Kebutuhan keluarga mendesak"
+          value={withdrawNotes}
+          onChange={setWithdrawNotes}
+        />
 
         <HStack justify="end" gap={2}>
           <Button
