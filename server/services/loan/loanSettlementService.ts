@@ -129,10 +129,10 @@ export async function recordEarlySettlement(
     }
 
     // Determine kas/bank account code
-    let kasCode = input.method === "Cash" ? "11101" : "11102";
+    let kasCode = input.method === "Cash" || input.method === "Tunai" ? "11101" : "11102";
     if (input.paymentSourceAccountId) {
       const account = (await database
-        .query("SELECT code FROM accounting_accounts WHERE id = ?")
+        .query("SELECT code FROM accounts WHERE id = ?")
         .get(input.paymentSourceAccountId)) as { code?: string } | null;
       if (account?.code) kasCode = account.code;
     }
