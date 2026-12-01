@@ -122,6 +122,8 @@ loans.post('/early-settlement-requests/:requestId/approve', requirePermission('c
       paymentId: settlement.paymentId,
       payoffAmount: settlement.payoffAmount,
       waivedInterestAmount: settlement.waivedInterestAmount,
+      waiveCurrentInterest: Boolean(parsed.data.waiveCurrentInterest),
+      notes: parsed.data.notes || null,
       paymentTargetAccountId: parsed.data.paymentTargetAccountId || null,
     },
     ip: getClientIp(c),
@@ -592,7 +594,8 @@ loans.post('/:id/payments', requirePermission('create:payments'), async (c) => {
 loans.get('/:id/early-settlement-quote', requirePermission('read:loans'), async (c) => {
   const id = requireRouteParam(c, 'id')
   const dateQuery = c.req.query('date')
-  const quote = await getEarlySettlementQuote(db, id, dateQuery)
+  const waiveCurrentInterest = c.req.query('waiveCurrentInterest') === 'true'
+  const quote = await getEarlySettlementQuote(db, id, dateQuery, { waiveCurrentInterest })
   return c.json({ success: true, data: quote })
 })
 
@@ -616,6 +619,8 @@ loans.post('/:id/early-settlement', requirePermission('create:payments'), async 
       paymentId: result.paymentId,
       payoffAmount: result.payoffAmount,
       waivedInterestAmount: result.waivedInterestAmount,
+      waiveCurrentInterest: Boolean(parsed.data.waiveCurrentInterest),
+      notes: parsed.data.notes || null,
     },
     ip: getClientIp(c),
   })

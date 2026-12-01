@@ -13,12 +13,14 @@ export interface RecordEarlySettlementInput {
   method?: string;
   paymentSourceAccountId?: string | null;
   notes?: string | null;
+  waiveCurrentInterest?: boolean;
 }
 
 export async function getEarlySettlementQuote(
   database: Db,
   loanId: string,
-  settlementDate?: string
+  settlementDate?: string,
+  options: { waiveCurrentInterest?: boolean } = {}
 ): Promise<EarlySettlementQuote> {
   const loan = await database
     .query("SELECT * FROM loans WHERE id = ? AND deletedAt IS NULL")
@@ -60,6 +62,7 @@ export async function getEarlySettlementQuote(
   return calculateEarlySettlementQuote(schedules, dateStr, {
     penaltyPercent,
     dendaPercent,
+    waiveCurrentInterest: Boolean(options.waiveCurrentInterest),
   });
 }
 
@@ -118,6 +121,7 @@ export async function recordEarlySettlement(
     const quote = calculateEarlySettlementQuote(schedules, paymentDate, {
       penaltyPercent,
       dendaPercent,
+      waiveCurrentInterest: Boolean(input.waiveCurrentInterest),
     });
 
     if (quote.totalPayoffAmount <= 0 && quote.remainingPrincipal <= 0) {
@@ -144,11 +148,12 @@ export async function recordEarlySettlement(
     for (const d of quote.details) {
       if (d.classification === "paid") continue;
 
-      if (d.classification === "future") {
-        const scheduleRow = schedules.find((s) => s.id === d.scheduleId);
-        const originalInterest = Number(scheduleRow?.interestAmount || 0);
+      const scheduleRow = schedules.find((s) => s.id === d.scheduleId);
+      const originalInterest = Number(scheduleRow?.interestAmount || 0);
+      const principal = Number(scheduleRow?.principalAmount || 0);
+
+      if (d.waivedInterest > 0) {
         const newInterest = Math.max(0, originalInterest - d.waivedInterest);
-        const principal = Number(scheduleRow?.principalAmount || 0);
         await database.run(
           `UPDATE loan_schedules
            SET interestAmount = ?, paidAmount = ?, status = 'Paid', paidAt = ?, updatedAt = CURRENT_TIMESTAMP
@@ -156,14 +161,11 @@ export async function recordEarlySettlement(
           [newInterest, principal + newInterest, paymentDate, d.scheduleId]
         );
       } else {
-        const scheduleRow = schedules.find((s) => s.id === d.scheduleId);
-        const interest = Number(scheduleRow?.interestAmount || 0);
-        const principal = Number(scheduleRow?.principalAmount || 0);
         await database.run(
           `UPDATE loan_schedules
            SET paidAmount = ?, status = 'Paid', paidAt = ?, updatedAt = CURRENT_TIMESTAMP
            WHERE id = ?`,
-          [principal + interest, paymentDate, d.scheduleId]
+          [principal + originalInterest, paymentDate, d.scheduleId]
         );
       }
     }
@@ -469,6 +471,7 @@ export async function approveEarlySettlementRequest(
     paymentTargetAccountId?: string | null;
     paymentDate?: string;
     notes?: string | null;
+    waiveCurrentInterest?: boolean;
   } = {}
 ) {
   return database.transaction(async () => {
@@ -506,6 +509,7 @@ export async function approveEarlySettlementRequest(
       method: "Transfer Bank",
       paymentSourceAccountId: options.paymentTargetAccountId || null,
       notes: options.notes?.trim() || req.notes || "Pelunasan dipercepat via Portal Anggota",
+      waiveCurrentInterest: Boolean(options.waiveCurrentInterest),
     });
 
     await database

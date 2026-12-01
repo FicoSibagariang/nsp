@@ -98,7 +98,41 @@ describe("EarlySettlementDialog Component", () => {
     expect(postUrl).toBe("/api/v1/loans/loan-123/early-settlement");
     expect(postPayload.method).toBe("Transfer Bank");
     expect(postPayload.accountId).toBe("acc-bank");
+    expect(postPayload.paymentSourceAccountId).toBe("acc-bank");
+    expect(postPayload.waiveCurrentInterest).toBe(false);
     expect(onSuccessMock).toHaveBeenCalledTimes(1);
     expect(onCloseMock).toHaveBeenCalledTimes(1);
+  });
+
+  it("toggles waiveCurrentInterest, refreshes quote URL, and submits flag (Issue #371)", async () => {
+    render(
+      <EarlySettlementDialog
+        loanId="loan-123"
+        onClose={mock(() => {})}
+        onSuccess={mock(() => {})}
+      />
+    );
+
+    const checkbox = screen.getByRole("checkbox", {
+      name: /Bebaskan bunga periode berjalan/i,
+    });
+    fireEvent.click(checkbox);
+
+    await waitFor(() => {
+      const queriedUrls = (apiQuerySpy.mock.calls as any[]).map((c) => c[0]);
+      expect(
+        queriedUrls.some((u: string) => u.includes("/early-settlement-quote") && u.includes("waiveCurrentInterest=true"))
+      ).toBe(true);
+    });
+
+    const confirmBtn = screen.getByRole("button", { name: "Konfirmasi Pelunasan Dipercepat" });
+    fireEvent.click(confirmBtn);
+
+    await waitFor(() => {
+      expect(apiPostSpy).toHaveBeenCalledTimes(1);
+    });
+
+    const [, postPayload] = (apiPostSpy.mock.calls as any)[0];
+    expect(postPayload.waiveCurrentInterest).toBe(true);
   });
 });

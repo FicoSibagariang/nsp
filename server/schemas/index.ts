@@ -288,6 +288,7 @@ export const earlySettlementSchema = z.object({
   method: z.string().min(1).default("Transfer").transform(sanitize),
   paymentSourceAccountId: z.string().optional().nullable(),
   notes: z.string().max(500).optional().nullable(),
+  waiveCurrentInterest: z.boolean().optional().default(false),
 })
 
 export const paymentUpdateSchema = z
@@ -665,6 +666,7 @@ export const earlySettlementRequestApproveSchema = z.object({
   paymentTargetAccountId: z.string().optional().nullable(),
   paymentDate: z.string().regex(/^\d{4}-\d{2}-\d{2}/, "Format tanggal tidak valid (YYYY-MM-DD)").transform(sanitize).optional(),
   notes: z.string().transform(sanitize).optional().nullable(),
+  waiveCurrentInterest: z.boolean().optional().default(false),
 });
 
 export const earlySettlementRequestRejectSchema = z.object({

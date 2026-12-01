@@ -6,6 +6,7 @@ import { Heading, Text } from '@astryxdesign/core/Text';
 import { Button } from '@astryxdesign/core/Button';
 import { DateInput } from '@astryxdesign/core/DateInput';
 import { Selector } from '@astryxdesign/core/Selector';
+import { CheckboxInput } from '@astryxdesign/core/CheckboxInput';
 import { TextInput } from '@astryxdesign/core/TextInput';
 import { Spinner } from '@astryxdesign/core/Spinner';
 import { useApiQuery } from '../../hooks/useApiQuery';
@@ -22,6 +23,8 @@ interface ApproveProps {
   onConfirm: (payload: {
     paymentTargetAccountId?: string;
     paymentDate?: string;
+    waiveCurrentInterest?: boolean;
+    notes?: string;
   }) => Promise<void> | void;
   isLoading?: boolean;
 }
@@ -40,6 +43,8 @@ export function ApproveEarlySettlementRequestDialogContent({
   const [paymentDate, setPaymentDate] = useState(
     request.transferDate || new Date().toISOString().slice(0, 10)
   );
+  const [waiveCurrentInterest, setWaiveCurrentInterest] = useState(false);
+  const [notes, setNotes] = useState('');
 
   const { data: paymentSourcesRes } = useApiQuery<{
     success: boolean;
@@ -60,10 +65,11 @@ export function ApproveEarlySettlementRequestDialogContent({
     }
   }, [paymentSources, selectedAccountId]);
 
+  const actualQuoteUrl = `/api/v1/loans/${request.loanId}/early-settlement-quote?date=${encodeURIComponent(paymentDate)}${waiveCurrentInterest ? '&waiveCurrentInterest=true' : ''}`;
   const { data: actualQuoteRes, isLoading: actualQuoteLoading } = useApiQuery<{
     success: boolean;
     data: EarlySettlementQuote;
-  }>(`/api/v1/loans/${request.loanId}/early-settlement-quote?date=${encodeURIComponent(paymentDate)}`);
+  }>(actualQuoteUrl);
 
   const actualQuote = actualQuoteRes?.data;
   const quoteDiff = actualQuote ? actualQuote.totalPayoffAmount - request.quotedAmount : 0;
@@ -73,6 +79,8 @@ export function ApproveEarlySettlementRequestDialogContent({
     onConfirm({
       paymentTargetAccountId: selectedAccountId || undefined,
       paymentDate,
+      waiveCurrentInterest,
+      notes: notes.trim() || undefined,
     });
   };
 
@@ -170,6 +178,15 @@ export function ApproveEarlySettlementRequestDialogContent({
             )}
           </HStack>
 
+          {actualQuote && (
+            <HStack justify="between" vAlign="center">
+              <Text type="supporting" color="secondary">Hemat Bunga (Aktual):</Text>
+              <Text type="body" weight="semibold" style={{ color: semanticColors.textSuccess }}>
+                {formatRp(actualQuote.waivedInterestAmount)}
+              </Text>
+            </HStack>
+          )}
+
           {actualQuote && quoteDiff !== 0 && (
             <Text type="supporting" size="sm" style={{ color: semanticColors.textWarning }}>
               ⚠️ Selisih terhadap quote pengajuan:{' '}
@@ -198,6 +215,21 @@ export function ApproveEarlySettlementRequestDialogContent({
             }))}
           />
         )}
+
+        <CheckboxInput
+          label="Bebaskan bunga periode berjalan (kebijakan/toleransi pengurus)"
+          description="Bila dicentang, bunga angsuran periode berjalan ikut dihapuskan tanpa memundurkan tanggal pembukuan. Angsuran menunggak (jika ada) tetap ditagih."
+          value={waiveCurrentInterest}
+          onChange={setWaiveCurrentInterest}
+          isDisabled={isLoading}
+        />
+
+        <TextInput
+          label="Catatan Admin (Opsional)"
+          placeholder="Contoh: Toleransi keterlambatan awal bulan disetujui pengurus"
+          value={notes}
+          onChange={setNotes}
+        />
 
         <HStack gap={2} hAlign="end" style={{ marginTop: 8 }}>
           <Button label="Batal" variant="secondary" onClick={onClose} isDisabled={isLoading} />

@@ -20,6 +20,7 @@ describe("Early Loan Settlement Feature (#343)", () => {
   const memberId = crypto.randomUUID();
   const otherMemberId = crypto.randomUUID();
   const loanId = crypto.randomUUID();
+  const waiveLoanId = crypto.randomUUID();
 
   beforeAll(async () => {
     await applySchemaMigrations(db);
@@ -89,9 +90,10 @@ describe("Early Loan Settlement Feature (#343)", () => {
   });
 
   afterAll(async () => {
-    await db.run("DELETE FROM loan_payments WHERE loanId = ?", [loanId]);
-    await db.run("DELETE FROM loan_schedules WHERE loanId = ?", [loanId]);
-    await db.run("DELETE FROM loans WHERE id = ?", [loanId]);
+    await db.run("DELETE FROM audit_logs WHERE entity_id IN (?, ?)", [loanId, waiveLoanId]);
+    await db.run("DELETE FROM loan_payments WHERE loanId IN (?, ?)", [loanId, waiveLoanId]);
+    await db.run("DELETE FROM loan_schedules WHERE loanId IN (?, ?)", [loanId, waiveLoanId]);
+    await db.run("DELETE FROM loans WHERE id IN (?, ?)", [loanId, waiveLoanId]);
     await db.run("DELETE FROM members WHERE id IN (?, ?)", [memberId, otherMemberId]);
   });
 
@@ -210,5 +212,97 @@ describe("Early Loan Settlement Feature (#343)", () => {
     expect(async () => {
       await regenerateLoanInstallmentSchedule(db, loanId);
     }).toThrow("Jadwal angsuran tidak dapat diubah karena pinjaman telah dilunasi dipercepat");
+  });
+
+  test("admin can waive current period interest via quote and early-settlement with audit log (Issue #371)", async () => {
+    await createLoan(db, {
+      id: waiveLoanId,
+      memberId,
+      name: `Member Settle ${testSuffix}`,
+      amount: 6_000_000,
+      tenor: 6,
+      purpose: "Pelunasan Toleransi Awal Bulan",
+      status: "Menunggu",
+    });
+
+    await updateLoanStatus(db, waiveLoanId, "Disetujui", {
+      approvedDate: "2026-10-31",
+      interestRate: 18,
+      firstInstallmentDate: "2026-11-30",
+    });
+
+    // Mark period 1 (2026-11-30) as Paid; member settles on 2026-12-01 (1 day past month end)
+    await db.run(
+      `UPDATE loan_schedules
+       SET paidAmount = principalAmount + interestAmount, status = 'Paid', paidAt = '2026-11-30'
+       WHERE loanId = ? AND installmentNo = 1`,
+      [waiveLoanId]
+    );
+
+    const stdQuoteRes = await app.request(
+      `/api/v1/loans/${waiveLoanId}/early-settlement-quote?date=2026-12-01`,
+      { headers: { Authorization: `Bearer ${adminToken}` } }
+    );
+    expect(stdQuoteRes.status).toBe(200);
+    const stdQuote = ((await stdQuoteRes.json()) as any).data;
+    expect(stdQuote.payableInterest).toBeGreaterThan(0);
+
+    const waiveQuoteRes = await app.request(
+      `/api/v1/loans/${waiveLoanId}/early-settlement-quote?date=2026-12-01&waiveCurrentInterest=true`,
+      { headers: { Authorization: `Bearer ${adminToken}` } }
+    );
+    expect(waiveQuoteRes.status).toBe(200);
+    const waiveQuote = ((await waiveQuoteRes.json()) as any).data;
+    expect(waiveQuote.payableInterest).toBe(0);
+    expect(waiveQuote.waivedInterestAmount).toBe(
+      stdQuote.waivedInterestAmount + stdQuote.payableInterest
+    );
+    expect(waiveQuote.totalPayoffAmount).toBe(waiveQuote.remainingPrincipal);
+
+    const settleRes = await app.request(`/api/v1/loans/${waiveLoanId}/early-settlement`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${adminToken}`,
+      },
+      body: JSON.stringify({
+        paymentDate: "2026-12-01",
+        method: "Transfer Bank",
+        waiveCurrentInterest: true,
+        notes: "Toleransi telat 1 hari awal bulan",
+      }),
+    });
+    expect(settleRes.status).toBe(200);
+    const settleJson = (await settleRes.json()) as any;
+    expect(settleJson.data.payoffAmount).toBe(waiveQuote.remainingPrincipal);
+    expect(settleJson.data.waivedInterestAmount).toBe(waiveQuote.waivedInterestAmount);
+
+    // Verify loan_schedules period 2..6 all have interestAmount = 0 and status = Paid
+    const remainingUnpaidInterest = await db
+      .query("SELECT COALESCE(SUM(interestAmount), 0) as total FROM loan_schedules WHERE loanId = ? AND installmentNo >= 2")
+      .get<{ total: number | string }>(waiveLoanId);
+    expect(Number(remainingUnpaidInterest?.total || 0)).toBe(0);
+
+    // Verify auto journal balances at 2026-12-01
+    const journal = await db
+      .query("SELECT id, transaction_date::text as transaction_date FROM journal_entries WHERE reference_id = ? AND reference_type = 'loan_payment'")
+      .get<any>(settleJson.data.paymentId);
+    expect(journal).toBeDefined();
+    expect(String(journal.transaction_date).slice(0, 10)).toBe("2026-12-01");
+
+    const lines = await db
+      .query("SELECT SUM(debit) as total_debit, SUM(credit) as total_credit FROM journal_lines WHERE journal_entry_id = ?")
+      .get<any>(journal.id);
+    expect(Number(lines.total_debit)).toBe(Number(lines.total_credit));
+    expect(Number(lines.total_debit)).toBe(waiveQuote.remainingPrincipal);
+
+    // Verify audit log records waiveCurrentInterest
+    const auditLog = await db
+      .query("SELECT after FROM audit_logs WHERE action = 'early_settle_loan' AND entity_id = ? ORDER BY created_at DESC LIMIT 1")
+      .get<{ after: string | Record<string, unknown> }>(waiveLoanId);
+    expect(auditLog).toBeDefined();
+    const afterObj = typeof auditLog!.after === "string" ? JSON.parse(auditLog!.after) : auditLog!.after;
+    expect(afterObj.waiveCurrentInterest).toBe(true);
+    expect(afterObj.notes).toBe("Toleransi telat 1 hari awal bulan");
   });
 });

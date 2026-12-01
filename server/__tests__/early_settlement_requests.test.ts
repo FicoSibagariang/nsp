@@ -14,6 +14,7 @@ describe("Self-Service Early Settlement Requests (#345)", () => {
   const memberId = crypto.randomUUID();
   const otherMemberId = crypto.randomUUID();
   let loanId = "";
+  let waiveReqLoanId = "";
   let firstRequestId = "";
   let secondRequestId = "";
 
@@ -84,13 +85,14 @@ describe("Self-Service Early Settlement Requests (#345)", () => {
 
   afterAll(async () => {
     try {
+      await db.run(`DELETE FROM audit_logs WHERE entity_id IN (?, ?)`, [loanId, waiveReqLoanId]);
       await db.run(`DELETE FROM loan_early_settlement_requests WHERE member_id IN (?, ?)`, [
         memberId,
         otherMemberId,
       ]);
-      await db.run(`DELETE FROM loan_payments WHERE loanId = ?`, [loanId]);
-      await db.run(`DELETE FROM loan_schedules WHERE loanId = ?`, [loanId]);
-      await db.run(`DELETE FROM loans WHERE id = ?`, [loanId]);
+      await db.run(`DELETE FROM loan_payments WHERE loanId IN (?, ?)`, [loanId, waiveReqLoanId]);
+      await db.run(`DELETE FROM loan_schedules WHERE loanId IN (?, ?)`, [loanId, waiveReqLoanId]);
+      await db.run(`DELETE FROM loans WHERE id IN (?, ?)`, [loanId, waiveReqLoanId]);
       await db.run(`DELETE FROM members WHERE id IN (?, ?)`, [memberId, otherMemberId]);
     } catch {
       // Ignore cleanup errors
@@ -252,5 +254,79 @@ describe("Self-Service Early Settlement Requests (#345)", () => {
       }
     );
     expect(doubleApproveRes.status).toBe(400);
+  });
+
+  test("admin can approve member request with waiveCurrentInterest=true and record audit log (Issue #371)", async () => {
+    const created = await createLoan(db, {
+      memberId,
+      name: `Member ESR ${testSuffix}`,
+      amount: 6_000_000,
+      tenor: 6,
+      purpose: "Modal Kerja Toleransi",
+      status: "Menunggu",
+    });
+    waiveReqLoanId = created.id;
+
+    await updateLoanStatus(db, waiveReqLoanId, "Disetujui", {
+      approvedDate: "2026-10-31",
+      interestRate: 12,
+      firstInstallmentDate: "2026-11-30",
+    });
+
+    await db.run(
+      `UPDATE loan_schedules
+       SET paidAmount = principalAmount + interestAmount, status = 'Paid', paidAt = '2026-11-30'
+       WHERE loanId = ? AND installmentNo = 1`,
+      [waiveReqLoanId]
+    );
+
+    const submitRes = await app.request(
+      `/api/v1/portal/loans/${waiveReqLoanId}/early-settlement-request`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${memberToken}`,
+        },
+        body: JSON.stringify({
+          transferDate: "2026-12-01",
+        }),
+      }
+    );
+    expect(submitRes.status).toBe(201);
+    const submitted = ((await submitRes.json()) as any).data;
+    expect(submitted.payableInterest).toBeGreaterThan(0);
+
+    const approveRes = await app.request(
+      `/api/v1/loans/early-settlement-requests/${submitted.id}/approve`,
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${adminToken}`,
+        },
+        body: JSON.stringify({
+          paymentDate: "2026-12-01",
+          waiveCurrentInterest: true,
+          notes: "Disetujui pengurus bebas bunga berjalan",
+        }),
+      }
+    );
+    expect(approveRes.status).toBe(200);
+    const approveJson = (await approveRes.json()) as any;
+    expect(approveJson.data.settlement.payoffAmount).toBe(submitted.remainingPrincipal);
+    expect(approveJson.data.settlement.waivedInterestAmount).toBe(
+      submitted.waivedInterestAmount + submitted.payableInterest
+    );
+
+    const auditLog = await db
+      .query(
+        "SELECT after FROM audit_logs WHERE action = 'approve_early_settlement_request' AND entity_id = ? ORDER BY created_at DESC LIMIT 1"
+      )
+      .get<{ after: string | Record<string, unknown> }>(submitted.id);
+    expect(auditLog).toBeDefined();
+    const afterObj = typeof auditLog!.after === "string" ? JSON.parse(auditLog!.after) : auditLog!.after;
+    expect(afterObj.waiveCurrentInterest).toBe(true);
+    expect(afterObj.notes).toBe("Disetujui pengurus bebas bunga berjalan");
   });
 });
