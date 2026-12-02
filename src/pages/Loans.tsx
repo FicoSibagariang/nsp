@@ -348,12 +348,12 @@ export default function LoansTemplate() {
         return (
           <VStack gap={1}>
             <StatusBadge status={item.status} />
-            {item.status === 'Ditolak' && (item.rejectionReason || (item as any).rejection_reason) && (
+            {item.status === 'Ditolak' && (item.rejectionReason || (item as LoanRow & { rejection_reason?: string }).rejection_reason) && (
               <Text
                 type="supporting"
                 style={{ color: 'var(--color-text-critical)',  fontSize: 11, wordBreak: 'break-word', maxWidth: 160  }}
               >
-                Alasan: {item.rejectionReason || (item as any).rejection_reason}
+                Alasan: {item.rejectionReason || (item as LoanRow & { rejection_reason?: string }).rejection_reason}
               </Text>
             )}
           </VStack>
@@ -439,10 +439,10 @@ export default function LoansTemplate() {
                         { header: 'Keperluan', key: 'purpose' },
                         { header: 'Status', key: 'status' },
                         { header: 'Tenor (Bulan)', key: 'tenor' },
-                        { header: 'Jumlah Pinjaman', key: 'amount', render: (item: any) => formatRp(item.amount) },
-                        { header: 'Total Tagihan', key: 'totalAmount', render: (item: any) => formatRp(item.totalAmount || item.amount) },
-                        { header: 'Telah Dibayar', key: 'paidAmount', render: (item: any) => formatRp(item.paidAmount || 0) },
-                        { header: 'Sisa Pinjaman', key: 'remainingAmount', render: (item: any) => formatRp(Math.max(0, (item.totalAmount ?? item.amount) - (item.paidAmount || 0))) }
+                        { header: 'Jumlah Pinjaman', key: 'amount', render: (item: LoanRow) => formatRp(item.amount) },
+                        { header: 'Total Tagihan', key: 'totalAmount', render: (item: LoanRow) => formatRp(item.totalAmount || item.amount) },
+                        { header: 'Telah Dibayar', key: 'paidAmount', render: (item: LoanRow) => formatRp(item.paidAmount || 0) },
+                        { header: 'Sisa Pinjaman', key: 'remainingAmount', render: (item: LoanRow) => formatRp(Math.max(0, (item.totalAmount ?? item.amount) - (item.paidAmount || 0))) }
                       ];
                       exportToExcel(dataToExport, columns, `Data_Pinjaman_${new Date().toISOString().slice(0,10)}`);
                     } catch {
@@ -468,9 +468,9 @@ export default function LoansTemplate() {
                       const columns = [
                         { header: 'Nama Peminjam', key: 'name' },
                         { header: 'Status', key: 'status' },
-                        { header: 'Tenor', key: 'tenor', render: (item: any) => `${item.tenor} Bln` },
-                        { header: 'Pinjaman', key: 'amount', render: (item: any) => formatRp(item.amount) },
-                        { header: 'Sisa', key: 'remainingAmount', render: (item: any) => formatRp(Math.max(0, (item.totalAmount ?? item.amount) - (item.paidAmount || 0))) }
+                        { header: 'Tenor', key: 'tenor', render: (item: LoanRow) => `${item.tenor} Bln` },
+                        { header: 'Pinjaman', key: 'amount', render: (item: LoanRow) => formatRp(item.amount) },
+                        { header: 'Sisa', key: 'remainingAmount', render: (item: LoanRow) => formatRp(Math.max(0, (item.totalAmount ?? item.amount) - (item.paidAmount || 0))) }
                       ];
                       exportToPDF(dataToExport, columns, `Laporan_Pinjaman_${new Date().toISOString().slice(0,10)}`, 'DAFTAR PINJAMAN KOPERASI');
                     } catch {

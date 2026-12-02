@@ -3,6 +3,41 @@ import { getEmployeeById, getEmployeeByEmail } from './ewaService';
 import { calculateSHU } from './shuService';
 import { ServiceError } from './errors';
 
+interface AccountBalanceRow {
+  code: string;
+  name: string;
+  type: string;
+  normal_balance: string;
+  total_debit: number | string;
+  total_credit: number | string;
+}
+
+interface CashflowAggregateRow {
+  category: 'inflow' | 'outflow';
+  counter_code: string;
+  counter_name: string;
+  counter_type: string;
+  reference_type: string;
+  total: number | string;
+}
+
+interface CashAccountRow {
+  code: string;
+  name: string;
+  balance: number | string;
+}
+
+interface MemberHistoricalShuRow {
+  year: string;
+  savingsShare: number | string;
+  loansShare: number | string;
+  totalSHU: number | string;
+  averageSavings: number | string;
+  closedAt: string;
+  closedBy: string;
+  coopShuNetto: number | string;
+}
+
 export async function findEmployeeIdByMemberId(
   database: Db,
   memberId: string
@@ -465,14 +500,14 @@ export async function getMemberIncomeStatement(database: Db): Promise<any> {
     GROUP BY a.code, a.name, a.type, a.normal_balance
     ORDER BY a.code
   `;
-  const rows = await database.query(query).all();
+  const rows = await database.query(query).all<AccountBalanceRow>();
 
   const revenues = rows
-    .filter((r: any) => r.type === 'REVENUE')
-    .map((r: any) => ({ ...r, balance: Number(r.total_credit) - Number(r.total_debit) }));
+    .filter((r) => r.type === 'REVENUE')
+    .map((r) => ({ ...r, balance: Number(r.total_credit) - Number(r.total_debit) }));
   const expenses = rows
-    .filter((r: any) => r.type === 'EXPENSE')
-    .map((r: any) => ({ ...r, balance: Number(r.total_debit) - Number(r.total_credit) }));
+    .filter((r) => r.type === 'EXPENSE')
+    .map((r) => ({ ...r, balance: Number(r.total_debit) - Number(r.total_credit) }));
 
   const totalRevenue = revenues.reduce((sum, r) => sum + r.balance, 0);
   const totalExpense = expenses.reduce((sum, r) => sum + r.balance, 0);
@@ -492,25 +527,25 @@ export async function getMemberBalanceSheet(database: Db): Promise<any> {
     GROUP BY a.code, a.name, a.type, a.normal_balance
     ORDER BY a.code
   `;
-  const rows = await database.query(query).all();
+  const rows = await database.query(query).all<AccountBalanceRow>();
 
   const revenues = rows
-    .filter((r: any) => r.type === 'REVENUE')
-    .map((r: any) => Number(r.total_credit) - Number(r.total_debit));
+    .filter((r) => r.type === 'REVENUE')
+    .map((r) => Number(r.total_credit) - Number(r.total_debit));
   const expenses = rows
-    .filter((r: any) => r.type === 'EXPENSE')
-    .map((r: any) => Number(r.total_debit) - Number(r.total_credit));
+    .filter((r) => r.type === 'EXPENSE')
+    .map((r) => Number(r.total_debit) - Number(r.total_credit));
   const netIncome = revenues.reduce((a, b) => a + b, 0) - expenses.reduce((a, b) => a + b, 0);
 
   const assets = rows
-    .filter((r: any) => r.type === 'ASSET')
-    .map((r: any) => ({ ...r, balance: Number(r.total_debit) - Number(r.total_credit) }));
+    .filter((r) => r.type === 'ASSET')
+    .map((r) => ({ ...r, balance: Number(r.total_debit) - Number(r.total_credit) }));
   const liabilities = rows
-    .filter((r: any) => r.type === 'LIABILITY')
-    .map((r: any) => ({ ...r, balance: Number(r.total_credit) - Number(r.total_debit) }));
+    .filter((r) => r.type === 'LIABILITY')
+    .map((r) => ({ ...r, balance: Number(r.total_credit) - Number(r.total_debit) }));
   const equity = rows
-    .filter((r: any) => r.type === 'EQUITY')
-    .map((r: any) => ({ ...r, balance: Number(r.total_credit) - Number(r.total_debit) }));
+    .filter((r) => r.type === 'EQUITY')
+    .map((r) => ({ ...r, balance: Number(r.total_credit) - Number(r.total_debit) }));
 
   const shuTahunBerjalan = equity.find((e) => e.code === '33102');
   if (shuTahunBerjalan) {
@@ -552,7 +587,7 @@ export async function getMemberCashflowStatement(database: Db): Promise<any> {
     GROUP BY category, counter_code, counter_name, counter_type, reference_type
     ORDER BY category, total DESC
   `;
-  const rows = await database.query(query).all();
+  const rows = await database.query(query).all<CashflowAggregateRow>();
 
   const getDetailLabel = (category: string, counterCode: string, counterName: string) => {
     if (category === 'inflow') {
@@ -586,8 +621,8 @@ export async function getMemberCashflowStatement(database: Db): Promise<any> {
   };
 
   const inflows = rows
-    .filter((r: any) => r.category === 'inflow')
-    .map((r: any) => ({
+    .filter((r) => r.category === 'inflow')
+    .map((r) => ({
       subcategory: r.counter_name || r.reference_type,
       accountCode: r.counter_code,
       accountName: r.counter_name,
@@ -596,8 +631,8 @@ export async function getMemberCashflowStatement(database: Db): Promise<any> {
     }));
 
   const outflows = rows
-    .filter((r: any) => r.category === 'outflow')
-    .map((r: any) => ({
+    .filter((r) => r.category === 'outflow')
+    .map((r) => ({
       subcategory: r.counter_name || r.reference_type,
       accountCode: r.counter_code,
       accountName: r.counter_name,
@@ -618,8 +653,8 @@ export async function getMemberCashflowStatement(database: Db): Promise<any> {
     WHERE a.code IN ('11101', '11102')
     GROUP BY a.code, a.name
   `;
-  const cashAccounts = await database.query(cashBalanceQuery).all();
-  const totalCashBalance = cashAccounts.reduce((sum: number, a: any) => sum + Number(a.balance || 0), 0);
+  const cashAccounts = await database.query(cashBalanceQuery).all<CashAccountRow>();
+  const totalCashBalance = cashAccounts.reduce((sum, a) => sum + Number(a.balance || 0), 0);
 
   return {
     inflows,
@@ -628,7 +663,7 @@ export async function getMemberCashflowStatement(database: Db): Promise<any> {
     totalOutflow,
     netCashFlow,
     totalCashBalance,
-    cashAccounts: cashAccounts.map((a: any) => ({ ...a, balance: Number(a.balance || 0) })),
+    cashAccounts: cashAccounts.map((a) => ({ ...a, balance: Number(a.balance || 0) })),
   };
 }
 
@@ -658,7 +693,7 @@ export async function getMemberShuPortal(
   const year = yearQuery || currentCalendarYear;
 
   const projectionData = await calculateSHU(year, { mode: 'projection' });
-  const myProjection = projectionData.alokasiAnggota.find((a: any) => a.id === memberId) || {
+  const myProjection = projectionData.alokasiAnggota.find((a) => a.id === memberId) || {
     id: memberId,
     name: member.name,
     status: member.status || 'Aktif',
@@ -670,7 +705,7 @@ export async function getMemberShuPortal(
   };
 
   const totalCoopSavings = projectionData.alokasiAnggota.reduce(
-    (sum: number, a: any) => sum + (Number(a.averageSavings ?? a.totalSavings) || 0),
+    (sum, a) => sum + (Number(a.averageSavings ?? a.totalSavings) || 0),
     0
   );
   const jasaSimpananPoolProj = Math.round(
@@ -685,7 +720,7 @@ export async function getMemberShuPortal(
 
   if (!projectionData.isClosed) {
     const realizationData = await calculateSHU(year, { mode: 'realization' });
-    const myReal = realizationData.alokasiAnggota.find((a: any) => a.id === memberId) || {
+    const myReal = realizationData.alokasiAnggota.find((a) => a.id === memberId) || {
       id: memberId,
       name: member.name,
       status: member.status || 'Aktif',
@@ -730,7 +765,7 @@ export async function getMemberShuPortal(
       WHERE sma.memberId = ?
       ORDER BY sma.year DESC`
     )
-    .all<any>(memberId);
+    .all<MemberHistoricalShuRow>(memberId);
 
   const closedYears = await database
     .query("SELECT year FROM shu_closes ORDER BY year DESC")
@@ -743,7 +778,7 @@ export async function getMemberShuPortal(
     year,
     isCurrentYear: year === currentCalendarYear,
     isClosed: projectionData.isClosed,
-    closedAt: (projectionData as any).closedAt || null,
+    closedAt: 'closedAt' in projectionData ? projectionData.closedAt ?? null : null,
     projection: {
       totalRevenue: projectionData.pendapatan,
       realizedRevenue: projectionData.realizedPendapatan,
@@ -763,7 +798,7 @@ export async function getMemberShuPortal(
         }
       : null,
     config: projectionData.config,
-    historical: historical.map((h: any) => ({
+    historical: historical.map((h) => ({
       year: h.year,
       savingsShare: Number(h.savingsShare || 0),
       loansShare: Number(h.loansShare || 0),

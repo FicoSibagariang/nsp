@@ -2,7 +2,7 @@ import {useMemo} from 'react';
 import {VStack, HStack} from '@astryxdesign/core/Layout';
 import {Text, Heading} from '@astryxdesign/core/Text';
 import {TextInput} from '@astryxdesign/core/TextInput';
-import {DateInput} from '@astryxdesign/core/DateInput';
+import {DateInput, type DateInputProps} from '@astryxdesign/core/DateInput';
 import {Button} from '@astryxdesign/core/Button';
 import {Typeahead} from '@astryxdesign/core/Typeahead';
 import type {SearchableItem, SearchSource} from '@astryxdesign/core/Typeahead';
@@ -18,12 +18,14 @@ interface Props {
   onAdd: (loan: Omit<LoanRow, 'id'> & { loanDate?: string }) => void;
 }
 
-function todayIsoDate(): string {
+type IsoDateString = NonNullable<DateInputProps['value']>;
+
+function todayIsoDate(): IsoDateString {
   const d = new Date();
   const yyyy = d.getFullYear();
   const mm = String(d.getMonth() + 1).padStart(2, '0');
   const dd = String(d.getDate()).padStart(2, '0');
-  return `${yyyy}-${mm}-${dd}`;
+  return `${yyyy}-${mm}-${dd}` as IsoDateString;
 }
 
 function simulateAnnuity(amount: number, tenorMonths: number, annualRatePercent: number) {
@@ -57,11 +59,11 @@ const loanSchema = z.object({
   // Member ids are string UUIDs / text keys (not numbers)
   selectedMember: z
     .object({
-      id: z.union([z.string(), z.number()]).transform(String),
+      id: z.string(),
       label: z.string().min(1),
     })
     .nullable()
-    .refine((v): v is { id: string; label: string } => v != null && Boolean(v.id), {
+    .refine((v) => v != null && Boolean(v.id), {
       message: 'Pilih anggota terlebih dahulu',
     }),
   amount: z.string().refine((val) => parseAmountInput(val) > 0, 'Jumlah pinjaman tidak valid'),
@@ -75,9 +77,9 @@ type LoanForm = z.infer<typeof loanSchema>;
 
 export function AddLoanDialogContent({onClose, onAdd}: Props) {
   const { control, handleSubmit, watch, formState: { errors } } = useForm<LoanForm>({
-    resolver: zodResolver(loanSchema) as any,
+    resolver: zodResolver(loanSchema),
     defaultValues: {
-      selectedMember: null as any,
+      selectedMember: null,
       amount: '',
       tenor: '12',
       purpose: '',
@@ -133,7 +135,7 @@ export function AddLoanDialogContent({onClose, onAdd}: Props) {
     (errors.selectedMember as { id?: { message?: string } } | undefined)?.id?.message;
 
   return (
-    <form id="add-loan-form" onSubmit={handleSubmit(onSubmit as any)}>
+    <form id="add-loan-form" onSubmit={handleSubmit(onSubmit)}>
       <VStack padding={4} gap={4} style={{ width: '100%', boxSizing: 'border-box' }}>
         <VStack gap={1}>
           <Heading level={3}>Tambah Pengajuan Pinjaman</Heading>
@@ -220,9 +222,9 @@ export function AddLoanDialogContent({onClose, onAdd}: Props) {
                 <DateInput
                   label="Tanggal Pinjaman"
                   description="Tanggal pengajuan/pencairan. Bisa diisi mundur untuk data lama."
-                  value={field.value as any}
+                  value={field.value as IsoDateString}
                   onChange={(val) => field.onChange(val ?? todayIsoDate())}
-                  max={todayIsoDate() as any}
+                  max={todayIsoDate()}
                   isRequired
                 />
                 {errors.loanDate && <Text type="supporting" style={{ color: 'var(--color-text-critical)' }}>{errors.loanDate.message}</Text>}

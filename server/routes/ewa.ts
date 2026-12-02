@@ -3,6 +3,7 @@ import db from '../db';
 import { requirePermission } from '../middleware';
 import { getActor, getClientIp, audit } from '../lib/audit';
 import { clearStatsCache } from './stats';
+import { getErrorMessage, getErrorStatus } from '../services/errors';
 import { notifyEwaDisbursed } from '../services/waNotificationService';
 import {
   getEwaRequestsList,
@@ -95,7 +96,7 @@ ewa.post('/requests/:id/disburse', requirePermission('approve:loans'), async (c)
 
     await audit(db, {
       actor,
-      action: 'disburse_ewa' as any,
+      action: 'disburse_ewa',
       entity: 'ewa_requests',
       entityId: id,
       after: {
@@ -125,8 +126,8 @@ ewa.post('/requests/:id/disburse', requirePermission('approve:loans'), async (c)
       message: `Dana EWA sebesar Rp ${disbursed.disbursedAmount.toLocaleString('id-ID')} berhasil dicairkan!`,
       data: disbursed,
     });
-  } catch (err: any) {
-    return c.json({ success: false, message: err.message || 'Gagal mencairkan EWA' }, 400);
+  } catch (err: unknown) {
+    return c.json({ success: false, message: getErrorMessage(err, 'Gagal mencairkan EWA') }, 400);
   }
 });
 
@@ -149,7 +150,7 @@ ewa.post('/requests/:id/reject', requirePermission('approve:loans'), async (c) =
 
     await audit(db, {
       actor,
-      action: 'reject_ewa' as any,
+      action: 'reject_ewa',
       entity: 'ewa_requests',
       entityId: id,
       after: {
@@ -164,8 +165,8 @@ ewa.post('/requests/:id/reject', requirePermission('approve:loans'), async (c) =
       message: 'Permohonan EWA telah ditolak',
       data: rejected,
     });
-  } catch (err: any) {
-    return c.json({ success: false, message: err.message || 'Gagal menolak EWA' }, 400);
+  } catch (err: unknown) {
+    return c.json({ success: false, message: getErrorMessage(err, 'Gagal menolak EWA') }, 400);
   }
 });
 
@@ -207,7 +208,7 @@ ewa.post('/employees', requirePermission('create:members'), async (c) => {
   }
 
   const actor = getActor(c);
-  const result = await batchImportEmployees(db, [parsed.data as any]);
+  const result = await batchImportEmployees(db, [parsed.data]);
 
   if (result.errors.length > 0) {
     return c.json({ success: false, message: result.errors[0].message }, 400);
@@ -215,7 +216,7 @@ ewa.post('/employees', requirePermission('create:members'), async (c) => {
 
   await audit(db, {
     actor,
-    action: 'create_company_employee' as any,
+    action: 'create_company_employee',
     entity: 'company_employees',
     after: parsed.data,
     ip: getClientIp(c),
@@ -245,7 +246,7 @@ ewa.post('/employees/batch-import', requirePermission('create:members'), async (
 
   await audit(db, {
     actor,
-    action: 'import_company_employees' as any,
+    action: 'import_company_employees',
     entity: 'company_employees',
     after: { processedCount: result.processedCount, failedCount: result.errors.length },
     ip: getClientIp(c),
@@ -274,7 +275,7 @@ ewa.post('/employees/promote', requirePermission('create:members'), async (c) =>
     const err = result.errors[0];
     return c.json(
       { success: false, message: err?.message || 'Gagal mempromosikan karyawan', data: result },
-      (err?.statusCode as any) || 400
+      getErrorStatus(err, 400)
     );
   }
 
@@ -321,8 +322,8 @@ ewa.get('/payroll/recap', requirePermission('read:reports'), async (c) => {
   try {
     const recap = await getPayrollRecap(db, periodMonth);
     return c.json({ success: true, data: recap });
-  } catch (err: any) {
-    return c.json({ success: false, message: err.message || 'Gagal memuat rekap payroll' }, 400);
+  } catch (err: unknown) {
+    return c.json({ success: false, message: getErrorMessage(err, 'Gagal memuat rekap payroll') }, 400);
   }
 });
 
@@ -347,7 +348,7 @@ ewa.post('/payroll/settle', requirePermission('approve:loans'), async (c) => {
 
     await audit(db, {
       actor,
-      action: 'settle_ewa_payroll' as any,
+      action: 'settle_ewa_payroll',
       entity: 'ewa_requests',
       after: {
         periodMonth: parsed.data.periodMonth,
@@ -362,8 +363,8 @@ ewa.post('/payroll/settle', requirePermission('approve:loans'), async (c) => {
       message: `Pelunasan payroll periode ${parsed.data.periodMonth} berhasil dibukukan! Total: Rp ${result.totalSettledAmount.toLocaleString('id-ID')}`,
       data: result,
     });
-  } catch (err: any) {
-    return c.json({ success: false, message: err.message || 'Gagal memproses pelunasan payroll' }, 400);
+  } catch (err: unknown) {
+    return c.json({ success: false, message: getErrorMessage(err, 'Gagal memproses pelunasan payroll') }, 400);
   }
 });
 
@@ -376,8 +377,8 @@ ewa.get('/fee-tiers', async (c) => {
   try {
     const tiers = await getEwaFeeTiers(db);
     return c.json({ success: true, data: tiers });
-  } catch (err: any) {
-    return c.json({ success: false, message: err.message || 'Gagal memuat tabel tarif biaya admin' }, 500);
+  } catch (err: unknown) {
+    return c.json({ success: false, message: getErrorMessage(err, 'Gagal memuat tabel tarif biaya admin') }, 500);
   }
 });
 
@@ -393,11 +394,11 @@ ewa.put('/fee-tiers', requirePermission('update:settings'), async (c) => {
   const actor = getActor(c);
   try {
     const beforeTiers = await getEwaFeeTiers(db);
-    const updated = await saveEwaFeeTiers(db, parsed.data.tiers as any);
+    const updated = await saveEwaFeeTiers(db, parsed.data.tiers);
 
     await audit(db, {
       actor,
-      action: 'update_ewa_fee_tiers' as any,
+      action: 'update_ewa_fee_tiers',
       entity: 'ewa_fee_tiers',
       before: { count: beforeTiers.length, tiers: beforeTiers },
       after: { count: updated.length, tiers: updated },
@@ -409,8 +410,8 @@ ewa.put('/fee-tiers', requirePermission('update:settings'), async (c) => {
       message: 'Tabel tarif biaya admin EWA berhasil disimpan!',
       data: updated,
     });
-  } catch (err: any) {
-    return c.json({ success: false, message: err.message || 'Gagal menyimpan tabel tarif' }, 400);
+  } catch (err: unknown) {
+    return c.json({ success: false, message: getErrorMessage(err, 'Gagal menyimpan tabel tarif') }, 400);
   }
 });
 
@@ -434,8 +435,8 @@ ewa.post('/calculate-fee', async (c) => {
         tier: calc.tier,
       },
     });
-  } catch (err: any) {
-    return c.json({ success: false, message: err.message || 'Gagal menghitung biaya admin' }, 400);
+  } catch (err: unknown) {
+    return c.json({ success: false, message: getErrorMessage(err, 'Gagal menghitung biaya admin') }, 400);
   }
 });
 

@@ -1,4 +1,5 @@
-import { Hono } from 'hono';
+import { Hono, type Context } from 'hono';
+import { getErrorMessage, getErrorStatus } from '../services/errors';
 import db from '../db';
 import type { JwtPayload } from '../types/auth';
 import {
@@ -124,8 +125,8 @@ memberSelfService.get('/ewa/quota', async (c) => {
         feeTiers,
       },
     });
-  } catch (err: any) {
-    return c.json({ success: false, message: err.message || 'Gagal memuat kuota EWA' }, 400);
+  } catch (err: unknown) {
+    return c.json({ success: false, message: getErrorMessage(err, 'Gagal memuat kuota EWA') }, 400);
   }
 });
 
@@ -134,8 +135,8 @@ memberSelfService.get('/ewa/fee-tiers', async (c) => {
   try {
     const tiers = await getEwaFeeTiers(db);
     return c.json({ success: true, data: tiers });
-  } catch (err: any) {
-    return c.json({ success: false, message: err.message || 'Gagal memuat tabel tarif' }, 500);
+  } catch (err: unknown) {
+    return c.json({ success: false, message: getErrorMessage(err, 'Gagal memuat tabel tarif') }, 500);
   }
 });
 
@@ -213,8 +214,8 @@ memberSelfService.post('/ewa/request', async (c) => {
       message: 'Pengajuan penarikan EWA berhasil dikirim! Menunggu proses pencairan oleh bagian kasir/keuangan.',
       data: result,
     }, 201);
-  } catch (err: any) {
-    return c.json({ success: false, message: err.message || 'Gagal mengajukan EWA' }, 400);
+  } catch (err: unknown) {
+    return c.json({ success: false, message: getErrorMessage(err, 'Gagal mengajukan EWA') }, 400);
   }
 });
 
@@ -263,8 +264,8 @@ memberSelfService.post('/savings/withdraw', async (c) => {
       message: 'Permohonan penarikan simpanan sukarela berhasil dikirim! Menunggu persetujuan pengurus/bendahara.',
       data: result,
     }, 201);
-  } catch (err: any) {
-    return c.json({ success: false, message: err.message || 'Gagal mengajukan penarikan simpanan sukarela' }, 400);
+  } catch (err: unknown) {
+    return c.json({ success: false, message: getErrorMessage(err, 'Gagal mengajukan penarikan simpanan sukarela') }, 400);
   }
 });
 
@@ -303,8 +304,8 @@ memberSelfService.post('/savings/deposit', async (c) => {
       message: 'Konfirmasi setoran simpanan berhasil dikirim! Menunggu verifikasi bendahara/pengurus.',
       data: result,
     }, 201);
-  } catch (err: any) {
-    return c.json({ success: false, message: err.message || 'Gagal mengirim konfirmasi setoran simpanan' }, 400);
+  } catch (err: unknown) {
+    return c.json({ success: false, message: getErrorMessage(err, 'Gagal mengirim konfirmasi setoran simpanan') }, 400);
   }
 });
 
@@ -406,17 +407,17 @@ memberSelfService.post('/loans/:loanId/early-settlement-request', async (c) => {
       },
       201
     );
-  } catch (err: any) {
-    const status = err?.statusCode || 400;
+  } catch (err: unknown) {
+    const status = getErrorStatus(err, 400);
     return c.json(
-      { success: false, message: err?.message || 'Gagal mengajukan pelunasan dipercepat' },
+      { success: false, message: getErrorMessage(err, 'Gagal mengajukan pelunasan dipercepat') },
       status
     );
   }
 });
 
 // Submit new loan application by member (accessible via /loans/apply and /loans)
-const handleLoanApplication = async (c: any) => {
+const handleLoanApplication = async (c: Context) => {
   const payload = c.get('jwtPayload') as JwtPayload;
   const memberId = payload.sub;
 
@@ -473,9 +474,9 @@ const handleLoanApplication = async (c: any) => {
         attachments: result.attachments,
       },
     });
-  } catch (err: any) {
-    const status = err.statusCode || err.status || 400;
-    return c.json({ success: false, message: err.message || 'Gagal mengajukan pinjaman' }, status);
+  } catch (err: unknown) {
+    const status = getErrorStatus(err, 400);
+    return c.json({ success: false, message: getErrorMessage(err, 'Gagal mengajukan pinjaman') }, status);
   }
 };
 
@@ -548,9 +549,9 @@ memberSelfService.post('/loans/:id/attachments', async (c) => {
       },
       201
     );
-  } catch (err: any) {
-    const status = err.statusCode || err.status || 400;
-    return c.json({ success: false, message: err.message || 'Gagal menambahkan dokumen susulan' }, status);
+  } catch (err: unknown) {
+    const status = getErrorStatus(err, 400);
+    return c.json({ success: false, message: getErrorMessage(err, 'Gagal menambahkan dokumen susulan') }, status);
   }
 });
 
@@ -581,9 +582,9 @@ memberSelfService.delete('/loans/:id/attachments/:attachmentId', async (c) => {
       success: true,
       message: 'Dokumen susulan berhasil dihapus.',
     });
-  } catch (err: any) {
-    const status = err.statusCode || err.status || 400;
-    return c.json({ success: false, message: err.message || 'Gagal menghapus dokumen susulan' }, status);
+  } catch (err: unknown) {
+    const status = getErrorStatus(err, 400);
+    return c.json({ success: false, message: getErrorMessage(err, 'Gagal menghapus dokumen susulan') }, status);
   }
 });
 
@@ -619,9 +620,9 @@ memberSelfService.get('/shu', async (c) => {
       success: true,
       data,
     });
-  } catch (err: any) {
-    const status = err.status || err.statusCode || 500;
-    return c.json({ success: false, message: err.message || 'Gagal menghitung SHU' }, status);
+  } catch (err: unknown) {
+    const status = getErrorStatus(err, 500);
+    return c.json({ success: false, message: getErrorMessage(err, 'Gagal menghitung SHU') }, status);
   }
 });
 

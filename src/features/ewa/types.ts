@@ -16,8 +16,13 @@ export interface PaymentSourceAccount {
 
 export interface PayrollRecapItem {
   employeeId: string;
+  nip?: string;
   name: string;
   department?: string;
+  isMember?: boolean;
+  totalAdvances?: number;
+  txCount?: number;
+  totalFee?: number;
   totalTransactions: number;
   totalDeduction: number;
   principalAmount?: number;
@@ -41,6 +46,7 @@ export interface PayrollRecapData {
   totalFee: number;
   totalDeduction: number;
   isSettled?: boolean;
+  isFullySettled?: boolean;
   settledAt?: string;
   items: PayrollRecapItem[];
 }

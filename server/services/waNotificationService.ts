@@ -1,4 +1,5 @@
 import type { Db } from '../db';
+import { getErrorMessage } from './errors';
 import dbDefault from '../db';
 
 export interface WaNotificationConfig {
@@ -90,8 +91,8 @@ export async function sendWaNotification(
       process.argv.some((a) => a.endsWith('test.ts') || a.endsWith('spec.ts'));
 
     const isNativeFetch =
-      (globalThis.fetch as any).name === 'fetch' ||
-      (globalThis.fetch as any).name === 'bound fetch';
+      globalThis.fetch.name === 'fetch' ||
+      globalThis.fetch.name === 'bound fetch';
 
     if (isTestRunner && isNativeFetch) {
       return false;
@@ -124,8 +125,8 @@ export async function sendWaNotification(
     }
 
     return true;
-  } catch (err: any) {
-    console.warn('[WA-Notification] Delivery failed:', err?.message || err);
+  } catch (err: unknown) {
+    console.warn('[WA-Notification] Delivery failed:', getErrorMessage(err, String(err)));
     return false;
   }
 }
@@ -159,8 +160,8 @@ export async function sendWaTestMessage(options?: {
       process.argv.some((a) => a.endsWith('test.ts') || a.endsWith('spec.ts'));
 
     const isNativeFetch =
-      (globalThis.fetch as any).name === 'fetch' ||
-      (globalThis.fetch as any).name === 'bound fetch';
+      globalThis.fetch.name === 'fetch' ||
+      globalThis.fetch.name === 'bound fetch';
 
     if (isTestRunner && isNativeFetch) {
       return { success: true, message: 'Pesan uji coba berhasil dikirim ke nomor WhatsApp pengurus!' };
@@ -195,8 +196,8 @@ export async function sendWaTestMessage(options?: {
     }
 
     return { success: true, message: 'Pesan uji coba berhasil dikirim ke nomor WhatsApp pengurus!' };
-  } catch (err: any) {
-    return { success: false, message: `Gagal mengirim: ${err?.message || 'Koneksi timeout atau gagal'}` };
+  } catch (err: unknown) {
+    return { success: false, message: `Gagal mengirim: ${getErrorMessage(err, 'Koneksi timeout atau gagal')}` };
   }
 }
 
@@ -276,8 +277,8 @@ export async function notifySavingsWithdrawal(params: {
       console.warn(`[WA-Notification] notifySavingsWithdrawal: delivery failed or disabled for ${params.memberName}`);
     }
     return success;
-  } catch (err: any) {
-    console.warn(`[WA-Notification] notifySavingsWithdrawal encountered error:`, err?.message || err);
+  } catch (err: unknown) {
+    console.warn(`[WA-Notification] notifySavingsWithdrawal encountered error:`, getErrorMessage(err, String(err)));
     return false;
   }
 }
@@ -328,8 +329,8 @@ export async function notifySavingsWithdrawalApproved(params: {
         console.warn(`[WA-Notification] notifySavingsWithdrawalApproved: delivery failed to member phone: ${params.memberPhone}`);
       }
     }
-  } catch (err: any) {
-    console.warn(`[WA-Notification] notifySavingsWithdrawalApproved encountered error:`, err?.message || err);
+  } catch (err: unknown) {
+    console.warn(`[WA-Notification] notifySavingsWithdrawalApproved encountered error:`, getErrorMessage(err, String(err)));
   }
   return sent;
 }
@@ -358,8 +359,8 @@ export async function notifySavingsWithdrawalRejected(params: {
     } else {
       sent = await sendWaNotification(msg, { db: params.db });
     }
-  } catch (err: any) {
-    console.warn(`[WA-Notification] notifySavingsWithdrawalRejected encountered error:`, err?.message || err);
+  } catch (err: unknown) {
+    console.warn(`[WA-Notification] notifySavingsWithdrawalRejected encountered error:`, getErrorMessage(err, String(err)));
   }
   return sent;
 }
@@ -459,8 +460,8 @@ export async function notifyNewFeedback(params: {
     if (!sent) {
       console.warn(`[WA-Notification] notifyNewFeedback: delivery failed or disabled for feedback from ${params.userName}`);
     }
-  } catch (err: any) {
-    console.warn(`[WA-Notification] notifyNewFeedback encountered error:`, err?.message || err);
+  } catch (err: unknown) {
+    console.warn(`[WA-Notification] notifyNewFeedback encountered error:`, getErrorMessage(err, String(err)));
   }
   return sent;
 }
@@ -508,8 +509,8 @@ export async function notifyEarlySettlementApproved(params: {
     } else {
       sent = await sendWaNotification(msg, { db: params.db });
     }
-  } catch (err: any) {
-    console.warn(`[WA-Notification] notifyEarlySettlementApproved error:`, err?.message || err);
+  } catch (err: unknown) {
+    console.warn(`[WA-Notification] notifyEarlySettlementApproved error:`, getErrorMessage(err, String(err)));
   }
   return sent;
 }
@@ -535,8 +536,8 @@ export async function notifyEarlySettlementRejected(params: {
     } else {
       sent = await sendWaNotification(msg, { db: params.db });
     }
-  } catch (err: any) {
-    console.warn(`[WA-Notification] notifyEarlySettlementRejected error:`, err?.message || err);
+  } catch (err: unknown) {
+    console.warn(`[WA-Notification] notifyEarlySettlementRejected error:`, getErrorMessage(err, String(err)));
   }
   return sent;
 }

@@ -10,7 +10,7 @@ import type { TableColumn } from '@astryxdesign/core/Table';
 import { getEwaPaycycleDates } from '../../../utils/exportUtils';
 import { getDefaultSettleDate } from '../utils';
 import { apiFetch } from '../../../config';
-import type { PayrollRecapData } from '../types';
+import type { PayrollRecapData, PayrollRecapItem } from '../types';
 
 interface PayrollTabProps {
   payrollMonth: string;
@@ -72,8 +72,8 @@ export function PayrollTab({
       } else {
         onError(data.message || 'Gagal memproses pelunasan payroll');
       }
-    } catch (err: any) {
-      onError(err?.message || 'Terjadi kesalahan jaringan');
+    } catch (err: unknown) {
+      onError(err instanceof Error ? err.message : 'Terjadi kesalahan jaringan');
     } finally {
       setSettleLoading(false);
     }
@@ -146,8 +146,8 @@ export function PayrollTab({
             <Spinner size="md" />
           ) : payrollRecap?.items && payrollRecap.items.length > 0 ? (
             <VStack gap={4}>
-              <Table<any>
-                data={payrollRecap.items}
+              <Table<PayrollRecapItem & Record<string, unknown>>
+                data={payrollRecap.items as Array<PayrollRecapItem & Record<string, unknown>>}
                 idKey="employeeId"
                 density="balanced"
                 dividers="rows"
@@ -156,15 +156,15 @@ export function PayrollTab({
                     key: 'nip',
                     header: 'NIP',
                     width: pixel(120),
-                    renderCell: (it: any) => (
-                      <Text type="body">{isDemoMode ? maskNip(it.employeeId, it.nip) : it.nip}</Text>
+                    renderCell: (it) => (
+                      <Text type="body">{isDemoMode ? maskNip(it.employeeId, it.nip || '') : it.nip || '-'}</Text>
                     ),
                   },
                   {
                     key: 'name',
                     header: 'Nama Karyawan',
                     width: proportional(1.5),
-                    renderCell: (it: any) => (
+                    renderCell: (it) => (
                       <Text type="body" weight="semibold">
                         {isDemoMode ? maskName(it.employeeId, it.name) : it.name}
                       </Text>
@@ -174,7 +174,7 @@ export function PayrollTab({
                     key: 'status',
                     header: 'Status Anggota',
                     width: pixel(130),
-                    renderCell: (it: any) => (
+                    renderCell: (it) => (
                       <StatusBadge status={it.isMember ? 'Anggota' : 'Non-Anggota'} />
                     ),
                   },
@@ -182,13 +182,13 @@ export function PayrollTab({
                     key: 'totalAdvances',
                     header: 'Total Kasbon EWA',
                     width: pixel(150),
-                    renderCell: (it: any) => <Text type="body">{formatRp(it.totalAdvances)}</Text>,
+                    renderCell: (it) => <Text type="body">{formatRp(it.totalAdvances ?? it.principalAmount ?? 0)}</Text>,
                   },
                   {
                     key: 'txCount',
                     header: 'Transaksi',
                     width: pixel(90),
-                    renderCell: (it: any) => (
+                    renderCell: (it) => (
                       <Text type="body">{it.txCount ? `${it.txCount}x` : '1x'}</Text>
                     ),
                   },
@@ -196,21 +196,21 @@ export function PayrollTab({
                     key: 'totalFee',
                     header: 'Fee Layanan',
                     width: pixel(130),
-                    renderCell: (it: any) => <Text type="body">{formatRp(it.totalFee)}</Text>,
+                    renderCell: (it) => <Text type="body">{formatRp(it.totalFee ?? it.feeAmount ?? 0)}</Text>,
                   },
                   {
                     key: 'totalDeduction',
                     header: 'Total Potong Gaji',
                     width: pixel(160),
-                    renderCell: (it: any) => (
+                    renderCell: (it) => (
                       <Text type="body" weight="bold">{formatRp(it.totalDeduction)}</Text>
                     ),
                   },
-                ] as TableColumn<any>[]}
+                ] as TableColumn<PayrollRecapItem & Record<string, unknown>>[]}
               />
 
               <HStack justify="end" gap={3} vAlign="center" wrap="wrap">
-                {payrollRecap.isSettled || (payrollRecap as any).isFullySettled ? (
+                {payrollRecap.isSettled || payrollRecap.isFullySettled ? (
                   <StatusBadge status="Lunas Payroll" label="✅ Periode Ini Sudah Lunas Payroll" />
                 ) : (
                   <>
