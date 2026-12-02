@@ -144,7 +144,7 @@ describe("EWA Component Permissions & Tabs", () => {
     });
 
     const exportUtilsModule = await import("../utils/exportUtils");
-    const exportSpy = spyOn(exportUtilsModule, "exportEwaPayrollToExcel").mockImplementation(() => {});
+    const exportSpy = spyOn(exportUtilsModule, "exportEwaPayrollToExcel").mockImplementation(async () => {});
 
     try {
       await act(async () => {

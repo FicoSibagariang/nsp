@@ -34,7 +34,7 @@ describe("EWA Payroll XLSX Export Utilities", () => {
   });
 
   describe("exportEwaPayrollToExcel", () => {
-    test("creates workbook with exact HRIS/Wagely Repayment Summary Report format", () => {
+    test("creates workbook with exact HRIS/Wagely Repayment Summary Report format", async () => {
       let capturedWorkbook: XLSX.WorkBook | null = null;
       let capturedFilename: string | null = null;
 
@@ -68,7 +68,7 @@ describe("EWA Payroll XLSX Export Utilities", () => {
           },
         ];
 
-        exportEwaPayrollToExcel(testItems, {
+        await exportEwaPayrollToExcel(testItems, {
           companyName: "PT Media Antar Nusa",
           paycycleLabel: "2026-08-26 s/d 2026-09-25",
           filename: "ewa-repayment-2026-08-26-sd-2026-09-25.xlsx",
@@ -160,7 +160,7 @@ describe("EWA Payroll XLSX Export Utilities", () => {
   });
 
   describe("exportLoanPayrollDeductionsToExcel", () => {
-    test("creates workbook with exact HRIS Potong Gaji Angsuran format", () => {
+    test("creates workbook with exact HRIS Potong Gaji Angsuran format", async () => {
       let capturedWorkbook: XLSX.WorkBook | null = null;
       let capturedFilename: string | null = null;
 
@@ -188,7 +188,7 @@ describe("EWA Payroll XLSX Export Utilities", () => {
           },
         ];
 
-        exportLoanPayrollDeductionsToExcel(testItems, "potong_gaji_angsuran_september_2026.xlsx");
+        await exportLoanPayrollDeductionsToExcel(testItems, "potong_gaji_angsuran_september_2026.xlsx");
 
         expect(writeFileSpy).toHaveBeenCalledTimes(1);
         expect(capturedFilename as unknown as string).toBe("potong_gaji_angsuran_september_2026.xlsx");
@@ -213,7 +213,7 @@ describe("EWA Payroll XLSX Export Utilities", () => {
       }
     });
 
-    test("appends download link to targetContainer when inside a modal dialog", () => {
+    test("appends download link to targetContainer when inside a modal dialog", async () => {
       const container = document.createElement("div");
       document.body.appendChild(container);
 
@@ -240,7 +240,7 @@ describe("EWA Payroll XLSX Export Utilities", () => {
           },
         ];
 
-        exportLoanPayrollDeductionsToExcel(testItems, "potong_gaji_test.xlsx", container);
+        await exportLoanPayrollDeductionsToExcel(testItems, "potong_gaji_test.xlsx", container);
 
         expect(clicked).toBe(true);
       } finally {

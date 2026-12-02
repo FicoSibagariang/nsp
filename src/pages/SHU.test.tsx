@@ -142,8 +142,8 @@ describe('SHU Page', () => {
     let pdfSpy: any;
 
     beforeEach(() => {
-      excelSpy = spyOn(exportUtils, 'exportToExcel').mockImplementation(() => {});
-      pdfSpy = spyOn(exportUtils, 'exportToPDF').mockImplementation(() => {});
+      excelSpy = spyOn(exportUtils, 'exportToExcel').mockImplementation(async () => {});
+      pdfSpy = spyOn(exportUtils, 'exportToPDF').mockImplementation(async () => {});
     });
 
     afterEach(() => {

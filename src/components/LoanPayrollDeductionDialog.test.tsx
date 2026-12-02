@@ -52,7 +52,7 @@ describe("LoanPayrollDeductionDialogComponent", () => {
       return Promise.resolve([] as any);
     });
 
-    exportSpy = spyOn(exportUtilsModule, "exportLoanPayrollDeductionsToExcel").mockImplementation(() => {});
+    exportSpy = spyOn(exportUtilsModule, "exportLoanPayrollDeductionsToExcel").mockImplementation(async () => {});
   });
 
   afterEach(() => {
