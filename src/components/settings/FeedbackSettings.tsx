@@ -7,6 +7,7 @@ import {
   EyeIcon,
 } from '@heroicons/react/24/outline';
 import { api } from '../../services/api';
+import { getAuthenticatedFileUrl } from '../../utils/fileUrl';
 import { useToast } from '@astryxdesign/core/Toast';
 import { StatusBadge } from '../common/StatusBadge';
 import { Button } from '@astryxdesign/core/Button';
@@ -328,7 +329,7 @@ export const FeedbackSettings: React.FC<FeedbackSettingsProps> = ({ hideHeader =
                 renderCell: (item) =>
                   item.screenshot_url ? (
                     <div
-                      onClick={() => setPreviewImage(item.screenshot_url)}
+                      onClick={() => setPreviewImage(getAuthenticatedFileUrl(item.screenshot_url))}
                       style={{
                         cursor: 'pointer',
                         width: '64px',
@@ -339,7 +340,7 @@ export const FeedbackSettings: React.FC<FeedbackSettingsProps> = ({ hideHeader =
                       }}
                     >
                       <img
-                        src={item.screenshot_url}
+                        src={getAuthenticatedFileUrl(item.screenshot_url)}
                         alt="Screenshot"
                         style={{ width: '100%', height: '100%', objectFit: 'cover' }}
                       />
@@ -455,11 +456,11 @@ export const FeedbackSettings: React.FC<FeedbackSettingsProps> = ({ hideHeader =
                       icon={<Icon icon={ArrowsPointingOutIcon} size="sm" />}
                       variant="ghost"
                       size="sm"
-                      onClick={() => setPreviewImage(selectedItem.screenshot_url)}
+                      onClick={() => setPreviewImage(getAuthenticatedFileUrl(selectedItem.screenshot_url))}
                     />
                   </HStack>
                   <div
-                    onClick={() => setPreviewImage(selectedItem.screenshot_url)}
+                    onClick={() => setPreviewImage(getAuthenticatedFileUrl(selectedItem.screenshot_url))}
                     style={{
                       cursor: 'pointer',
                       borderRadius: 'var(--radius-lg)',
@@ -470,7 +471,7 @@ export const FeedbackSettings: React.FC<FeedbackSettingsProps> = ({ hideHeader =
                     }}
                   >
                     <img
-                      src={selectedItem.screenshot_url}
+                      src={getAuthenticatedFileUrl(selectedItem.screenshot_url)}
                       alt="Tangkapan Layar"
                       style={{
                         width: '100%',

@@ -5,8 +5,12 @@
 export function getAuthenticatedFileUrl(rawUrl?: string | null): string {
   if (!rawUrl) return '';
 
-  // Only append token for sensitive financial uploads
-  if (!rawUrl.startsWith('/uploads/loans/') && !rawUrl.startsWith('/uploads/savings/')) {
+  // Only append token for protected uploads
+  if (
+    !rawUrl.startsWith('/uploads/loans/') &&
+    !rawUrl.startsWith('/uploads/savings/') &&
+    !rawUrl.startsWith('/uploads/feedbacks/')
+  ) {
     return rawUrl;
   }
 
