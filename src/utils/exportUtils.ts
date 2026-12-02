@@ -1,6 +1,4 @@
-import * as XLSX from 'xlsx';
-import jsPDF from 'jspdf';
-import autoTable from 'jspdf-autotable';
+import type { WorkBook } from 'xlsx';
 
 interface ExportColumn<T> {
   header: string;
@@ -14,11 +12,12 @@ interface ExportColumn<T> {
  * the download link is appended to that container rather than document.body
  * because Chromium/Safari marks document.body as inert during showModal().
  */
-export function saveWorkbook(
-  workbook: XLSX.WorkBook,
+export async function saveWorkbook(
+  workbook: WorkBook,
   filename: string,
   targetContainer?: HTMLElement | null
-) {
+): Promise<void> {
+  const XLSX = await import('xlsx');
   const finalFilename = filename.endsWith('.xlsx') ? filename : `${filename}.xlsx`;
 
   if (typeof window !== 'undefined' && typeof document !== 'undefined') {
@@ -55,14 +54,15 @@ export function saveWorkbook(
   XLSX.writeFile(workbook, finalFilename);
 }
 
-export function exportToExcel<T>(
+export async function exportToExcel<T>(
   data: T[],
   columns: ExportColumn<T>[],
   filename: string,
   targetContainer?: HTMLElement | null
-) {
+): Promise<void> {
+  const XLSX = await import('xlsx');
   const rowData = data.map((item) => {
-    const row: Record<string, any> = {};
+    const row: Record<string, unknown> = {};
     columns.forEach((col) => {
       row[col.header] = col.render ? col.render(item) : item[col.key as keyof T];
     });
@@ -72,21 +72,30 @@ export function exportToExcel<T>(
   const worksheet = XLSX.utils.json_to_sheet(rowData);
   const workbook = XLSX.utils.book_new();
   XLSX.utils.book_append_sheet(workbook, worksheet, 'Data');
-  
-  saveWorkbook(workbook, `${filename}.xlsx`, targetContainer);
+
+  await saveWorkbook(workbook, `${filename}.xlsx`, targetContainer);
 }
 
-export function exportToPDF<T>(data: T[], columns: ExportColumn<T>[], filename: string, title: string) {
+export async function exportToPDF<T>(
+  data: T[],
+  columns: ExportColumn<T>[],
+  filename: string,
+  title: string
+): Promise<void> {
+  const [{ jsPDF }, { default: autoTable }] = await Promise.all([
+    import('jspdf'),
+    import('jspdf-autotable'),
+  ]);
   const doc = new jsPDF('landscape');
-  
+
   doc.setFontSize(14);
   doc.text(title, 14, 15);
   doc.setFontSize(10);
   doc.text(`Periode: ${new Date().toLocaleDateString('id-ID')}`, 14, 22);
 
-  const head = [columns.map(c => c.header)];
-  const body = data.map(item => 
-    columns.map(col => col.render ? col.render(item) : String(item[col.key as keyof T] ?? ''))
+  const head = [columns.map((c) => c.header)];
+  const body = data.map((item) =>
+    columns.map((col) => (col.render ? col.render(item) : String(item[col.key as keyof T] ?? '')))
   );
 
   autoTable(doc, {
@@ -104,20 +113,24 @@ export function exportToPDF<T>(data: T[], columns: ExportColumn<T>[], filename: 
  * Calculates EWA paycycle dates based on the payroll month (YYYY-MM).
  * Nusanet paycycle runs from the 26th of the previous month to the 25th of the current month.
  */
-export function getEwaPaycycleDates(periodMonth: string): { startDate: string; endDate: string; label: string } {
+export function getEwaPaycycleDates(periodMonth: string): {
+  startDate: string;
+  endDate: string;
+  label: string;
+} {
   const [yearStr, monthStr] = periodMonth.split('-');
   const year = parseInt(yearStr, 10);
   const month = parseInt(monthStr, 10); // 1-12
-  
+
   // End date is 25th of the current periodMonth
   const endDate = `${year}-${String(month).padStart(2, '0')}-25`;
-  
+
   // Start date is 26th of the previous month
   const prevDate = new Date(year, month - 2, 26);
   const prevYear = prevDate.getFullYear();
   const prevMonth = String(prevDate.getMonth() + 1).padStart(2, '0');
   const startDate = `${prevYear}-${prevMonth}-26`;
-  
+
   return {
     startDate,
     endDate,
@@ -146,13 +159,14 @@ export interface EwaPayrollExportOptions {
 /**
  * Exports EWA payroll deduction recap to an XLSX file in standard HRIS/Wagely Repayment Summary Report format.
  */
-export function exportEwaPayrollToExcel(
+export async function exportEwaPayrollToExcel(
   items: EwaPayrollExportItem[],
   options?: EwaPayrollExportOptions
-) {
+): Promise<void> {
+  const XLSX = await import('xlsx');
   const companyName = options?.companyName || 'PT Media Antar Nusa';
   const paycycleLabel = options?.paycycleLabel || '';
-  const filename = options?.filename || `Rekap_Potongan_Payroll_EWA.xlsx`;
+  const filename = options?.filename || 'Rekap_Potongan_Payroll_EWA.xlsx';
 
   const rows: (string | number | null | undefined)[][] = [
     [companyName],
@@ -237,7 +251,7 @@ export function exportEwaPayrollToExcel(
   XLSX.utils.book_append_sheet(workbook, worksheet, 'Repayment Summary Report');
 
   const finalFilename = filename.endsWith('.xlsx') ? filename : `${filename}.xlsx`;
-  saveWorkbook(workbook, finalFilename, options?.targetContainer);
+  await saveWorkbook(workbook, finalFilename, options?.targetContainer);
 }
 
 /**
@@ -245,8 +259,18 @@ export function exportEwaPayrollToExcel(
  */
 export function getIndonesianMonthName(monthNumber: number): string {
   const months = [
-    'januari', 'februari', 'maret', 'april', 'mei', 'juni',
-    'juli', 'agustus', 'september', 'oktober', 'november', 'desember'
+    'januari',
+    'februari',
+    'maret',
+    'april',
+    'mei',
+    'juni',
+    'juli',
+    'agustus',
+    'september',
+    'oktober',
+    'november',
+    'desember',
   ];
   return months[(monthNumber - 1) % 12] || '';
 }
@@ -264,11 +288,12 @@ export interface LoanPayrollDeductionExportItem {
  * Exports monthly loan installment payroll deductions to an XLSX file in standard HRIS import format.
  * Generates Sheet "Potong Gaji Angsuran" with columns: Employee ID, Name, Current Amount, New Amount, Note.
  */
-export function exportLoanPayrollDeductionsToExcel(
+export async function exportLoanPayrollDeductionsToExcel(
   items: LoanPayrollDeductionExportItem[],
   filename: string,
   targetContainer?: HTMLElement | null
-) {
+): Promise<void> {
+  const XLSX = await import('xlsx');
   const rows: (string | number)[][] = [
     ['Employee ID', 'Name', 'Current Amount', 'New Amount', 'Note'],
   ];
@@ -288,5 +313,5 @@ export function exportLoanPayrollDeductionsToExcel(
   XLSX.utils.book_append_sheet(workbook, worksheet, 'Potong Gaji Angsuran');
 
   const finalFilename = filename.endsWith('.xlsx') ? filename : `${filename}.xlsx`;
-  saveWorkbook(workbook, finalFilename, targetContainer);
+  await saveWorkbook(workbook, finalFilename, targetContainer);
 }

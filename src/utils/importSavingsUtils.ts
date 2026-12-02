@@ -1,6 +1,6 @@
-import * as XLSX from 'xlsx';
+type XlsxModule = typeof import('xlsx');
 
-function formatDateToYmd(val: any): string | undefined {
+function formatDateToYmd(val: unknown, XLSX: XlsxModule): string | undefined {
   if (!val) return undefined;
   
   // Handle Excel serial number date
@@ -56,6 +56,7 @@ export interface ParsedSavingsImportRow {
  * Handles different column namings gracefully.
  */
 export async function parseSavingsImportFile(file: File): Promise<ParsedSavingsImportRow[]> {
+  const XLSX = await import('xlsx');
   const buffer = await file.arrayBuffer();
   const workbook = XLSX.read(buffer, { type: 'array' });
   const firstSheetName = workbook.SheetNames[0];
@@ -102,7 +103,7 @@ export async function parseSavingsImportFile(file: File): Promise<ParsedSavingsI
     const memberName = namaKey ? String(row[namaKey] || '').trim() : undefined;
     const rawType = jenisKey ? String(row[jenisKey] || '').toLowerCase().trim() : '';
     const rawNominal = String(row[nominalKey] || '').trim();
-    const rawTanggal = tanggalKey ? formatDateToYmd(row[tanggalKey]) : undefined;
+    const rawTanggal = tanggalKey ? formatDateToYmd(row[tanggalKey], XLSX) : undefined;
 
     let savingsType: 'pokok' | 'wajib' | 'sukarela' = 'pokok';
     if (rawType.includes('wajib')) savingsType = 'wajib';
