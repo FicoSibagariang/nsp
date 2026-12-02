@@ -28,7 +28,6 @@ import feedbacksRoutes from './routes/feedbacks'
 import protectedFilesRoutes from './routes/protectedFiles'
 import mobileRoutes from './mobile'
 import { registerLegacyAuthAliases } from './lib/authLegacy'
-import { serveStatic } from 'hono/bun'
 
 import { HTTPException } from 'hono/http-exception'
 import { logger } from 'hono/logger'
@@ -205,11 +204,8 @@ app.route('/api/v1', apiRoutes)
 registerLegacyAuthAliases(app)
 app.route('/api', mobileRoutes)
 
-// Protect sensitive financial uploads (loans attachments, savings deposit proofs) with auth & IDOR check
+// Protect sensitive uploads (loans attachments, savings deposit proofs, feedback screenshots) with auth & IDOR check
 app.route('/uploads', protectedFilesRoutes)
-
-// Serve non-sensitive uploads (feedbacks screenshots) statically
-app.use('/uploads/feedbacks/*', serveStatic({ root: './' }))
 
 // OpenAPI spec + Swagger UI (available in dev/test/staging)
 app.route('/', docsRoutes)

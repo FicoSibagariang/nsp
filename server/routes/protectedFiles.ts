@@ -9,6 +9,7 @@ const protectedFiles = new Hono();
 
 const LOANS_DIR = join(process.cwd(), 'uploads', 'loans');
 const SAVINGS_DIR = join(process.cwd(), 'uploads', 'savings');
+const FEEDBACKS_DIR = join(process.cwd(), 'uploads', 'feedbacks');
 
 const MIME_MAP: Record<string, string> = {
   '.pdf': 'application/pdf',
@@ -88,6 +89,24 @@ async function authenticateFileRequest(c: any): Promise<AuthContextResult> {
       errorMessage: 'Token autentikasi tidak valid atau telah kadaluarsa',
     };
   }
+}
+
+function serveProtectedFile(filePath: string, safeName: string): Response | null {
+  if (!existsSync(filePath)) {
+    return null;
+  }
+
+  const ext = extname(safeName).toLowerCase();
+  const contentType = MIME_MAP[ext] || 'application/octet-stream';
+  const file = Bun.file(filePath);
+
+  return new Response(file, {
+    headers: {
+      'Content-Type': contentType,
+      'X-Content-Type-Options': 'nosniff',
+      'Cache-Control': 'private, no-cache, no-store, must-revalidate',
+    },
+  });
 }
 
 /**
@@ -199,22 +218,45 @@ protectedFiles.get('/savings/:filename', async (c) => {
     }
   }
 
-  const filePath = join(SAVINGS_DIR, safeName);
-  if (!existsSync(filePath)) {
+  const response = serveProtectedFile(join(SAVINGS_DIR, safeName), safeName);
+  if (!response) {
     return c.json({ success: false, message: 'File tidak ditemukan' }, 404);
   }
+  return response;
+});
 
-  const ext = extname(safeName).toLowerCase();
-  const contentType = MIME_MAP[ext] || 'application/octet-stream';
-  const file = Bun.file(filePath);
+/**
+ * Serves a feedback screenshot after authentication and admin/owner check.
+ */
+protectedFiles.get('/feedbacks/:filename', async (c) => {
+  const rawFilename = c.req.param('filename');
+  const safeName = basename(rawFilename);
 
-  return new Response(file, {
-    headers: {
-      'Content-Type': contentType,
-      'X-Content-Type-Options': 'nosniff',
-      'Cache-Control': 'private, no-cache, no-store, must-revalidate',
-    },
-  });
+  const auth = await authenticateFileRequest(c);
+  if (!auth.authenticated || !auth.user) {
+    return c.json(
+      { success: false, message: auth.errorMessage || 'Unauthorized' },
+      (auth.errorStatus || 401) as 401
+    );
+  }
+
+  const { sub, role } = auth.user;
+
+  if (role !== 'admin' && role !== 'superadmin') {
+    const matchedFeedback = await db
+      .query('SELECT user_id FROM user_feedbacks WHERE screenshot_url LIKE ? LIMIT 1')
+      .get<{ user_id: string | null }>(`%${safeName}%`);
+
+    if (!matchedFeedback || matchedFeedback.user_id !== sub) {
+      return c.json({ success: false, message: 'Akses ditolak: Lampiran bukan milik Anda' }, 403);
+    }
+  }
+
+  const response = serveProtectedFile(join(FEEDBACKS_DIR, safeName), safeName);
+  if (!response) {
+    return c.json({ success: false, message: 'File tidak ditemukan' }, 404);
+  }
+  return response;
 });
 
 export default protectedFiles;
