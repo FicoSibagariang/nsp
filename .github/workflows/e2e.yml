@@ -1,7 +1,9 @@
 name: E2E Tests
-# Manual only — run from Actions → E2E Tests → Run workflow
 on:
   workflow_dispatch:
+  schedule:
+    # Jalankan otomatis setiap Senin pukul 02:00 UTC (09:00 WIB)
+    - cron: '0 2 * * 1'
 
 jobs:
   e2e:
