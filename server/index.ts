@@ -93,10 +93,20 @@ app.use('/*', cors({
   credentials: true,
 }))
 
+const runCleanupTask = async (label: string, task: () => Promise<void>) => {
+  try {
+    await task();
+  } catch (err) {
+    console.error(`[Cleanup] ${label} failed:`, err);
+  }
+};
+
 const cleanupTokenBlacklist = async () => {
-  const now = Date.now();
-  // Clean up expired access token blacklists (by jti_token)
-  await db.run("DELETE FROM token_blacklist WHERE expires_at < ?", [now]);
+  await runCleanupTask('token_blacklist', async () => {
+    const now = Date.now();
+    // Clean up expired access token blacklists (by jti_token)
+    await db.run("DELETE FROM token_blacklist WHERE expires_at < ?", [now]);
+  });
 };
 
 const tokenCleanupInterval = setInterval(cleanupTokenBlacklist, 60 * 60 * 1000); // 1 hour
@@ -106,8 +116,10 @@ if (typeof tokenCleanupInterval.unref === 'function') {
 
 // Cleanup expired refresh tokens from refresh_token_blacklist
 const cleanupRefreshTokenBlacklist = async () => {
-  const now = Date.now();
-  await db.run("DELETE FROM refresh_token_blacklist WHERE expires_at < ?", [now]);
+  await runCleanupTask('refresh_token_blacklist', async () => {
+    const now = Date.now();
+    await db.run("DELETE FROM refresh_token_blacklist WHERE expires_at < ?", [now]);
+  });
 };
 
 const refreshTokenCleanupInterval = setInterval(cleanupRefreshTokenBlacklist, 60 * 60 * 1000); // 1 hour
@@ -116,8 +128,10 @@ if (typeof refreshTokenCleanupInterval.unref === 'function') {
 }
 
 const cleanupAttempts = async () => {
-  const now = Date.now();
-  await db.run("DELETE FROM rate_limits WHERE reset_at < ?", [now]);
+  await runCleanupTask('rate_limits', async () => {
+    const now = Date.now();
+    await db.run("DELETE FROM rate_limits WHERE reset_at < ?", [now]);
+  });
 };
 
 const cleanupInterval = setInterval(cleanupAttempts, 15 * 60 * 1000); // run every 15 minutes
@@ -125,10 +139,38 @@ if (typeof cleanupInterval.unref === 'function') {
   cleanupInterval.unref();
 }
 
+let isShuttingDown = false;
+const shutdown = async (signal: string, exit: (code: number) => void = process.exit) => {
+  if (isShuttingDown) return;
+  isShuttingDown = true;
+  console.log(`Received ${signal}, shutting down gracefully...`);
+  clearInterval(tokenCleanupInterval);
+  clearInterval(refreshTokenCleanupInterval);
+  clearInterval(cleanupInterval);
+  try {
+    await db.close();
+  } catch (err) {
+    console.error('[Shutdown] Error closing database:', err);
+  } finally {
+    if (exit !== process.exit) {
+      isShuttingDown = false;
+    }
+  }
+  exit(0);
+};
+
+process.on('SIGTERM', () => {
+  void shutdown('SIGTERM');
+});
+process.on('SIGINT', () => {
+  void shutdown('SIGINT');
+});
+
 export const _test = {
   cleanupAttempts,
   cleanupTokenBlacklist,
-  cleanupRefreshTokenBlacklist
+  cleanupRefreshTokenBlacklist,
+  shutdown,
 };
 
 app.use('/api/v1/*', authMiddleware)
@@ -177,7 +219,12 @@ export type { AppContractType as AppType } from './openapi'
 const port = parseInt(process.env.PORT || '3000', 10)
 
 console.log(`Hono server running on http://localhost:${port}`)
-console.log(`Started development server: http://localhost:${port}`)
+const isProduction = (process.env.NODE_ENV || Bun.env.NODE_ENV) === 'production'
+console.log(
+  isProduction
+    ? `Started production server on port ${port}`
+    : `Started development server: http://localhost:${port}`
+)
 
 export { app }
 export default {
