@@ -159,18 +159,19 @@ export default function SHU() {
   }, [isProjection, hasSimpananShare, hasPinjamanShare, isDemoMode]);
 
   const exportCols = useMemo(() => {
-    const cols = [
+    type ShuMemberRow = SHUData['alokasiAnggota'][number];
+    const cols: Array<{ header: string; key: string; render?: (item: ShuMemberRow) => string | number }> = [
       { header: 'Nama Anggota', key: 'name' },
-      { header: 'Status', key: 'status', render: (item: any) => item.status || 'Aktif' },
-      { header: 'Saldo Rata-Rata (ADB)', key: 'averageSavings', render: (item: any) => formatRp(item.averageSavings ?? item.totalSavings) },
-      { header: 'Saldo Akhir Simpanan', key: 'totalSavings', render: (item: any) => formatRp(item.totalSavings) },
+      { header: 'Status', key: 'status', render: (item) => item.status || 'Aktif' },
+      { header: 'Saldo Rata-Rata (ADB)', key: 'averageSavings', render: (item) => formatRp(item.averageSavings ?? item.totalSavings) },
+      { header: 'Saldo Akhir Simpanan', key: 'totalSavings', render: (item) => formatRp(item.totalSavings) },
     ];
 
     if (hasSimpananShare) {
       cols.push({
         header: 'Jasa Simpanan',
         key: 'savingsShare',
-        render: (item: any) => formatRp(item.savingsShare ?? 0),
+        render: (item) => formatRp(item.savingsShare ?? 0),
       });
     }
 
@@ -178,14 +179,14 @@ export default function SHU() {
       cols.push({
         header: 'Jasa Pinjaman',
         key: 'loansShare',
-        render: (item: any) => formatRp(item.loansShare ?? 0),
+        render: (item) => formatRp(item.loansShare ?? 0),
       });
     }
 
     cols.push({
       header: isProjection ? 'Estimasi SHU Akhir Tahun' : 'Alokasi SHU',
       key: 'shu',
-      render: (item: any) => formatRp(item.shu),
+      render: (item) => formatRp(item.shu),
     });
 
     return cols;
@@ -355,7 +356,7 @@ export default function SHU() {
                               <Cell key={`cell-${index}`} fill={getCategoricalColor(index)} />
                             ))}
                           </Pie>
-                          <Tooltip formatter={(value: any) => formatRp(value)} {...getThemedTooltipProps()} />
+                          <Tooltip formatter={(value) => formatRp(Number(value ?? 0))} {...getThemedTooltipProps()} />
                           <Legend />
                         </PieChart>
                       </ResponsiveContainer>

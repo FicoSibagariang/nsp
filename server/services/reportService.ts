@@ -2,6 +2,24 @@ import defaultDb, { type Db } from '../db'
 import type { ReportMembersStats, ReportLoansStats, InterestPaymentRow } from '../db/entities'
 import { calculateLoanInterest } from './loanService'
 
+interface CashflowAggregateRow {
+  category: 'inflow' | 'outflow'
+  counter_code: string
+  counter_name: string
+  counter_type: string
+  reference_type: string
+  total: number | string
+}
+
+interface AccountBalanceRow {
+  code: string
+  name: string
+  type: string
+  normal_balance: string
+  total_debit: number | string
+  total_credit: number | string
+}
+
 export async function getReportsSummary(database: Db = defaultDb) {
   const memberStats = await database.query(`
     SELECT 
@@ -373,8 +391,8 @@ export async function getCashflowStatementReport(startDate?: string, endDate?: s
     ORDER BY category, total DESC
   `
 
-  const rows = await database.query(query).all(...params)
-  return rows.map((r: any) => ({
+  const rows = await database.query(query).all<CashflowAggregateRow>(...params)
+  return rows.map((r) => ({
     category: r.category,
     subcategory: r.counter_name || r.reference_type,
     accountCode: r.counter_code,
@@ -413,10 +431,10 @@ export async function getIncomeStatementReport(startDate?: string, endDate?: str
     GROUP BY a.code, a.name, a.type, a.normal_balance
     ORDER BY a.code
   `
-  const rows = await database.query(query).all(...params)
+  const rows = await database.query(query).all<AccountBalanceRow>(...params)
   
-  const revenues = rows.filter((r: any) => r.type === 'REVENUE').map((r: any) => ({ ...r, balance: Number(r.total_credit) - Number(r.total_debit) }))
-  const expenses = rows.filter((r: any) => r.type === 'EXPENSE').map((r: any) => ({ ...r, balance: Number(r.total_debit) - Number(r.total_credit) }))
+  const revenues = rows.filter((r) => r.type === 'REVENUE').map((r) => ({ ...r, balance: Number(r.total_credit) - Number(r.total_debit) }))
+  const expenses = rows.filter((r) => r.type === 'EXPENSE').map((r) => ({ ...r, balance: Number(r.total_debit) - Number(r.total_credit) }))
   
   const totalRevenue = revenues.reduce((sum, r) => sum + r.balance, 0)
   const totalExpense = expenses.reduce((sum, r) => sum + r.balance, 0)
@@ -448,15 +466,15 @@ export async function getBalanceSheetReport(endDate?: string, database: Db = def
     GROUP BY a.code, a.name, a.type, a.normal_balance
     ORDER BY a.code
   `
-  const rows = await database.query(query).all(...params)
+  const rows = await database.query(query).all<AccountBalanceRow>(...params)
   
-  const revenues = rows.filter((r: any) => r.type === 'REVENUE').map((r: any) => Number(r.total_credit) - Number(r.total_debit))
-  const expenses = rows.filter((r: any) => r.type === 'EXPENSE').map((r: any) => Number(r.total_debit) - Number(r.total_credit))
+  const revenues = rows.filter((r) => r.type === 'REVENUE').map((r) => Number(r.total_credit) - Number(r.total_debit))
+  const expenses = rows.filter((r) => r.type === 'EXPENSE').map((r) => Number(r.total_debit) - Number(r.total_credit))
   const netIncome = revenues.reduce((a, b) => a + b, 0) - expenses.reduce((a, b) => a + b, 0)
 
-  const assets = rows.filter((r: any) => r.type === 'ASSET').map((r: any) => ({ ...r, balance: Number(r.total_debit) - Number(r.total_credit) }))
-  const liabilities = rows.filter((r: any) => r.type === 'LIABILITY').map((r: any) => ({ ...r, balance: Number(r.total_credit) - Number(r.total_debit) }))
-  const equity = rows.filter((r: any) => r.type === 'EQUITY').map((r: any) => ({ ...r, balance: Number(r.total_credit) - Number(r.total_debit) }))
+  const assets = rows.filter((r) => r.type === 'ASSET').map((r) => ({ ...r, balance: Number(r.total_debit) - Number(r.total_credit) }))
+  const liabilities = rows.filter((r) => r.type === 'LIABILITY').map((r) => ({ ...r, balance: Number(r.total_credit) - Number(r.total_debit) }))
+  const equity = rows.filter((r) => r.type === 'EQUITY').map((r) => ({ ...r, balance: Number(r.total_credit) - Number(r.total_debit) }))
   
   const shuTahunBerjalan = equity.find(e => e.code === '33102')
   if (shuTahunBerjalan) {

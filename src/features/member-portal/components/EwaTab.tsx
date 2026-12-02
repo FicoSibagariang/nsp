@@ -436,8 +436,8 @@ export const EwaTab: React.FC<EwaTabProps> = ({
       <VStack gap={3}>
         <Heading level={4}>Riwayat Penarikan Gaji Awal Anda</Heading>
         {ewaHistory.length > 0 ? (
-          <Table<any>
-            data={ewaHistory}
+          <Table<EwaHistoryItem & Record<string, unknown>>
+            data={ewaHistory as Array<EwaHistoryItem & Record<string, unknown>>}
             idKey="id"
             density="balanced"
             dividers="rows"
@@ -446,7 +446,7 @@ export const EwaTab: React.FC<EwaTabProps> = ({
                 key: 'createdAt',
                 header: 'Tanggal',
                 width: pixel(115),
-                renderCell: (h: any) => (
+                renderCell: (h) => (
                   <Text type="body">
                     {new Date(h.createdAt).toLocaleDateString('id-ID', {
                       day: '2-digit',
@@ -460,12 +460,12 @@ export const EwaTab: React.FC<EwaTabProps> = ({
                 key: 'destinationAccount',
                 header: 'Rekening Tujuan',
                 width: proportional(1.5),
-                renderCell: (h: any) => (
+                renderCell: (h) => (
                   <Text type="body">
                     {h.destinationBank} (
                     {isDemoMode
-                      ? maskAccountNumber(h.destinationAccount, h.destinationAccount)
-                      : h.destinationAccount}
+                      ? maskAccountNumber(h.destinationAccount || '', h.destinationAccount || '')
+                      : h.destinationAccount || '-'}
                     )
                   </Text>
                 ),
@@ -474,9 +474,9 @@ export const EwaTab: React.FC<EwaTabProps> = ({
                 key: 'disbursedAmount',
                 header: 'Nominal Cair',
                 width: pixel(130),
-                renderCell: (h: any) => (
+                renderCell: (h) => (
                   <Text type="body" weight="semibold" color="accent">
-                    {formatRp(h.disbursedAmount)}
+                    {formatRp(h.disbursedAmount ?? 0)}
                   </Text>
                 ),
               },
@@ -484,7 +484,7 @@ export const EwaTab: React.FC<EwaTabProps> = ({
                 key: 'feeAmount',
                 header: 'Fee Layanan',
                 width: pixel(140),
-                renderCell: (h: any) => (
+                renderCell: (h) => (
                   <Text type="body">
                     {formatRp(h.feeAmount)} ({h.feePercentage}%)
                   </Text>
@@ -494,9 +494,9 @@ export const EwaTab: React.FC<EwaTabProps> = ({
                 key: 'totalPayrollDeduction',
                 header: 'Potong Payroll',
                 width: pixel(135),
-                renderCell: (h: any) => (
+                renderCell: (h) => (
                   <Text type="body" weight="bold">
-                    {formatRp(h.totalPayrollDeduction)}
+                    {formatRp(h.totalPayrollDeduction ?? 0)}
                   </Text>
                 ),
               },
@@ -504,7 +504,7 @@ export const EwaTab: React.FC<EwaTabProps> = ({
                 key: 'status',
                 header: 'Status',
                 width: pixel(140),
-                renderCell: (h: any) => (
+                renderCell: (h) => (
                   <VStack gap={1}>
                     <StatusBadge status={h.status} />
                     {h.status === 'REJECTED' && h.rejectionReason && (
@@ -515,7 +515,7 @@ export const EwaTab: React.FC<EwaTabProps> = ({
                   </VStack>
                 ),
               },
-            ] as TableColumn<any>[]}
+            ] as TableColumn<EwaHistoryItem & Record<string, unknown>>[]}
           />
         ) : (
           <Text type="supporting" color="secondary">Belum ada riwayat penarikan EWA</Text>
