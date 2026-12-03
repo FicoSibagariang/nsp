@@ -7,6 +7,8 @@ import {
   ArrowUpTrayIcon,
   XMarkIcon,
 } from '@heroicons/react/24/outline';
+import { Button } from '@astryxdesign/core/Button';
+import { CheckboxInput } from '@astryxdesign/core/CheckboxInput';
 import { IconButton } from '@astryxdesign/core/IconButton';
 import { Icon } from '@astryxdesign/core/Icon';
 import { HStack, VStack } from '@astryxdesign/core/Layout';
@@ -58,52 +60,28 @@ export const FeedbackScreenshotSection: React.FC<FeedbackScreenshotSectionProps>
         }}
       >
         <HStack justify="between" vAlign="center">
-          <label
-            className="text-sm"
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: 'var(--spacing-2)',
-              cursor: screenshotData ? 'pointer' : 'default',
-              fontWeight: 600,
-            }}
-          >
-            <input
-              type="checkbox"
-              checked={includeScreenshot && !!screenshotData}
-              disabled={!screenshotData}
-              onChange={(e) => onToggleInclude(e.target.checked)}
-              style={{ cursor: screenshotData ? 'pointer' : 'default' }}
-            />
-            <span>Sertakan tangkapan layar tampilan saat ini</span>
-          </label>
+          <CheckboxInput
+            label="Sertakan tangkapan layar tampilan saat ini"
+            value={includeScreenshot && !!screenshotData}
+            isDisabled={!screenshotData}
+            onChange={(checked) => onToggleInclude(checked)}
+            size="sm"
+          />
 
           {onRetake && (
-            <button
-              type="button"
+            <Button
+              label={isRetaking ? 'Mengambil...' : 'Ambil Ulang'}
+              icon={
+                <Icon
+                  icon={ArrowPathIcon}
+                  size="sm"
+                />
+              }
+              variant="ghost"
+              size="sm"
               onClick={onRetake}
-              disabled={isRetaking}
-              className="text-sm text-info"
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                gap: 'var(--spacing-1)',
-                background: 'none',
-                border: 'none',
-                cursor: 'pointer',
-                padding: 'var(--spacing-1) var(--spacing-2)',
-                borderRadius: 'var(--radius-md)',
-              }}
-            >
-              <ArrowPathIcon
-                style={{
-                  width: '14px',
-                  height: '14px',
-                  animation: isRetaking ? 'spin 1s linear infinite' : 'none',
-                }}
-              />
-              <span>{isRetaking ? 'Mengambil...' : 'Ambil Ulang'}</span>
-            </button>
+              isDisabled={isRetaking}
+            />
           )}
         </HStack>
 
@@ -150,32 +128,30 @@ export const FeedbackScreenshotSection: React.FC<FeedbackScreenshotSectionProps>
             </div>
 
             <HStack gap={1}>
-              <button
-                type="button"
+              <IconButton
+                icon={<Icon icon={ArrowsPointingOutIcon} size="sm" />}
+                label="Lihat ukuran penuh"
+                tooltip="Lihat ukuran penuh"
+                variant="ghost"
+                size="sm"
                 onClick={() => onSetShowFullImage(true)}
-                title="Lihat ukuran penuh"
-                className="feedback-icon-btn text-secondary"
-              >
-                <ArrowsPointingOutIcon style={{ width: '16px', height: '16px' }} />
-              </button>
-
-              <button
-                type="button"
+              />
+              <IconButton
+                icon={<Icon icon={ArrowUpTrayIcon} size="sm" />}
+                label="Ganti dengan unggah gambar"
+                tooltip="Ganti dengan unggah gambar"
+                variant="ghost"
+                size="sm"
                 onClick={() => fileInputRef.current?.click()}
-                title="Ganti dengan unggah gambar"
-                className="feedback-icon-btn text-secondary"
-              >
-                <ArrowUpTrayIcon style={{ width: '16px', height: '16px' }} />
-              </button>
-
-              <button
-                type="button"
+              />
+              <IconButton
+                icon={<Icon icon={TrashIcon} size="sm" />}
+                label="Hapus tangkapan layar"
+                tooltip="Hapus tangkapan layar"
+                variant="ghost"
+                size="sm"
                 onClick={onRemoveScreenshot}
-                title="Hapus tangkapan layar"
-                className="feedback-icon-btn text-critical"
-              >
-                <TrashIcon style={{ width: '16px', height: '16px' }} />
-              </button>
+              />
             </HStack>
           </div>
         ) : (
@@ -193,25 +169,22 @@ export const FeedbackScreenshotSection: React.FC<FeedbackScreenshotSectionProps>
             {!screenshotData && (
               <HStack wrap="wrap" gap={2} vAlign="center">
                 {onRetake && (
-                  <button
-                    type="button"
+                  <Button
+                    label={isRetaking ? 'Mengambil Layar...' : 'Ambil Layar'}
+                    icon={<Icon icon={CameraIcon} size="sm" />}
+                    variant="secondary"
+                    size="sm"
                     onClick={onRetake}
-                    disabled={isRetaking}
-                    className="feedback-chip-btn text-info"
-                    style={{ cursor: isRetaking ? 'wait' : 'pointer' }}
-                  >
-                    <CameraIcon style={{ width: '14px', height: '14px' }} />
-                    <span>{isRetaking ? 'Mengambil Layar...' : 'Ambil Layar'}</span>
-                  </button>
+                    isDisabled={isRetaking}
+                  />
                 )}
-                <button
-                  type="button"
+                <Button
+                  label="Unggah Gambar"
+                  icon={<Icon icon={ArrowUpTrayIcon} size="sm" />}
+                  variant="secondary"
+                  size="sm"
                   onClick={() => fileInputRef.current?.click()}
-                  className="feedback-chip-btn"
-                >
-                  <ArrowUpTrayIcon style={{ width: '14px', height: '14px' }} />
-                  <span>Unggah Gambar</span>
-                </button>
+                />
                 <Text type="supporting" color="secondary" className="text-sm">
                   atau tempel gambar dengan{' '}
                   <kbd

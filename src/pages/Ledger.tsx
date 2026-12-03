@@ -16,6 +16,8 @@ import { DataStateView } from '../components/DataStateView';
 import { Center } from '@astryxdesign/core/Center';
 import { EmptyState } from '@astryxdesign/core/EmptyState';
 import { Card } from '@astryxdesign/core/Card';
+import { DateInput } from '@astryxdesign/core/DateInput';
+import type { ISODateString } from '@astryxdesign/core/Calendar';
 import { Icon } from '@astryxdesign/core/Icon';
 import { ChevronDownIcon, ChevronUpIcon } from '@heroicons/react/24/outline';
 import { Spinner } from '@astryxdesign/core/Spinner';
@@ -161,38 +163,22 @@ export default function Ledger() {
             <Card style={{ padding: '16px' }}>
               <HStack gap={4} vAlign="end">
                 <StackItem>
-                  <VStack gap={1}>
-                    <Text type="supporting">Periode Mulai</Text>
-                    <input 
-                      type="date" 
-                      value={startDate} 
-                      onChange={(e) => setStartDate(e.target.value)} 
-                      style={{ 
-                        padding: '8px', 
-                        borderRadius: '4px', 
-                        border: '1px solid var(--color-border-primary)',
-                        backgroundColor: 'var(--color-background-primary)',
-                        color: 'var(--color-text-primary)'
-                      }} 
-                    />
-                  </VStack>
+                  <DateInput
+                    label="Periode Mulai"
+                    size="sm"
+                    value={startDate ? (startDate as ISODateString) : undefined}
+                    onChange={(val) => setStartDate(val ?? '')}
+                    hasClear
+                  />
                 </StackItem>
                 <StackItem>
-                  <VStack gap={1}>
-                    <Text type="supporting">Periode Sampai</Text>
-                    <input 
-                      type="date" 
-                      value={endDate} 
-                      onChange={(e) => setEndDate(e.target.value)} 
-                      style={{ 
-                        padding: '8px', 
-                        borderRadius: '4px', 
-                        border: '1px solid var(--color-border-primary)',
-                        backgroundColor: 'var(--color-background-primary)',
-                        color: 'var(--color-text-primary)'
-                      }} 
-                    />
-                  </VStack>
+                  <DateInput
+                    label="Periode Sampai"
+                    size="sm"
+                    value={endDate ? (endDate as ISODateString) : undefined}
+                    onChange={(val) => setEndDate(val ?? '')}
+                    hasClear
+                  />
                 </StackItem>
               </HStack>
             </Card>

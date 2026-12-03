@@ -3,6 +3,7 @@ import { VStack, HStack } from '@astryxdesign/core/Stack';
 import { Heading, Text } from '@astryxdesign/core/Text';
 import { Card } from '@astryxdesign/core/Card';
 import { Button } from '@astryxdesign/core/Button';
+import { CheckboxInput } from '@astryxdesign/core/CheckboxInput';
 import { apiFetch } from '../../../config';
 import type { EwaFeeTier } from '../types';
 import { AppDialog } from '../../../components/common';
@@ -151,17 +152,15 @@ export function FeeTierModal({
               <VStack gap={1}>
                 <HStack justify="between" vAlign="center">
                   <Text type="supporting" style={{ fontWeight: 500 }}>Batas Atas Nominal (Rp):</Text>
-                  <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 13, cursor: 'pointer' }}>
-                    <input
-                      type="checkbox"
-                      checked={tierNoMax}
-                      onChange={(e) => {
-                        setTierNoMax(e.target.checked);
-                        if (e.target.checked) setTierMaxInput('');
-                      }}
-                    />
-                    <span>Tanpa Batas Atas (Tier Tertinggi)</span>
-                  </label>
+                  <CheckboxInput
+                    label="Tanpa Batas Atas (Tier Tertinggi)"
+                    size="sm"
+                    value={tierNoMax}
+                    onChange={(checked) => {
+                      setTierNoMax(checked);
+                      if (checked) setTierMaxInput('');
+                    }}
+                  />
                 </HStack>
                 {!tierNoMax && (
                   <input

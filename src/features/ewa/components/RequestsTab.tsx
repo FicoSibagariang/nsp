@@ -323,27 +323,22 @@ export function RequestsTab({
                 }}
               />
               {reqSearch && (
-                <button
-                  type="button"
+                <Button
+                  label="✕"
+                  aria-label="Hapus pencarian"
+                  variant="ghost"
+                  size="sm"
                   onClick={() => {
                     setReqSearch('');
                     setReqPage(1);
                   }}
                   style={{
                     position: 'absolute',
-                    right: 8,
-                    background: 'none',
-                    border: 'none',
-                    cursor: 'pointer',
-                    color: 'var(--color-text-secondary)',
-                    padding: 0,
-                    fontSize: 14,
-                    lineHeight: 1,
+                    right: 4,
+                    minWidth: 'auto',
+                    padding: '0 6px',
                   }}
-                  title="Hapus pencarian"
-                >
-                  ✕
-                </button>
+                />
               )}
             </div>
             <HStack gap={2} vAlign="center" wrap="wrap">
@@ -437,31 +432,18 @@ export function RequestsTab({
                   onClick={handleSelectCurrentCycle}
                 />
                 {(disbursedStartDate || disbursedEndDate) && (
-                  <button
-                    type="button"
+                  <Button
+                    label="✕"
+                    aria-label="Reset filter tanggal"
+                    tooltip="Reset filter tanggal"
+                    variant="secondary"
+                    size="sm"
                     onClick={() => {
                       setDisbursedStartDate('');
                       setDisbursedEndDate('');
                       setReqPage(1);
                     }}
-                    style={{
-                      height: 32,
-                      padding: '0 8px',
-                      borderRadius: 6,
-                      border: '1px solid var(--color-border-primary)',
-                      backgroundColor: 'transparent',
-                      color: 'var(--color-text-secondary)',
-                      cursor: 'pointer',
-                      fontSize: 13,
-                      display: 'inline-flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                    }}
-                    title="Reset filter tanggal"
-                    aria-label="Reset filter tanggal"
-                  >
-                    ✕
-                  </button>
+                  />
                 )}
               </HStack>
             </HStack>

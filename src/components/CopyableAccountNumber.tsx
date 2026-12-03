@@ -38,7 +38,7 @@ export function CopyableAccountNumber({
 
   const cleanNumber = (effectiveAccount || '').trim();
 
-  const handleCopy = async (e: React.MouseEvent) => {
+  const handleCopy = async (e: React.SyntheticEvent) => {
     e.stopPropagation();
     e.preventDefault();
     if (!cleanNumber) return;
@@ -90,7 +90,15 @@ export function CopyableAccountNumber({
     <VStack gap={0}>
       <HStack vAlign="center" gap={1} wrap="nowrap">
         <span
+          role={cleanNumber ? 'button' : undefined}
+          tabIndex={cleanNumber ? 0 : undefined}
           onClick={handleCopy}
+          onKeyDown={(e) => {
+            if (cleanNumber && (e.key === 'Enter' || e.key === ' ')) {
+              e.preventDefault();
+              handleCopy(e);
+            }
+          }}
           title={cleanNumber ? 'Klik untuk salin nomor rekening' : undefined}
           style={{
             cursor: cleanNumber ? 'pointer' : 'default',

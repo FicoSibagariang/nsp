@@ -329,7 +329,16 @@ export const FeedbackSettings: React.FC<FeedbackSettingsProps> = ({ hideHeader =
                 renderCell: (item) =>
                   item.screenshot_url ? (
                     <div
+                      role="button"
+                      tabIndex={0}
+                      aria-label="Perbesar tangkapan layar"
                       onClick={() => setPreviewImage(getAuthenticatedFileUrl(item.screenshot_url))}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          setPreviewImage(getAuthenticatedFileUrl(item.screenshot_url));
+                        }
+                      }}
                       style={{
                         cursor: 'pointer',
                         width: '64px',
@@ -460,7 +469,16 @@ export const FeedbackSettings: React.FC<FeedbackSettingsProps> = ({ hideHeader =
                     />
                   </HStack>
                   <div
+                    role="button"
+                    tabIndex={0}
+                    aria-label="Perbesar tangkapan layar"
                     onClick={() => setPreviewImage(getAuthenticatedFileUrl(selectedItem.screenshot_url))}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' || e.key === ' ') {
+                        e.preventDefault();
+                        setPreviewImage(getAuthenticatedFileUrl(selectedItem.screenshot_url));
+                      }
+                    }}
                     style={{
                       cursor: 'pointer',
                       borderRadius: 'var(--radius-lg)',

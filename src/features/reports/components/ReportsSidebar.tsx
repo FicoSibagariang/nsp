@@ -2,6 +2,9 @@ import { VStack, HStack } from '@astryxdesign/core/Layout';
 import { Text, Heading } from '@astryxdesign/core/Text';
 import { Card } from '@astryxdesign/core/Card';
 import { Button } from '@astryxdesign/core/Button';
+import { CheckboxInput } from '@astryxdesign/core/CheckboxInput';
+import { DateInput } from '@astryxdesign/core/DateInput';
+import type { ISODateString } from '@astryxdesign/core/Calendar';
 import { Selector } from '@astryxdesign/core/Selector';
 import type { ReportType } from '../types';
 
@@ -107,67 +110,33 @@ export function ReportsSidebar({
               </Heading>
 
               {selectedReport !== 'balance_sheet' && (
-                <div>
-                  <Text type="supporting">Mulai Tanggal</Text>
-                  <input
-                    type="date"
-                    value={startDate}
-                    onChange={(e) => onStartDateChange(e.target.value)}
-                    style={{
-                      width: '100%',
-                      padding: '8px 12px',
-                      borderRadius: 'var(--radius-md, 6px)',
-                      border: '1px solid var(--color-border-primary)',
-                      backgroundColor: 'var(--color-background-primary)',
-                      color: 'var(--color-text-primary)',
-                      marginTop: '4px',
-                      boxSizing: 'border-box',
-                    }}
-                  />
-                </div>
+                <DateInput
+                  label="Mulai Tanggal"
+                  size="sm"
+                  value={startDate ? (startDate as ISODateString) : undefined}
+                  onChange={(val) => onStartDateChange(val ?? '')}
+                  hasClear
+                />
               )}
 
-              <div>
-                <Text type="supporting">
-                  {selectedReport === 'balance_sheet' ? 'Posisi Per Tanggal' : 'Sampai Tanggal'}
-                </Text>
-                <input
-                  type="date"
-                  value={endDate}
-                  onChange={(e) => onEndDateChange(e.target.value)}
-                  style={{
-                    width: '100%',
-                    padding: '8px 12px',
-                    borderRadius: 'var(--radius-md, 6px)',
-                    border: '1px solid var(--color-border-primary)',
-                    backgroundColor: 'var(--color-background-primary)',
-                    color: 'var(--color-text-primary)',
-                    marginTop: '4px',
-                    boxSizing: 'border-box',
-                  }}
-                />
-              </div>
+              <DateInput
+                label={selectedReport === 'balance_sheet' ? 'Posisi Per Tanggal' : 'Sampai Tanggal'}
+                size="sm"
+                value={endDate ? (endDate as ISODateString) : undefined}
+                onChange={(val) => onEndDateChange(val ?? '')}
+                hasClear
+              />
 
               {(startDate || endDate) && (
-                <button
-                  type="button"
+                <Button
+                  label="🔄 Reset Filter"
+                  variant="secondary"
+                  size="sm"
                   onClick={() => {
                     onStartDateChange('');
                     onEndDateChange('');
                   }}
-                  style={{
-                    padding: '6px 12px',
-                    fontSize: '12px',
-                    color: 'var(--color-text-secondary)',
-                    background: 'transparent',
-                    border: '1px dashed var(--color-border-primary)',
-                    borderRadius: '4px',
-                    cursor: 'pointer',
-                    marginTop: '4px',
-                  }}
-                >
-                  🔄 Reset Filter
-                </button>
+                />
               )}
 
               {['income_statement', 'balance_sheet'].includes(selectedReport) && (
@@ -178,25 +147,12 @@ export function ReportsSidebar({
                     borderTop: '1px dashed var(--color-border-primary)',
                   }}
                 >
-                  <label
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: '8px',
-                      fontSize: '13px',
-                      cursor: 'pointer',
-                      userSelect: 'none',
-                      color: 'var(--color-text-primary)',
-                    }}
-                  >
-                    <input
-                      type="checkbox"
-                      checked={hideZeroBalance}
-                      onChange={(e) => onHideZeroBalanceChange(e.target.checked)}
-                      style={{ cursor: 'pointer', width: '16px', height: '16px' }}
-                    />
-                    <span style={{ fontWeight: 500 }}>Sembunyikan Saldo Nol</span>
-                  </label>
+                  <CheckboxInput
+                    label="Sembunyikan Saldo Nol"
+                    size="sm"
+                    value={hideZeroBalance}
+                    onChange={(checked) => onHideZeroBalanceChange(checked)}
+                  />
                   <Text
                     type="supporting"
                     color="secondary"
