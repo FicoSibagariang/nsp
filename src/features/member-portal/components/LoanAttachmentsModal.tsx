@@ -9,6 +9,7 @@ import { formatRp } from '../../../utils/format';
 import { getAuthenticatedFileUrl } from '../../../utils/fileUrl';
 import type { PortalLoan } from '../types';
 import { AppDialog, ConfirmDialog } from '../../../components/common';
+import { portalApi } from '../services/portalApi';
 
 export interface AttachmentItem {
   id: string;
@@ -50,9 +51,10 @@ export const LoanAttachmentsModal: React.FC<LoanAttachmentsModalProps> = ({
     setIsLoading(true);
     setError('');
     try {
-      const res = await fetch(`/api/v1/portal/loans/${loan.id}/attachments`, {
-        headers: { Authorization: `Bearer ${portalToken}` },
-      }).then((r) => r.json());
+      const res = await portalApi.get<AttachmentItem[]>(
+        `/api/v1/portal/loans/${loan.id}/attachments`,
+        { token: portalToken }
+      );
 
       if (res.success && Array.isArray(res.data)) {
         setAttachments(res.data);
@@ -118,11 +120,11 @@ export const LoanAttachmentsModal: React.FC<LoanAttachmentsModalProps> = ({
     try {
       const formData = new FormData();
       formData.append('file', file);
-      const uploadRes = await fetch('/api/v1/upload/loan-attachment', {
-        method: 'POST',
-        headers: { Authorization: `Bearer ${portalToken}` },
-        body: formData,
-      }).then((r) => r.json());
+      const uploadRes = await portalApi.upload<{ url: string; name?: string }>(
+        '/api/v1/upload/loan-attachment',
+        formData,
+        { token: portalToken }
+      );
 
       if (!uploadRes.success || !uploadRes.data?.url) {
         setError(uploadRes.message || 'Gagal mengunggah file lampiran');
@@ -131,18 +133,15 @@ export const LoanAttachmentsModal: React.FC<LoanAttachmentsModalProps> = ({
       }
 
       // Attach file to loan
-      const attachRes = await fetch(`/api/v1/portal/loans/${loan.id}/attachments`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${portalToken}`,
-        },
-        body: JSON.stringify({
+      const attachRes = await portalApi.post(
+        `/api/v1/portal/loans/${loan.id}/attachments`,
+        {
           url: uploadRes.data.url,
           name: uploadRes.data.name || file.name,
           size: file.size,
-        }),
-      }).then((r) => r.json());
+        },
+        { token: portalToken }
+      );
 
       if (attachRes.success) {
         setSuccess('Dokumen susulan berhasil ditambahkan!');
@@ -173,10 +172,10 @@ export const LoanAttachmentsModal: React.FC<LoanAttachmentsModalProps> = ({
     setDeletingId(targetId);
 
     try {
-      const res = await fetch(`/api/v1/portal/loans/${loan.id}/attachments/${targetId}`, {
-        method: 'DELETE',
-        headers: { Authorization: `Bearer ${portalToken}` },
-      }).then((r) => r.json());
+      const res = await portalApi.delete(
+        `/api/v1/portal/loans/${loan.id}/attachments/${targetId}`,
+        { token: portalToken }
+      );
 
       if (res.success) {
         setSuccess('Dokumen susulan berhasil dihapus.');

@@ -9,6 +9,7 @@ import { Grid } from '@astryxdesign/core/Grid';
 import type { EarlySettlementQuote } from '@shared/types';
 import type { MemberProfile } from '../types';
 import { semanticColors } from '../../../design/tokens';
+import { portalApi } from '../services/portalApi';
 
 interface EarlySettlementRequestModalProps {
   isOpen: boolean;
@@ -72,18 +73,15 @@ export const EarlySettlementRequestModal: React.FC<EarlySettlementRequestModalPr
       setQuoteLoading(true);
       setQuoteError('');
       try {
-        const headers: Record<string, string> = {};
-        if (portalToken) headers['Authorization'] = `Bearer ${portalToken}`;
-        const res = await fetch(
+        const json = await portalApi.get<EarlySettlementQuote>(
           `/api/v1/portal/loans/${loanId}/early-settlement-quote?date=${encodeURIComponent(transferDate)}`,
-          { credentials: 'omit', headers }
+          { token: portalToken, credentials: 'omit' }
         );
-        const json = await res.json();
         if (mounted) {
-          if (res.ok && json.success) {
+          if (json.success && json.data) {
             setQuote(json.data);
           } else {
-            setQuoteError(json.message || json.error || 'Gagal memuat simulasi pelunasan');
+            setQuoteError(json.message || 'Gagal memuat simulasi pelunasan');
           }
         }
       } catch {
@@ -117,11 +115,11 @@ export const EarlySettlementRequestModal: React.FC<EarlySettlementRequestModalPr
       const formData = new FormData();
       formData.append('file', file);
 
-      const res = await fetch('/api/v1/upload/savings-proof', {
-        method: 'POST',
-        headers: portalToken ? { Authorization: `Bearer ${portalToken}` } : {},
-        body: formData,
-      }).then((r) => r.json());
+      const res = await portalApi.upload<{ url: string; filename?: string }>(
+        '/api/v1/upload/savings-proof',
+        formData,
+        { token: portalToken }
+      );
 
       if (res.success && res.data) {
         setProofUrl(res.data.url);
@@ -143,13 +141,9 @@ export const EarlySettlementRequestModal: React.FC<EarlySettlementRequestModalPr
     setSubmitError('');
 
     try {
-      const res = await fetch(`/api/v1/portal/loans/${loanId}/early-settlement-request`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${portalToken}`,
-        },
-        body: JSON.stringify({
+      const res = await portalApi.post(
+        `/api/v1/portal/loans/${loanId}/early-settlement-request`,
+        {
           transferDate,
           senderBank: senderBank.trim() || null,
           senderAccount: senderAccount.trim() || null,
@@ -157,8 +151,9 @@ export const EarlySettlementRequestModal: React.FC<EarlySettlementRequestModalPr
           proofUrl: proofUrl || null,
           proofName: proofName || null,
           notes: notes.trim() || null,
-        }),
-      }).then((r) => r.json());
+        },
+        { token: portalToken }
+      );
 
       if (res.success) {
         onSuccess();

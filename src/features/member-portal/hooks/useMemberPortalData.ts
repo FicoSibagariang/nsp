@@ -16,6 +16,7 @@ import type {
 } from '../types';
 import type { EwaFeeTier } from '@shared/types';
 import { readPortalToken, PREVIEW_TOKEN_KEY } from './usePortalAuth';
+import { portalApi } from '../services/portalApi';
 
 export function useMemberPortalData(
   memberToken: string | null,
@@ -65,15 +66,16 @@ export function useMemberPortalData(
     if (!token) return;
     setEwaLoading(true);
     try {
-      const headers = { Authorization: `Bearer ${token}` };
       const [quotaRes, histRes, tiersRes] = await Promise.all([
-        fetch('/api/v1/portal/ewa/quota', { headers }).then((r) => r.json()),
-        fetch('/api/v1/portal/ewa/history', { headers }).then((r) => r.json()),
-        fetch('/api/v1/ewa/fee-tiers').then((r) => r.json()).catch(() => ({ success: false })),
+        portalApi.get<EwaQuota & { feeTiers?: EwaFeeTier[] }>('/api/v1/portal/ewa/quota', { token }),
+        portalApi.get<EwaHistoryItem[]>('/api/v1/portal/ewa/history', { token }),
+        portalApi
+          .get<EwaFeeTier[]>('/api/v1/ewa/fee-tiers', { skipAuth: true })
+          .catch(() => ({ success: false as const, data: undefined })),
       ]);
-      if (quotaRes.success) {
+      if (quotaRes.success && quotaRes.data) {
         setEwaQuota(quotaRes.data);
-        if (quotaRes.data?.feeTiers && Array.isArray(quotaRes.data.feeTiers)) {
+        if (quotaRes.data.feeTiers && Array.isArray(quotaRes.data.feeTiers)) {
           setFeeTiers(quotaRes.data.feeTiers);
         }
       }
@@ -99,19 +101,16 @@ export function useMemberPortalData(
     setEwaSuccess('');
     try {
       const numericAmount = parseFloat(ewaAmount.replace(/\D/g, '')) || 0;
-      const res = await fetch('/api/v1/portal/ewa/request', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify({
+      const res = await portalApi.post(
+        '/api/v1/portal/ewa/request',
+        {
           amount: numericAmount,
           destinationBank: ewaQuota?.employee?.bankName,
           destinationAccount: ewaQuota?.employee?.bankAccountNumber,
           destinationName: ewaQuota?.employee?.bankAccountName || ewaQuota?.employee?.name,
-        }),
-      }).then((r) => r.json());
+        },
+        { token }
+      );
 
       if (res.success) {
         setEwaSuccess(res.message || 'Pengajuan penarikan gaji awal berhasil dikirim!');
@@ -133,15 +132,14 @@ export function useMemberPortalData(
     if (!token) return;
     setReportsLoading(true);
     try {
-      const headers = { Authorization: `Bearer ${token}` };
       const [incRes, balRes, cfRes] = await Promise.all([
-        fetch('/api/v1/portal/reports/income-statement', { headers }).then((r) => r.json()),
-        fetch('/api/v1/portal/reports/balance-sheet', { headers }).then((r) => r.json()),
-        fetch('/api/v1/portal/reports/cashflow-statement', { headers }).then((r) => r.json()),
+        portalApi.get<IncomeData>('/api/v1/portal/reports/income-statement', { token }),
+        portalApi.get<BalanceData>('/api/v1/portal/reports/balance-sheet', { token }),
+        portalApi.get<CashflowData>('/api/v1/portal/reports/cashflow-statement', { token }),
       ]);
-      if (incRes.success) setIncomeData(incRes.data);
-      if (balRes.success) setBalanceData(balRes.data);
-      if (cfRes.success) setCashflowData(cfRes.data);
+      if (incRes.success && incRes.data) setIncomeData(incRes.data);
+      if (balRes.success && balRes.data) setBalanceData(balRes.data);
+      if (cfRes.success && cfRes.data) setCashflowData(cfRes.data);
     } catch {
       setError('Gagal memuat laporan keuangan');
     } finally {
@@ -156,9 +154,8 @@ export function useMemberPortalData(
     setShuLoading(true);
     setShuError('');
     try {
-      const headers = { Authorization: `Bearer ${token}` };
-      const res = await fetch(`/api/v1/portal/shu?year=${yearToFetch}`, { headers }).then((r) => r.json());
-      if (res.success) {
+      const res = await portalApi.get<ShuData>(`/api/v1/portal/shu?year=${yearToFetch}`, { token });
+      if (res.success && res.data) {
         setShuData(res.data);
         if (res.data.year) setShuYear(res.data.year);
       } else {
@@ -176,13 +173,16 @@ export function useMemberPortalData(
     if (!token) return;
     try {
       setLoading(true);
-      const headers = { Authorization: `Bearer ${token}` };
       const [profileRes, txRes, loansRes, withdrawalsRes, depositsRes] = await Promise.all([
-        fetch('/api/v1/portal/profile', { headers }).then((r) => r.json()),
-        fetch('/api/v1/portal/savings/transactions', { headers }).then((r) => r.json()),
-        fetch('/api/v1/portal/loans', { headers }).then((r) => r.json()),
-        fetch('/api/v1/portal/savings/withdrawals', { headers }).then((r) => r.json()).catch(() => ({ success: false, data: [] })),
-        fetch('/api/v1/portal/savings/deposits', { headers }).then((r) => r.json()).catch(() => ({ success: false, data: [] })),
+        portalApi.get<MemberProfile>('/api/v1/portal/profile', { token }),
+        portalApi.get<SavingsTransaction[]>('/api/v1/portal/savings/transactions', { token }),
+        portalApi.get<PortalLoan[]>('/api/v1/portal/loans', { token }),
+        portalApi
+          .get<SavingsWithdrawal[]>('/api/v1/portal/savings/withdrawals', { token })
+          .catch(() => ({ success: false, data: [] as SavingsWithdrawal[] })),
+        portalApi
+          .get<SavingsDeposit[]>('/api/v1/portal/savings/deposits', { token })
+          .catch(() => ({ success: false, data: [] as SavingsDeposit[] })),
       ]);
 
       if (profileRes.success && profileRes.data) {
@@ -232,10 +232,9 @@ export function useMemberPortalData(
     setSchedule([]);
     setPayments([]);
     try {
-      const headers = { Authorization: `Bearer ${token}` };
       const [schedRes, payRes] = await Promise.all([
-        fetch(`/api/v1/portal/loans/${loan.id}/schedule`, { headers }).then((r) => r.json()),
-        fetch(`/api/v1/portal/loans/${loan.id}/payments`, { headers }).then((r) => r.json()),
+        portalApi.get<ScheduleRow[]>(`/api/v1/portal/loans/${loan.id}/schedule`, { token }),
+        portalApi.get<PaymentRow[]>(`/api/v1/portal/loans/${loan.id}/payments`, { token }),
       ]);
 
       if (schedRes.success) {

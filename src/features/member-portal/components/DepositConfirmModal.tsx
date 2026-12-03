@@ -12,6 +12,7 @@ import { maskName } from '../../../utils/privacyMask';
 import { formatRp } from '../../../utils/format';
 import { Grid } from '@astryxdesign/core/Grid';
 import type { MemberProfile } from '../types';
+import { portalApi } from '../services/portalApi';
 
 interface DepositConfirmModalProps {
   isOpen: boolean;
@@ -70,13 +71,11 @@ export const DepositConfirmModal: React.FC<DepositConfirmModalProps> = ({
       const formData = new FormData();
       formData.append('file', file);
 
-      const res = await fetch('/api/v1/upload/savings-proof', {
-        method: 'POST',
-        headers: {
-          Authorization: `Bearer ${portalToken}`,
-        },
-        body: formData,
-      }).then((r) => r.json());
+      const res = await portalApi.upload<{ url: string; filename?: string }>(
+        '/api/v1/upload/savings-proof',
+        formData,
+        { token: portalToken }
+      );
 
       if (res.success && res.data) {
         setDepositProofUrl(res.data.url);
@@ -107,13 +106,9 @@ export const DepositConfirmModal: React.FC<DepositConfirmModalProps> = ({
         return;
       }
 
-      const res = await fetch('/api/v1/portal/savings/deposit', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${portalToken}`,
-        },
-        body: JSON.stringify({
+      const res = await portalApi.post(
+        '/api/v1/portal/savings/deposit',
+        {
           savingsType: depositSavingsType,
           amount: numericAmount,
           transferDate: depositTransferDate,
@@ -123,8 +118,9 @@ export const DepositConfirmModal: React.FC<DepositConfirmModalProps> = ({
           proofUrl: depositProofUrl || undefined,
           proofName: depositProofName || undefined,
           notes: depositNotes.trim() || undefined,
-        }),
-      }).then((r) => r.json());
+        },
+        { token: portalToken }
+      );
 
       if (res.success) {
         setDepositSuccess(res.message || 'Konfirmasi setoran simpanan berhasil dikirim!');

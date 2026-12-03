@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { portalApi, setPortalUnauthorizedHandler } from '../services/portalApi';
 
 export const PREVIEW_TOKEN_KEY = 'memberPreviewToken';
 export const PREVIEW_NAME_KEY = 'memberPreviewName';
@@ -50,13 +51,13 @@ export function usePortalAuth() {
     setError('');
     try {
       clearPreviewSession();
-      const res = await fetch('/api/v1/member-auth/login', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email, password }),
-      }).then((r) => r.json());
+      const res = await portalApi.post<{ token: string }>(
+        '/api/v1/member-auth/login',
+        { email, password },
+        { skipAuth: true }
+      );
 
-      if (res.success) {
+      if (res.success && res.data?.token) {
         completeMemberLogin(res.data.token);
       } else {
         setError(res.message || 'Login gagal');
@@ -74,12 +75,11 @@ export function usePortalAuth() {
       setError('');
       try {
         clearPreviewSession();
-        const res = await fetch('/api/v1/member-auth/google', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          credentials: 'include',
-          body: JSON.stringify({ credential: response.credential }),
-        }).then((r) => r.json());
+        const res = await portalApi.post<{ token: string }>(
+          '/api/v1/member-auth/google',
+          { credential: response.credential },
+          { skipAuth: true, credentials: 'include' }
+        );
 
         if (res.success && res.data?.token) {
           completeMemberLogin(res.data.token);
@@ -97,6 +97,14 @@ export function usePortalAuth() {
     },
     [clearPreviewSession, completeMemberLogin]
   );
+
+  useEffect(() => {
+    setPortalUnauthorizedHandler(() => {
+      clearPreviewSession();
+      setMemberToken(null);
+    });
+    return () => setPortalUnauthorizedHandler(null);
+  }, [clearPreviewSession]);
 
   useEffect(() => {
     if (memberToken || !GOOGLE_CLIENT_ID) return;
@@ -141,7 +149,7 @@ export function usePortalAuth() {
       exitPreview();
       return;
     }
-    fetch('/api/v1/member-auth/logout', { method: 'POST' });
+    void portalApi.post('/api/v1/member-auth/logout', undefined, { skipAuth: true }).catch(() => {});
     localStorage.removeItem('memberToken');
     setMemberToken(null);
   }, [exitPreview, isPreview]);

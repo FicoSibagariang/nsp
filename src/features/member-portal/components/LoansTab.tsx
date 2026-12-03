@@ -12,6 +12,7 @@ import { EarlySettlementRequestModal } from './EarlySettlementRequestModal';
 import type { PortalLoan, ScheduleRow, PaymentRow, MemberProfile } from '../types';
 import type { EarlySettlementQuote, EarlySettlementRequestRow } from '@shared/types';
 import { semanticColors } from '../../../design/tokens';
+import { portalApi } from '../services/portalApi';
 
 interface LoansTabProps {
   loans: PortalLoan[];
@@ -60,29 +61,27 @@ function EarlySettlementSimulationCard({
         const token =
           portalToken ||
           (typeof localStorage !== 'undefined' ? localStorage.getItem('portal_token') : null);
-        const headers: Record<string, string> = {};
-        if (token) headers['Authorization'] = `Bearer ${token}`;
 
-        const [quoteRes, reqRes] = await Promise.all([
-          fetch(`/api/v1/portal/loans/${loanId}/early-settlement-quote`, {
-            credentials: 'omit',
-            headers,
-          }),
-          fetch(`/api/v1/portal/loans/early-settlement-requests?loanId=${encodeURIComponent(loanId)}`, {
-            credentials: 'omit',
-            headers,
-          }),
+        const [quoteJson, reqJson] = await Promise.all([
+          portalApi.get<EarlySettlementQuote>(
+            `/api/v1/portal/loans/${loanId}/early-settlement-quote`,
+            { token, credentials: 'omit' }
+          ),
+          portalApi
+            .get<EarlySettlementRequestRow[]>(
+              `/api/v1/portal/loans/early-settlement-requests?loanId=${encodeURIComponent(loanId)}`,
+              { token, credentials: 'omit' }
+            )
+            .catch(() => ({ success: false as const, data: undefined })),
         ]);
-        const quoteJson = await quoteRes.json();
-        const reqJson = await reqRes.json().catch(() => ({ success: false }));
 
         if (mounted) {
-          if (quoteRes.ok && quoteJson.success) {
+          if (quoteJson.success && quoteJson.data) {
             setQuote(quoteJson.data);
           } else {
-            setError(quoteJson.error || quoteJson.message || 'Gagal memuat simulasi pelunasan');
+            setError(quoteJson.message || 'Gagal memuat simulasi pelunasan');
           }
-          if (reqRes.ok && reqJson.success && Array.isArray(reqJson.data)) {
+          if (reqJson.success && Array.isArray(reqJson.data)) {
             setRequests(reqJson.data);
           }
         }

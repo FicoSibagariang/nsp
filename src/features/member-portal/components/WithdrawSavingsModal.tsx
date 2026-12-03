@@ -9,6 +9,7 @@ import { maskName, maskAccountNumber } from '../../../utils/privacyMask';
 import { formatRp } from '../../../utils/format';
 import { Grid } from '@astryxdesign/core/Grid';
 import type { MemberProfile } from '../types';
+import { portalApi } from '../services/portalApi';
 
 interface WithdrawSavingsModalProps {
   isOpen: boolean;
@@ -62,21 +63,17 @@ export const WithdrawSavingsModal: React.FC<WithdrawSavingsModalProps> = ({
     setWithdrawSuccess('');
     try {
       const numericAmount = parseFloat(withdrawAmount.replace(/\D/g, '')) || 0;
-      const headers = {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${portalToken}`,
-      };
-      const res = await fetch('/api/v1/portal/savings/withdraw', {
-        method: 'POST',
-        headers,
-        body: JSON.stringify({
+      const res = await portalApi.post(
+        '/api/v1/portal/savings/withdraw',
+        {
           amount: numericAmount,
           destinationBank: withdrawBank,
           destinationAccount: withdrawAccount,
           destinationName: withdrawName,
           notes: withdrawNotes || undefined,
-        }),
-      }).then((r) => r.json());
+        },
+        { token: portalToken }
+      );
 
       if (res.success) {
         setWithdrawSuccess(res.message || 'Pengajuan penarikan simpanan sukarela berhasil dikirim!');
