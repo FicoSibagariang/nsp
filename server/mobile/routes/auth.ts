@@ -1,5 +1,5 @@
 import { randomBytes, createHash } from "node:crypto";
-import { Hono } from "hono";
+import { Hono, type Context } from "hono";
 import { z } from "zod";
 import { zValidator } from "../support/validator.js";
 import { sql } from "../db/index.js";
@@ -57,7 +57,7 @@ async function authenticateIdentity(identity: SsoIdentity, deviceName?: string) 
   }
 
   // Query employees joined with employers
-  let employees: any[] = [];
+  let employees: Parameters<typeof formatEmployee>[0][] = [];
   if (identity.subjectId) {
     employees = await sql`
       SELECT e.*, row_to_json(em.*) AS employer
@@ -183,8 +183,7 @@ const googleSchema = z.object({
   path: ["access_token"],
 });
 
-const handleGoogle = async (c: any) => {
-  const data = c.req.valid("json");
+const handleGoogle = async (c: Context, data: z.infer<typeof googleSchema>) => {
   const token = (data.access_token || data.token || data.id_token) as string;
   console.log(`[Mobile Auth /google] Verifying token for device: ${data.device_name || 'unknown'}...`);
   const identity = await sso.verify(token);
@@ -194,21 +193,20 @@ const handleGoogle = async (c: any) => {
   return c.json(result, 201);
 };
 
-authRouter.post("/google", zValidator("json", googleSchema), handleGoogle);
-authRouter.post("/google/", zValidator("json", googleSchema), handleGoogle);
+authRouter.post("/google", zValidator("json", googleSchema), (c) => handleGoogle(c, c.req.valid("json")));
+authRouter.post("/google/", zValidator("json", googleSchema), (c) => handleGoogle(c, c.req.valid("json")));
 
 const otpRequestSchema = z.object({
   email: z.string().email(),
 });
 
-const handleOtpRequest = async (c: any) => {
-  const { email } = c.req.valid("json");
+const handleOtpRequest = async (c: Context, { email }: z.infer<typeof otpRequestSchema>) => {
   await sso.requestEmailOtp(email);
   return c.body(null, 204);
 };
 
-authRouter.post("/otp/request", zValidator("json", otpRequestSchema), handleOtpRequest);
-authRouter.post("/otp/request/", zValidator("json", otpRequestSchema), handleOtpRequest);
+authRouter.post("/otp/request", zValidator("json", otpRequestSchema), (c) => handleOtpRequest(c, c.req.valid("json")));
+authRouter.post("/otp/request/", zValidator("json", otpRequestSchema), (c) => handleOtpRequest(c, c.req.valid("json")));
 
 const otpVerifySchema = z.object({
   email: z.string().email(),
@@ -216,32 +214,30 @@ const otpVerifySchema = z.object({
   device_name: z.string().optional(),
 });
 
-const handleOtpVerify = async (c: any) => {
-  const { email, otp, device_name } = c.req.valid("json");
+const handleOtpVerify = async (c: Context, { email, otp, device_name }: z.infer<typeof otpVerifySchema>) => {
   const identity = await sso.verifyEmailOtp(email, otp);
   const result = await authenticateIdentity(identity, device_name);
   return c.json(result, 201);
 };
 
-authRouter.post("/otp/verify", zValidator("json", otpVerifySchema), handleOtpVerify);
-authRouter.post("/otp/verify/", zValidator("json", otpVerifySchema), handleOtpVerify);
+authRouter.post("/otp/verify", zValidator("json", otpVerifySchema), (c) => handleOtpVerify(c, c.req.valid("json")));
+authRouter.post("/otp/verify/", zValidator("json", otpVerifySchema), (c) => handleOtpVerify(c, c.req.valid("json")));
 
 const refreshSchema = z.object({
   refresh_token: z.string().min(1),
   device_name: z.string().optional(),
 });
 
-const handleRefresh = async (c: any) => {
-  const { refresh_token, device_name } = c.req.valid("json");
+const handleRefresh = async (c: Context, { refresh_token, device_name }: z.infer<typeof refreshSchema>) => {
   const identity = await sso.refresh(refresh_token);
   const result = await authenticateIdentity(identity, device_name);
   return c.json(result, 200);
 };
 
-authRouter.post("/refresh", zValidator("json", refreshSchema), handleRefresh);
-authRouter.post("/refresh/", zValidator("json", refreshSchema), handleRefresh);
+authRouter.post("/refresh", zValidator("json", refreshSchema), (c) => handleRefresh(c, c.req.valid("json")));
+authRouter.post("/refresh/", zValidator("json", refreshSchema), (c) => handleRefresh(c, c.req.valid("json")));
 
-const handleLogout = async (c: any) => {
+const handleLogout = async (c: Context<{ Variables: { isReviewMock?: boolean; token?: { id?: number | string } } }>) => {
   if (c.get("isReviewMock")) {
     const authHeader = c.req.header("Authorization") || "";
     const rawToken = authHeader.startsWith("Bearer ") ? authHeader.slice(7).trim() : "";

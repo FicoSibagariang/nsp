@@ -2,6 +2,7 @@ import {useMemo, useState, useEffect} from 'react';
 import {VStack, HStack} from '@astryxdesign/core/Layout';
 import {Text, Heading} from '@astryxdesign/core/Text';
 import {DateInput} from '@astryxdesign/core/DateInput';
+import type {ISODateString} from '@astryxdesign/core/Calendar';
 import {TextInput} from '@astryxdesign/core/TextInput';
 import {Button} from '@astryxdesign/core/Button';
 import {Selector} from '@astryxdesign/core/Selector';
@@ -18,12 +19,12 @@ import {
   isEndOfMonthStr,
 } from '../utils/loanDueDates';
 
-function todayIsoDate(): string {
+function todayIsoDate(): ISODateString {
   const d = new Date();
   const yyyy = d.getFullYear();
   const mm = String(d.getMonth() + 1).padStart(2, '0');
   const dd = String(d.getDate()).padStart(2, '0');
-  return `${yyyy}-${mm}-${dd}`;
+  return `${yyyy}-${mm}-${dd}` as ISODateString;
 }
 
 function simulateAnnuity(amount: number, tenorMonths: number, annualRatePercent: number) {
@@ -84,15 +85,15 @@ export function ApproveLoanDialogContent({loan, onClose, onConfirm}: Props) {
     }
   }, [paymentSources, selectedAccountId]);
 
-  const [approvedDate, setApprovedDate] = useState(() => todayIsoDate());
-  const [firstInstallmentDate, setFirstInstallmentDate] = useState(() => getDefaultFirstDueDate(todayIsoDate()));
+  const [approvedDate, setApprovedDate] = useState<ISODateString>(() => todayIsoDate());
+  const [firstInstallmentDate, setFirstInstallmentDate] = useState<ISODateString>(() => getDefaultFirstDueDate(todayIsoDate()) as ISODateString);
   const [rateInput, setRateInput] = useState<string | null>(null);
   const [rateError, setRateError] = useState('');
 
-  const handleApprovedDateChange = (val: string | null) => {
+  const handleApprovedDateChange = (val: ISODateString | undefined) => {
     const nextApproved = val ?? todayIsoDate();
     setApprovedDate(nextApproved);
-    setFirstInstallmentDate(getDefaultFirstDueDate(nextApproved));
+    setFirstInstallmentDate(getDefaultFirstDueDate(nextApproved) as ISODateString);
   };
 
   // Once settings load, seed the input if user has not typed yet
@@ -156,9 +157,9 @@ export function ApproveLoanDialogContent({loan, onClose, onConfirm}: Props) {
       <DateInput
         label="Tanggal Pencairan / Persetujuan"
         description="Tanggal ini dipakai di Arus Kas (pencairan) dan jadwal angsuran"
-        value={approvedDate as any}
-        onChange={handleApprovedDateChange as any}
-        max={todayIsoDate() as any}
+        value={approvedDate}
+        onChange={handleApprovedDateChange}
+        max={todayIsoDate()}
         isRequired
       />
 
@@ -166,8 +167,8 @@ export function ApproveLoanDialogContent({loan, onClose, onConfirm}: Props) {
         <DateInput
           label="Tanggal Angsuran Pertama"
           description="Pilih tanggal jatuh tempo angsuran ke-1. Jika memilih akhir bulan, angsuran berikutnya otomatis jatuh di setiap akhir bulan."
-          value={firstInstallmentDate as any}
-          onChange={(val) => setFirstInstallmentDate((val ?? todayIsoDate()) as any)}
+          value={firstInstallmentDate}
+          onChange={(val) => setFirstInstallmentDate(val ?? todayIsoDate())}
           isRequired
         />
 
@@ -176,8 +177,8 @@ export function ApproveLoanDialogContent({loan, onClose, onConfirm}: Props) {
           const parts = approvedDate.split('-').map(Number);
           const y = parts[0] || new Date().getFullYear();
           const m = parts[1] || (new Date().getMonth() + 1);
-          const endOfThisMonth = getEndOfMonth(y, m);
-          const endOfNextMonth = getEndOfMonth(y, m + 1);
+          const endOfThisMonth = getEndOfMonth(y, m) as ISODateString;
+          const endOfNextMonth = getEndOfMonth(y, m + 1) as ISODateString;
 
           return (
             <HStack gap={2} wrap="wrap">

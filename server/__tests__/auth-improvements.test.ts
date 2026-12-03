@@ -64,7 +64,7 @@ describe("Auth Token Improvements (Issue #203)", () => {
       const decoded = decode(adminToken);
       expect(decoded.payload.jti).toBeDefined();
       expect(typeof decoded.payload.jti).toBe("string");
-      expect(decoded.payload.jti.length).toBeGreaterThan(0);
+      expect(String(decoded.payload.jti).length).toBeGreaterThan(0);
     });
 
     test("refresh token includes jti claim", async () => {
@@ -72,7 +72,7 @@ describe("Auth Token Improvements (Issue #203)", () => {
       const decoded = decode(refreshToken);
       expect(decoded.payload.jti).toBeDefined();
       expect(typeof decoded.payload.jti).toBe("string");
-      expect(decoded.payload.jti.length).toBeGreaterThan(0);
+      expect(String(decoded.payload.jti).length).toBeGreaterThan(0);
     });
 
     test("each access token has unique jti", async () => {
@@ -402,20 +402,23 @@ describe("Auth Token Improvements (Issue #203)", () => {
       // Mock Google token verification
       const originalFetch = globalThis.fetch;
       try {
-        globalThis.fetch = async (input: string | Request | URL, init?: RequestInit) => {
-          const urlStr = input.toString();
-          if (urlStr.includes("oauth2.googleapis.com/tokeninfo")) {
-            return new Response(JSON.stringify({
-              aud: "mock-client-id",
-              email_verified: "true",
-              email: `sso-test-${Date.now()}@google.com`,
-              name: "SSO Test User",
-              picture: "https://example.com/avatar.jpg",
-              sub: `google-sso-${Date.now()}`
-            }), { status: 200 });
-          }
-          return originalFetch(input, init);
-        };
+        globalThis.fetch = Object.assign(
+          async (input: string | Request | URL, init?: RequestInit) => {
+            const urlStr = input.toString();
+            if (urlStr.includes("oauth2.googleapis.com/tokeninfo")) {
+              return new Response(JSON.stringify({
+                aud: "mock-client-id",
+                email_verified: "true",
+                email: `sso-test-${Date.now()}@google.com`,
+                name: "SSO Test User",
+                picture: "https://example.com/avatar.jpg",
+                sub: `google-sso-${Date.now()}`
+              }), { status: 200 });
+            }
+            return originalFetch(input, init);
+          },
+          { preconnect: originalFetch.preconnect }
+        );
 
         process.env.GOOGLE_CLIENT_ID = "mock-client-id";
 

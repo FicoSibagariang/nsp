@@ -20,7 +20,7 @@ describe('Server Lifecycle & Cleanup Intervals (#379)', () => {
   });
 
   it('closes database and exits cleanly on graceful shutdown', async () => {
-    const closeSpy = spyOn(db, 'close').mockResolvedValue(undefined);
+    const closeSpy = spyOn(db, 'close').mockImplementation(async () => {});
     const logSpy = spyOn(console, 'log').mockImplementation(() => {});
     let exitCode: number | undefined;
 
@@ -38,7 +38,9 @@ describe('Server Lifecycle & Cleanup Intervals (#379)', () => {
   });
 
   it('still exits with code 0 if db.close rejects during shutdown', async () => {
-    const closeSpy = spyOn(db, 'close').mockRejectedValue(new Error('close failed'));
+    const closeSpy = spyOn(db, 'close').mockImplementation(async () => {
+      throw new Error('close failed');
+    });
     const logSpy = spyOn(console, 'log').mockImplementation(() => {});
     const errorSpy = spyOn(console, 'error').mockImplementation(() => {});
     let exitCode: number | undefined;

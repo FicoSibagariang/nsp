@@ -6,6 +6,7 @@ import { Layout, LayoutContent, VStack, HStack } from '@astryxdesign/core/Layout
 import { Text } from '@astryxdesign/core/Text';
 import { Button } from '@astryxdesign/core/Button';
 import { DateInput } from '@astryxdesign/core/DateInput';
+import type { ISODateString } from '@astryxdesign/core/Calendar';
 import { useToast } from '@astryxdesign/core/Toast';
 import { useApiQuery } from '../hooks/useApiQuery';
 import { api, ApiError } from '../services/api';
@@ -37,14 +38,14 @@ interface ScheduleRow {
   status: string;
 }
 
-function todayIsoDate(): string {
-  return new Date().toISOString().split('T')[0];
+function todayIsoDate(): ISODateString {
+  return new Date().toISOString().split('T')[0] as ISODateString;
 }
 
-function toIsoDateInput(value: string): string {
+function toIsoDateInput(value: string): ISODateString {
   const d = new Date(value);
   if (Number.isNaN(d.getTime())) return todayIsoDate();
-  return d.toISOString().split('T')[0];
+  return d.toISOString().split('T')[0] as ISODateString;
 }
 
 function errMessage(err: unknown, fallback: string): string {
@@ -162,7 +163,7 @@ export function LoanDetailDialogContent({
         <LayoutContent padding={4}>
           <VStack gap={6}>
             {/* Rejection notice */}
-            {loan.status === 'Ditolak' && (loan.rejectionReason || (loan as any).rejection_reason) && (
+            {loan.status === 'Ditolak' && (loan.rejectionReason || (loan as LoanRow & { rejection_reason?: string }).rejection_reason) && (
               <VStack
                 gap={1}
                 style={{
@@ -176,7 +177,7 @@ export function LoanDetailDialogContent({
                   Pengajuan Pinjaman Ditolak
                 </Text>
                 <Text type="supporting" style={{ color: 'var(--color-text-critical)' }}>
-                  Alasan: {loan.rejectionReason || (loan as any).rejection_reason}
+                  Alasan: {loan.rejectionReason || (loan as LoanRow & { rejection_reason?: string }).rejection_reason}
                 </Text>
               </VStack>
             )}
@@ -377,9 +378,9 @@ export function LoanDetailDialogContent({
                     <DateInput
                       label="Tanggal Pencairan"
                       description="Bisa diisi mundur untuk data historis"
-                      value={disbursementDate as any}
-                      onChange={(val) => setDisbursementDate((val ?? todayIsoDate()) as any)}
-                      max={todayIsoDate() as any}
+                      value={disbursementDate}
+                      onChange={(val) => setDisbursementDate(val ?? todayIsoDate())}
+                      max={todayIsoDate()}
                       isRequired
                     />
                     <HStack gap={2} hAlign="end">

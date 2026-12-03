@@ -183,8 +183,9 @@ savings.post('/withdrawals/:id/approve', requirePermission('update:savings'), as
       message: `Penarikan simpanan sukarela sebesar Rp ${Number(result.amount).toLocaleString('id-ID')} berhasil disetujui dan dibukukan.`,
       data: result,
     })
-  } catch (err: any) {
-    return c.json({ success: false, message: err.message || 'Gagal menyetujui penarikan simpanan sukarela' }, 400)
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : 'Gagal menyetujui penarikan simpanan sukarela'
+    return c.json({ success: false, message }, 400)
   }
 })
 
@@ -238,8 +239,9 @@ savings.post('/withdrawals/:id/reject', requirePermission('update:savings'), asy
       message: 'Permohonan penarikan simpanan sukarela berhasil ditolak.',
       data: result,
     })
-  } catch (err: any) {
-    return c.json({ success: false, message: err.message || 'Gagal menolak penarikan simpanan sukarela' }, 400)
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : 'Gagal menolak penarikan simpanan sukarela'
+    return c.json({ success: false, message }, 400)
   }
 })
 
@@ -273,7 +275,7 @@ savings.get('/deposits/:id/proof', async (c) => {
 
   const deposit = await db
     .query('SELECT id, member_id, proof_url FROM savings_deposits WHERE id = ?')
-    .get<any>(id)
+    .get<{ id: string; member_id: string; proof_url: string | null }>(id)
 
   if (!deposit || !deposit.proof_url) {
     return c.json({ success: false, message: 'Bukti transfer tidak ditemukan' }, 404)
@@ -357,8 +359,9 @@ savings.post('/deposits/:id/approve', requirePermission('update:savings'), async
       message: `Konfirmasi setoran simpanan ${result.savingsType} sebesar Rp ${Number(result.amount).toLocaleString('id-ID')} berhasil disetujui dan dibukukan.`,
       data: result,
     })
-  } catch (err: any) {
-    return c.json({ success: false, message: err.message || 'Gagal menyetujui setoran simpanan' }, 400)
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : 'Gagal menyetujui setoran simpanan'
+    return c.json({ success: false, message }, 400)
   }
 })
 
@@ -404,8 +407,9 @@ savings.post('/deposits/:id/reject', requirePermission('update:savings'), async 
       message: 'Konfirmasi setoran simpanan berhasil ditolak.',
       data: result,
     })
-  } catch (err: any) {
-    return c.json({ success: false, message: err.message || 'Gagal menolak setoran simpanan' }, 400)
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : 'Gagal menolak setoran simpanan'
+    return c.json({ success: false, message }, 400)
   }
 })
 
@@ -418,8 +422,9 @@ savings.get('/payroll/recap-wajib', requirePermission('read:members'), async (c)
       success: true,
       data: recap,
     })
-  } catch (err: any) {
-    return c.json({ success: false, message: err.message || 'Gagal mengambil rekap simpanan wajib payroll' }, 400)
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : 'Gagal mengambil rekap simpanan wajib payroll'
+    return c.json({ success: false, message }, 400)
   }
 })
 
@@ -460,8 +465,9 @@ savings.post('/payroll/settle-wajib', requirePermission('update:savings'), async
       message: `Berhasil membukukan simpanan wajib payroll untuk ${result.settledMembersCount} anggota (Total: Rp ${result.totalSettledAmount.toLocaleString('id-ID')})`,
       data: result,
     })
-  } catch (err: any) {
-    return c.json({ success: false, message: err.message || 'Gagal membukukan simpanan wajib payroll' }, 400)
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : 'Gagal membukukan simpanan wajib payroll'
+    return c.json({ success: false, message }, 400)
   }
 })
 
