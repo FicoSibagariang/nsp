@@ -1,17 +1,11 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   XMarkIcon,
   BugAntIcon,
   LightBulbIcon,
   ChatBubbleBottomCenterTextIcon,
   CameraIcon,
-  ArrowsPointingOutIcon,
-  TrashIcon,
-  ArrowPathIcon,
   CheckCircleIcon,
-  ChevronDownIcon,
-  ChevronUpIcon,
-  ArrowUpTrayIcon,
 } from '@heroicons/react/24/outline';
 import { api } from '../../services/api';
 import { Button } from '@astryxdesign/core/Button';
@@ -20,6 +14,8 @@ import { Icon } from '@astryxdesign/core/Icon';
 import { HStack, VStack } from '@astryxdesign/core/Layout';
 import { Text, Heading } from '@astryxdesign/core/Text';
 import { AppDialog, FormField, FormLabel, TextareaField } from '../common';
+import { FeedbackScreenshotSection } from './FeedbackScreenshotSection';
+import { FeedbackMetadataSection } from './FeedbackMetadataSection';
 
 export type FeedbackType = 'bug' | 'feature' | 'general';
 
@@ -85,8 +81,6 @@ export const FeedbackDialog: React.FC<FeedbackDialogProps> = ({
   const [errorMsg, setErrorMsg] = useState('');
   const [isSuccess, setIsSuccess] = useState(false);
 
-  const fileInputRef = useRef<HTMLInputElement>(null);
-
   const handleTriggerRetake = async () => {
     if (!onRetakeScreenshot) return;
     try {
@@ -121,14 +115,6 @@ export const FeedbackDialog: React.FC<FeedbackDialogProps> = ({
       setErrorMsg('Gagal membaca file gambar.');
     };
     reader.readAsDataURL(file);
-  };
-
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (file) {
-      processImageFile(file);
-    }
-    e.target.value = '';
   };
 
   useEffect(() => {
@@ -221,9 +207,10 @@ export const FeedbackDialog: React.FC<FeedbackDialogProps> = ({
         setDescription('');
         onClose();
       }, 1600);
-    } catch (err: any) {
+    } catch (err: unknown) {
       console.error('Error submitting feedback:', err);
-      setErrorMsg(err?.message || 'Gagal mengirim masukan. Silakan coba lagi.');
+      const message = err instanceof Error ? err.message : 'Gagal mengirim masukan. Silakan coba lagi.';
+      setErrorMsg(message);
     } finally {
       setIsSubmitting(false);
     }
@@ -383,244 +370,28 @@ export const FeedbackDialog: React.FC<FeedbackDialogProps> = ({
                 onChange={setDescription}
               />
 
-              <div
-                className="surface-card-subtle"
-                style={{
-                  padding: 'var(--spacing-3)',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  gap: 'var(--spacing-2)',
+              <FeedbackScreenshotSection
+                screenshotData={screenshotData}
+                includeScreenshot={includeScreenshot}
+                showFullImage={showFullImage}
+                isRetaking={isRetaking}
+                onToggleInclude={setIncludeScreenshot}
+                onRetake={onRetakeScreenshot ? handleTriggerRetake : undefined}
+                onSelectFile={processImageFile}
+                onRemoveScreenshot={() => {
+                  setScreenshotData(null);
+                  setIncludeScreenshot(false);
                 }}
-              >
-                <HStack justify="between" vAlign="center">
-                  <label
-                    className="text-sm"
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: 'var(--spacing-2)',
-                      cursor: screenshotData ? 'pointer' : 'default',
-                      fontWeight: 600,
-                    }}
-                  >
-                    <input
-                      type="checkbox"
-                      checked={includeScreenshot && !!screenshotData}
-                      disabled={!screenshotData}
-                      onChange={(e) => setIncludeScreenshot(e.target.checked)}
-                      style={{ cursor: screenshotData ? 'pointer' : 'default' }}
-                    />
-                    <span>Sertakan tangkapan layar tampilan saat ini</span>
-                  </label>
+                onSetShowFullImage={setShowFullImage}
+              />
 
-                  {onRetakeScreenshot && (
-                    <button
-                      type="button"
-                      onClick={handleTriggerRetake}
-                      disabled={isRetaking}
-                      className="text-sm text-info"
-                      style={{
-                        display: 'flex',
-                        alignItems: 'center',
-                        gap: 'var(--spacing-1)',
-                        background: 'none',
-                        border: 'none',
-                        cursor: 'pointer',
-                        padding: 'var(--spacing-1) var(--spacing-2)',
-                        borderRadius: 'var(--radius-md)',
-                      }}
-                    >
-                      <ArrowPathIcon
-                        style={{
-                          width: '14px',
-                          height: '14px',
-                          animation: isRetaking ? 'spin 1s linear infinite' : 'none',
-                        }}
-                      />
-                      <span>{isRetaking ? 'Mengambil...' : 'Ambil Ulang'}</span>
-                    </button>
-                  )}
-                </HStack>
-
-                {screenshotData && includeScreenshot ? (
-                  <div
-                    className="surface-card"
-                    style={{
-                      display: 'flex',
-                      alignItems: 'center',
-                      gap: 'var(--spacing-3)',
-                      padding: 'var(--spacing-2)',
-                    }}
-                  >
-                    <div
-                      style={{
-                        position: 'relative',
-                        width: '100px',
-                        height: '60px',
-                        borderRadius: 'var(--radius-md)',
-                        overflow: 'hidden',
-                        border: '1px solid var(--color-border-primary)',
-                        flexShrink: 0,
-                      }}
-                    >
-                      <img
-                        src={screenshotData}
-                        alt="Tangkapan layar"
-                        style={{ width: '100%', height: '100%', objectFit: 'cover' }}
-                      />
-                    </div>
-
-                    <div style={{ flex: 1, minWidth: 0 }}>
-                      <Text type="supporting" className="text-sm" style={{ margin: 0, fontWeight: 500 }}>
-                        Tangkapan Layar Halaman
-                      </Text>
-                      <Text
-                        type="supporting"
-                        color="secondary"
-                        className="text-sm"
-                        style={{ margin: '2px 0 0 0', display: 'block' }}
-                      >
-                        Membantu tim melihat tampilan persis saat laporan dibuat
-                      </Text>
-                    </div>
-
-                    <HStack gap={1}>
-                      <button
-                        type="button"
-                        onClick={() => setShowFullImage(true)}
-                        title="Lihat ukuran penuh"
-                        className="feedback-icon-btn text-secondary"
-                      >
-                        <ArrowsPointingOutIcon style={{ width: '16px', height: '16px' }} />
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => fileInputRef.current?.click()}
-                        title="Ganti dengan unggah gambar"
-                        className="feedback-icon-btn text-secondary"
-                      >
-                        <ArrowUpTrayIcon style={{ width: '16px', height: '16px' }} />
-                      </button>
-
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setScreenshotData(null);
-                          setIncludeScreenshot(false);
-                        }}
-                        title="Hapus tangkapan layar"
-                        className="feedback-icon-btn text-critical"
-                      >
-                        <TrashIcon style={{ width: '16px', height: '16px' }} />
-                      </button>
-                    </HStack>
-                  </div>
-                ) : (
-                  <VStack gap={2}>
-                    <Text
-                      type="supporting"
-                      color="secondary"
-                      className="text-sm"
-                      style={{ margin: 0, fontStyle: 'italic' }}
-                    >
-                      {!screenshotData
-                        ? 'Tangkapan layar tidak tersedia atau dihapus.'
-                        : 'Tangkapan layar dinonaktifkan untuk laporan ini.'}
-                    </Text>
-                    {!screenshotData && (
-                      <HStack wrap="wrap" gap={2} vAlign="center">
-                        {onRetakeScreenshot && (
-                          <button
-                            type="button"
-                            onClick={handleTriggerRetake}
-                            disabled={isRetaking}
-                            className="feedback-chip-btn text-info"
-                            style={{ cursor: isRetaking ? 'wait' : 'pointer' }}
-                          >
-                            <CameraIcon style={{ width: '14px', height: '14px' }} />
-                            <span>{isRetaking ? 'Mengambil Layar...' : 'Ambil Layar'}</span>
-                          </button>
-                        )}
-                        <button
-                          type="button"
-                          onClick={() => fileInputRef.current?.click()}
-                          className="feedback-chip-btn"
-                        >
-                          <ArrowUpTrayIcon style={{ width: '14px', height: '14px' }} />
-                          <span>Unggah Gambar</span>
-                        </button>
-                        <Text type="supporting" color="secondary" className="text-sm">
-                          atau tempel gambar dengan{' '}
-                          <kbd
-                            style={{
-                              padding: '1px 5px',
-                              borderRadius: 'var(--radius-sm)',
-                              background: 'var(--color-background-secondary)',
-                              border: '1px solid var(--color-border-primary)',
-                            }}
-                          >
-                            Ctrl+V
-                          </kbd>
-                        </Text>
-                      </HStack>
-                    )}
-                  </VStack>
-                )}
-
-                <input
-                  ref={fileInputRef}
-                  type="file"
-                  accept="image/png,image/jpeg,image/webp"
-                  onChange={handleFileChange}
-                  style={{ display: 'none' }}
-                  aria-label="Pilih gambar tangkapan layar"
-                />
-              </div>
-
-              <div
-                style={{
-                  borderTop: '1px solid var(--color-border-primary)',
-                  paddingTop: 'var(--spacing-2)',
-                }}
-              >
-                <button
-                  type="button"
-                  onClick={() => setShowMetadata(!showMetadata)}
-                  className="text-sm text-secondary"
-                  style={{
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'space-between',
-                    width: '100%',
-                    background: 'none',
-                    border: 'none',
-                    padding: 'var(--spacing-1) 0',
-                    cursor: 'pointer',
-                  }}
-                >
-                  <span>Info Teknis Otomatis (URL, Browser, Resolusi)</span>
-                  {showMetadata ? (
-                    <ChevronUpIcon style={{ width: '14px', height: '14px' }} />
-                  ) : (
-                    <ChevronDownIcon style={{ width: '14px', height: '14px' }} />
-                  )}
-                </button>
-
-                {showMetadata && (
-                  <div className="report-note-box">
-                    <div>
-                      <strong>Halaman:</strong> {currentUrl}
-                    </div>
-                    <div>
-                      <strong>Resolusi:</strong> {currentResolution}
-                    </div>
-                    <div style={{ wordBreak: 'break-all' }}>
-                      <strong>User Agent:</strong> {currentUserAgent}
-                    </div>
-                  </div>
-                )}
-              </div>
+              <FeedbackMetadataSection
+                showMetadata={showMetadata}
+                onToggle={() => setShowMetadata(!showMetadata)}
+                currentUrl={currentUrl}
+                currentResolution={currentResolution}
+                currentUserAgent={currentUserAgent}
+              />
 
               {!effectiveToken && (
                 <div
@@ -668,27 +439,6 @@ export const FeedbackDialog: React.FC<FeedbackDialogProps> = ({
           )}
         </div>
       </div>
-
-      {showFullImage && screenshotData && (
-        <AppDialog
-          variant="lightbox"
-          onClose={() => setShowFullImage(false)}
-          ariaLabel="Pratinjau Tangkapan Layar"
-        >
-          <div className="lightbox-frame" onClick={(e) => e.stopPropagation()}>
-            <div className="lightbox-close-btn">
-              <IconButton
-                icon={<Icon icon={XMarkIcon} />}
-                label="Tutup preview"
-                variant="secondary"
-                size="sm"
-                onClick={() => setShowFullImage(false)}
-              />
-            </div>
-            <img src={screenshotData} alt="Pratinjau Layar Penuh" className="lightbox-image" />
-          </div>
-        </AppDialog>
-      )}
     </AppDialog>
   );
 };
