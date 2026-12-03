@@ -869,20 +869,23 @@ describe("API Endpoints", () => {
   test("POST /api/v1/auth/google handles SSO flow", async () => {
     const originalFetch = globalThis.fetch;
     try {
-      globalThis.fetch = async (input: string | Request | URL, init?: RequestInit) => {
-        const urlStr = input.toString();
-        if (urlStr.includes("oauth2.googleapis.com/tokeninfo")) {
-          return new Response(JSON.stringify({
-            aud: "mock-client-id",
-            email_verified: "true",
-            email: "dewi@koperasi.com",
-            name: "Dewi Lestari",
-            picture: "https://example.com/avatar.jpg",
-            sub: "google-12345"
-          }), { status: 200 });
-        }
-        return originalFetch(input, init);
-      };
+      globalThis.fetch = Object.assign(
+        async (input: string | Request | URL, init?: RequestInit) => {
+          const urlStr = input.toString();
+          if (urlStr.includes("oauth2.googleapis.com/tokeninfo")) {
+            return new Response(JSON.stringify({
+              aud: "mock-client-id",
+              email_verified: "true",
+              email: "dewi@koperasi.com",
+              name: "Dewi Lestari",
+              picture: "https://example.com/avatar.jpg",
+              sub: "google-12345"
+            }), { status: 200 });
+          }
+          return originalFetch(input, init);
+        },
+        { preconnect: originalFetch.preconnect }
+      );
 
       const oldClientId = process.env.GOOGLE_CLIENT_ID;
       process.env.GOOGLE_CLIENT_ID = "mock-client-id";
@@ -921,23 +924,26 @@ describe("API Endpoints", () => {
     );
 
     try {
-      globalThis.fetch = async (input: string | Request | URL, init?: RequestInit) => {
-        const urlStr = input.toString();
-        if (urlStr.includes("oauth2.googleapis.com/tokeninfo")) {
-          return new Response(
-            JSON.stringify({
-              aud: "mock-member-client-id",
-              email_verified: "true",
-              email: memberEmail.toUpperCase(), // case-insensitive match
-              name: "Google Name",
-              picture: "https://example.com/a.jpg",
-              sub: "google-member-sub-1",
-            }),
-            { status: 200 }
-          );
-        }
-        return originalFetch(input, init);
-      };
+      globalThis.fetch = Object.assign(
+        async (input: string | Request | URL, init?: RequestInit) => {
+          const urlStr = input.toString();
+          if (urlStr.includes("oauth2.googleapis.com/tokeninfo")) {
+            return new Response(
+              JSON.stringify({
+                aud: "mock-member-client-id",
+                email_verified: "true",
+                email: memberEmail.toUpperCase(), // case-insensitive match
+                name: "Google Name",
+                picture: "https://example.com/a.jpg",
+                sub: "google-member-sub-1",
+              }),
+              { status: 200 }
+            );
+          }
+          return originalFetch(input, init);
+        },
+        { preconnect: originalFetch.preconnect }
+      );
 
       const oldClientId = process.env.GOOGLE_CLIENT_ID;
       process.env.GOOGLE_CLIENT_ID = "mock-member-client-id";
@@ -966,22 +972,25 @@ describe("API Endpoints", () => {
       expect(okBody.data.memberId).toBe(memberId);
 
       // Unknown email → 403, no auto-register
-      globalThis.fetch = async (input: string | Request | URL, init?: RequestInit) => {
-        const urlStr = input.toString();
-        if (urlStr.includes("oauth2.googleapis.com/tokeninfo")) {
-          return new Response(
-            JSON.stringify({
-              aud: "mock-member-client-id",
-              email_verified: true,
-              email: "unknown.person@example.com",
-              name: "Unknown",
-              sub: "google-unknown",
-            }),
-            { status: 200 }
-          );
-        }
-        return originalFetch(input, init);
-      };
+      globalThis.fetch = Object.assign(
+        async (input: string | Request | URL, init?: RequestInit) => {
+          const urlStr = input.toString();
+          if (urlStr.includes("oauth2.googleapis.com/tokeninfo")) {
+            return new Response(
+              JSON.stringify({
+                aud: "mock-member-client-id",
+                email_verified: true,
+                email: "unknown.person@example.com",
+                name: "Unknown",
+                sub: "google-unknown",
+              }),
+              { status: 200 }
+            );
+          }
+          return originalFetch(input, init);
+        },
+        { preconnect: originalFetch.preconnect }
+      );
 
       const denied = await server.fetch(
         new Request("http://localhost/api/v1/member-auth/google", {

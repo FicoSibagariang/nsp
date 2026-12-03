@@ -109,11 +109,26 @@ export async function createAccount(
 // Journal Entries Data Access
 // ---------------------------------------------------------------------------
 
+export type JournalLineSummary = {
+  id: string;
+  account_code: string;
+  account_name: string;
+  debit: number;
+  credit: number;
+  description: string | null;
+};
+
+export type JournalEntryWithLines = JournalEntryRow & {
+  creator_name: string;
+  total_amount: number;
+  lines: JournalLineSummary[] | null;
+};
+
 export async function getJournalEntriesList(
   database: Db,
   limit: number,
   offset: number
-): Promise<{ rows: any[]; total: number }> {
+): Promise<{ rows: JournalEntryWithLines[]; total: number }> {
   const rows = await database.query(`
     SELECT 
       j.*,
@@ -136,7 +151,7 @@ export async function getJournalEntriesList(
     LEFT JOIN admins a ON j.created_by = a.id
     ORDER BY j.transaction_date DESC, j.created_at DESC
     LIMIT $1 OFFSET $2
-  `).all<JournalEntryRow & { creator_name: string; total_amount: number; lines: any }>(limit, offset);
+  `).all<JournalEntryWithLines>(limit, offset);
 
   const countRes = (await database.query(`SELECT COUNT(*) as count FROM journal_entries`).get()) as { count: number } | null;
 
@@ -149,7 +164,7 @@ export async function getJournalEntriesList(
 export async function getJournalLinesByEntryId(
   database: Db,
   entryId: string
-): Promise<any[]> {
+): Promise<(JournalLineRow & { account_code: string; account_name: string })[]> {
   return database.query(`
     SELECT 
       l.*,
@@ -299,14 +314,26 @@ export async function deleteJournalEntry(
   return { description: entry.description, reference_type: entry.reference_type };
 }
 
+export type TrialBalanceRow = {
+  id: string;
+  code: string;
+  name: string;
+  type: string;
+  normal_balance: string;
+  total_debit: number;
+  total_credit: number;
+  opening_balance: number;
+  balance: number;
+};
+
 export async function getTrialBalanceReport(
   database: Db,
   startDate?: string,
   endDate?: string
-): Promise<any[]> {
+): Promise<TrialBalanceRow[]> {
   let obFilter = '';
   let perFilter = '';
-  const params: any[] = [];
+  const params: string[] = [];
   
   if (startDate) {
     obFilter = 'AND j.transaction_date < ?';
@@ -363,13 +390,32 @@ export async function getTrialBalanceReport(
   return database.query(query).all(...params);
 }
 
+export type LedgerTransactionRow = {
+  id: string;
+  transaction_date: string;
+  reference_type: string;
+  reference_id: string;
+  journal_description: string;
+  line_description: string | null;
+  debit: number;
+  credit: number;
+  balance?: number;
+};
+
+export type GeneralLedgerReport = {
+  account: AccountRow;
+  openingBalance: number;
+  transactions: LedgerTransactionRow[];
+  closingBalance: number;
+};
+
 export async function getGeneralLedgerReport(
   database: Db,
   accountId: string,
   startDate?: string,
   endDate?: string
-): Promise<any> {
-  const account = await database.query(`SELECT * FROM accounts WHERE id = ?`).get(accountId);
+): Promise<GeneralLedgerReport | null> {
+  const account = await database.query(`SELECT * FROM accounts WHERE id = ?`).get<AccountRow>(accountId);
   if (!account) return null;
 
   let openingBalance = 0;
@@ -380,9 +426,11 @@ export async function getGeneralLedgerReport(
       JOIN journal_entries j ON l.journal_entry_id = j.id
       WHERE l.account_id = ? AND j.transaction_date < ?
     `;
-    const obRes = (await database.query(obQuery).get(accountId, startDate)) as any;
+    const obRes = await database
+      .query(obQuery)
+      .get<{ total_debit: number | string; total_credit: number | string }>(accountId, startDate);
     if (obRes) {
-      if ((account as any).normal_balance === 'DEBIT') {
+      if (account.normal_balance === 'DEBIT') {
         openingBalance = Number(obRes.total_debit) - Number(obRes.total_credit);
       } else {
         openingBalance = Number(obRes.total_credit) - Number(obRes.total_debit);
@@ -404,7 +452,7 @@ export async function getGeneralLedgerReport(
     JOIN journal_entries j ON l.journal_entry_id = j.id
     WHERE l.account_id = ?
   `;
-  const params: any[] = [accountId];
+  const params: string[] = [accountId];
 
   if (startDate) {
     txQuery += ` AND j.transaction_date >= ?`;
@@ -417,13 +465,13 @@ export async function getGeneralLedgerReport(
 
   txQuery += ` ORDER BY j.transaction_date ASC, j.created_at ASC`;
 
-  const transactions = ((await database.query(txQuery).all(...params)) as any[]) || [];
+  const transactions = (await database.query(txQuery).all<LedgerTransactionRow>(...params)) || [];
 
   let runningBalance = openingBalance;
   for (const tx of transactions) {
     const d = Number(tx.debit || 0);
     const c = Number(tx.credit || 0);
-    if ((account as any).normal_balance === 'DEBIT') {
+    if (account.normal_balance === 'DEBIT') {
       runningBalance += d - c;
     } else {
       runningBalance += c - d;

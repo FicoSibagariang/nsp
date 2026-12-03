@@ -4,7 +4,7 @@ import db from "../db";
 import { sign } from "hono/jwt";
 import { generateValidToken } from "../lib/totp";
 
-const secretKey = process.env.JWT_SECRET || Bun.env.JWT_SECRET;
+const secretKey = process.env.JWT_SECRET || Bun.env.JWT_SECRET || "test-secret-key-123";
 
 describe("TOTP 2FA Feature", () => {
   let adminToken: string;

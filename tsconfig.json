@@ -27,8 +27,6 @@
   ],
   "exclude": [
     "node_modules",
-    "server/**/*.test.ts",
-    "server/**/__tests__/**",
     "e2e"
   ]
 }

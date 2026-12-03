@@ -181,7 +181,7 @@ describe("Sync Member & Employee Cooperative Membership Status (Issue #309)", ()
     const requestsList = await getEwaRequestsList(db, {
       employeeId: String(testEmpId1),
       limit: 10,
-      offset: 0,
+      page: 1,
     });
     expect(requestsList.data.length).toBeGreaterThan(0);
     expect(requestsList.data[0].isMember).toBe(true);

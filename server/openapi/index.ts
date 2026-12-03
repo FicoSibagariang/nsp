@@ -1,9 +1,10 @@
 import { OpenAPIHono, createRoute, z } from '@hono/zod-openapi'
 import { swaggerUI } from '@hono/swagger-ui'
+import type { Context, Env, Hono } from 'hono'
 import * as routes from './routes'
 import * as schemas from './schemas'
 
-const dummyHandler = (c: any) => c.json({ success: true })
+const dummyHandler = ((c: Context) => c.json({ success: true })) as never
 
 /**
  * Typed OpenAPI Contract Application.
@@ -69,12 +70,13 @@ export const contractApp = new OpenAPIHono()
 
 export type AppContractType = typeof contractApp
 
-let cachedDoc: any = null
+type OpenApiDocument = ReturnType<typeof contractApp.getOpenAPIDocument>
+let cachedDoc: OpenApiDocument | null = null
 
 /**
  * Builds and returns the complete, auto-generated OpenAPI 3.0 specification.
  */
-export function getOpenApiDocument(): any {
+export function getOpenApiDocument(): OpenApiDocument {
   if (cachedDoc) return cachedDoc
 
   // Register all shared envelope & entity schemas in components.schemas
@@ -130,13 +132,13 @@ export function getOpenApiDocument(): any {
  * Mount OpenAPI endpoints (/openapi.json, /openapi.yaml, /doc, /swagger)
  * directly onto a Hono or OpenAPIHono application instance.
  */
-export function registerOpenApiDocumentation(app: any): void {
-  app.get('/openapi.json', (c: any) => {
+export function registerOpenApiDocumentation<E extends Env>(app: Hono<E>): void {
+  app.get('/openapi.json', (c) => {
     const doc = getOpenApiDocument()
     return c.json(doc)
   })
 
-  app.get('/openapi.yaml', (c: any) => {
+  app.get('/openapi.yaml', (c) => {
     const doc = getOpenApiDocument()
     return c.text(Bun.YAML.stringify(doc), 200, {
       'Content-Type': 'application/yaml; charset=utf-8',
