@@ -6,6 +6,7 @@ import { Table, proportional, pixel } from '@astryxdesign/core/Table';
 import type { TableColumn } from '@astryxdesign/core/Table';
 import { StatusBadge } from '../../../components/common/StatusBadge';
 import { Button } from '@astryxdesign/core/Button';
+import { CheckboxInput } from '@astryxdesign/core/CheckboxInput';
 import { Spinner } from '@astryxdesign/core/Spinner';
 import { Pagination } from '../../../components/Pagination';
 import { formatRp } from '../../../utils/format';
@@ -81,14 +82,15 @@ export function EmployeesTab({
       cols.push({
         key: 'select',
         header: (
-          <input
-            type="checkbox"
-            aria-label="Pilih semua karyawan yang dapat dipromosikan"
-            checked={
+          <CheckboxInput
+            label="Pilih semua karyawan yang dapat dipromosikan"
+            isLabelHidden
+            size="sm"
+            value={
               promotableEmployees.length > 0 &&
               promotableEmployees.every((e) => selectedIds.includes(e.id))
             }
-            onChange={toggleSelectAll}
+            onChange={() => toggleSelectAll()}
           />
         ) as any,
         width: pixel(44),
@@ -96,10 +98,11 @@ export function EmployeesTab({
           const isPromotable = !e.isMember && String(e.status).toLowerCase() === 'active';
           if (!isPromotable) return null;
           return (
-            <input
-              type="checkbox"
-              aria-label={`Pilih ${e.name}`}
-              checked={selectedIds.includes(e.id)}
+            <CheckboxInput
+              label={`Pilih ${e.name}`}
+              isLabelHidden
+              size="sm"
+              value={selectedIds.includes(e.id)}
               onChange={() => toggleSelect(e.id)}
             />
           );

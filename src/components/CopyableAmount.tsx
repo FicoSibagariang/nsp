@@ -32,7 +32,7 @@ export function CopyableAmount({
   const isValid = !isNaN(num) && amount !== null && amount !== undefined;
   const plainDigits = isValid ? String(Math.round(num)) : '';
 
-  const handleCopy = async (e: React.MouseEvent) => {
+  const handleCopy = async (e: React.SyntheticEvent) => {
     e.stopPropagation();
     e.preventDefault();
     if (!plainDigits) return;
@@ -89,7 +89,15 @@ export function CopyableAmount({
   return (
     <HStack vAlign="center" gap={1} wrap="nowrap" style={{ display: 'inline-flex', ...style }}>
       <span
+        role={plainDigits ? 'button' : undefined}
+        tabIndex={plainDigits ? 0 : undefined}
         onClick={handleCopy}
+        onKeyDown={(e) => {
+          if (plainDigits && (e.key === 'Enter' || e.key === ' ')) {
+            e.preventDefault();
+            handleCopy(e);
+          }
+        }}
         title={plainDigits ? `Klik untuk salin nominal: ${plainDigits}` : undefined}
         style={{
           cursor: plainDigits ? 'pointer' : 'default',

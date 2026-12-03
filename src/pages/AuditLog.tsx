@@ -12,6 +12,8 @@ import {
 import { Text, Heading } from '@astryxdesign/core/Text';
 import { Card } from '@astryxdesign/core/Card';
 import { Selector } from '@astryxdesign/core/Selector';
+import { DateInput } from '@astryxdesign/core/DateInput';
+import type { ISODateString } from '@astryxdesign/core/Calendar';
 import { Table, proportional, pixel } from '@astryxdesign/core/Table';
 import type { TableColumn } from '@astryxdesign/core/Table';
 import { Icon } from '@astryxdesign/core/Icon';
@@ -225,25 +227,21 @@ export default function AuditLog() {
                     width={180}
                   />
 
-                  <VStack gap={1}>
-                    <Text type="supporting">Dari Tanggal</Text>
-                    <input
-                      type="date"
-                      value={filters.from}
-                      onChange={(e) => setFilters(f => ({ ...f, from: e.target.value }))}
-                      style={inputStyle}
-                    />
-                  </VStack>
+                  <DateInput
+                    label="Dari Tanggal"
+                    size="sm"
+                    value={filters.from ? (filters.from as ISODateString) : undefined}
+                    onChange={(val) => setFilters(f => ({ ...f, from: val ?? '' }))}
+                    hasClear
+                  />
 
-                  <VStack gap={1}>
-                    <Text type="supporting">Sampai Tanggal</Text>
-                    <input
-                      type="date"
-                      value={filters.to}
-                      onChange={(e) => setFilters(f => ({ ...f, to: e.target.value }))}
-                      style={inputStyle}
-                    />
-                  </VStack>
+                  <DateInput
+                    label="Sampai Tanggal"
+                    size="sm"
+                    value={filters.to ? (filters.to as ISODateString) : undefined}
+                    onChange={(val) => setFilters(f => ({ ...f, to: val ?? '' }))}
+                    hasClear
+                  />
                 </HStack>
               </VStack>
             </Card>

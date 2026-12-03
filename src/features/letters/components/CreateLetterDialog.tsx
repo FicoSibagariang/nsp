@@ -291,7 +291,15 @@ export function CreateLetterDialog({
 
               {!formAttachmentUrl ? (
                 <div
+                  role="button"
+                  tabIndex={0}
                   onClick={() => fileInputRef.current?.click()}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      fileInputRef.current?.click();
+                    }
+                  }}
                   style={{
                     border: '2px dashed var(--color-border-primary)',
                     borderRadius: '8px',

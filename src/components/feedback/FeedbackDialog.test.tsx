@@ -114,7 +114,7 @@ describe("FeedbackDialog Component", () => {
     );
 
     expect(screen.getByText("Tangkapan Layar Halaman")).toBeDefined();
-    const deleteBtn = screen.getByTitle("Hapus tangkapan layar");
+    const deleteBtn = screen.getByRole("button", { name: "Hapus tangkapan layar" });
     fireEvent.click(deleteBtn);
 
     expect(screen.getByText("Tangkapan layar tidak tersedia atau dihapus.")).toBeDefined();
