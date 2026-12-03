@@ -8,6 +8,7 @@ import { formatRp } from '../../../utils/format';
 import { getAuthenticatedFileUrl } from '../../../utils/fileUrl';
 import { Grid } from '@astryxdesign/core/Grid';
 import type { MemberProfile } from '../types';
+import { portalApi } from '../services/portalApi';
 
 interface ApplyLoanModalProps {
   isOpen: boolean;
@@ -88,11 +89,11 @@ export const ApplyLoanModal: React.FC<ApplyLoanModalProps> = ({
       for (const file of files) {
         const formData = new FormData();
         formData.append('file', file);
-        const res = await fetch('/api/v1/upload/loan-attachment', {
-          method: 'POST',
-          headers: portalToken ? { Authorization: `Bearer ${portalToken}` } : {},
-          body: formData,
-        }).then((r) => r.json());
+        const res = await portalApi.upload<{ url: string; name?: string }>(
+          '/api/v1/upload/loan-attachment',
+          formData,
+          { token: portalToken }
+        );
 
         if (res.success && res.data?.url) {
           newUploaded.push({
@@ -134,14 +135,9 @@ export const ApplyLoanModal: React.FC<ApplyLoanModalProps> = ({
         return;
       }
       const numericAmount = parseFloat(applyAmount.replace(/\D/g, '')) || 0;
-      const headers = {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${portalToken}`,
-      };
-      const res = await fetch('/api/v1/portal/loans/apply', {
-        method: 'POST',
-        headers,
-        body: JSON.stringify({
+      const res = await portalApi.post(
+        '/api/v1/portal/loans/apply',
+        {
           amount: numericAmount,
           tenor: parseInt(applyTenor, 10),
           purpose: applyPurpose,
@@ -152,8 +148,9 @@ export const ApplyLoanModal: React.FC<ApplyLoanModalProps> = ({
           })),
           attachmentUrl: attachments[0]?.url || null,
           attachmentName: attachments[0]?.name || null,
-        }),
-      }).then((r) => r.json());
+        },
+        { token: portalToken }
+      );
 
       if (res.success) {
         setApplySuccess(res.message || 'Pengajuan pinjaman berhasil dikirim!');
