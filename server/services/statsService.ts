@@ -227,7 +227,7 @@ export async function getPendingActionsStats(database: Db = defaultDb) {
     feedbacksList,
     overdueList,
   ] = await Promise.all([
-    database.query("SELECT COUNT(*) as count FROM loans WHERE status = 'Menunggu' AND deletedAt IS NULL").get<{ count: number | string }>(),
+    database.query("SELECT COUNT(*) as count FROM loans WHERE status IN ('Menunggu', 'Menunggu Pencairan') AND deletedAt IS NULL").get<{ count: number | string }>(),
     database.query("SELECT COUNT(*) as count FROM withdrawal_requests WHERE status IN ('pending_transfer', 'pending', 'approved')").get<{ count: number | string }>(),
     database.query("SELECT COUNT(*) as count FROM savings_deposits WHERE status = 'Menunggu'").get<{ count: number | string }>(),
     database.query("SELECT COUNT(*) as count FROM savings_withdrawals WHERE status = 'Menunggu'").get<{ count: number | string }>(),
@@ -243,7 +243,7 @@ export async function getPendingActionsStats(database: Db = defaultDb) {
         AND ls.dueDate < CURRENT_DATE
     `).get<{ count: number | string }>(tolerance),
 
-    database.query("SELECT id, name, amount, createdAt FROM loans WHERE status = 'Menunggu' AND deletedAt IS NULL ORDER BY createdAt DESC LIMIT 5").all<{ id: string; name: string; amount: number; createdAt: string }>(),
+    database.query("SELECT id, name, amount, status, createdAt FROM loans WHERE status IN ('Menunggu', 'Menunggu Pencairan') AND deletedAt IS NULL ORDER BY createdAt DESC LIMIT 5").all<{ id: string; name: string; amount: number; status: string; createdAt: string }>(),
     database.query("SELECT id, destination_account_holder as name, amount, requested_at as \"createdAt\" FROM withdrawal_requests WHERE status IN ('pending_transfer', 'pending', 'approved') ORDER BY requested_at DESC LIMIT 5").all<{ id: string; name: string; amount: number; createdAt: string }>(),
     database.query("SELECT id, sender_name as name, amount, created_at as \"createdAt\" FROM savings_deposits WHERE status = 'Menunggu' ORDER BY created_at DESC LIMIT 5").all<{ id: string; name: string; amount: number; createdAt: string }>(),
     database.query("SELECT id, destination_name as name, amount, created_at as \"createdAt\" FROM savings_withdrawals WHERE status = 'Menunggu' ORDER BY created_at DESC LIMIT 5").all<{ id: string; name: string; amount: number; createdAt: string }>(),
@@ -283,7 +283,10 @@ export async function getPendingActionsStats(database: Db = defaultDb) {
       id: `loan-${l.id}`,
       category: 'loan',
       title: `Pinjaman: ${l.name}`,
-      subtitle: `Permohonan baru pinjaman sebesar ${formatRpBackend(l.amount)}`,
+      subtitle:
+        l.status === 'Menunggu Pencairan'
+          ? `Disetujui awal — menunggu pencairan dana sebesar ${formatRpBackend(l.amount)}`
+          : `Permohonan baru pinjaman sebesar ${formatRpBackend(l.amount)}`,
       amount: Number(l.amount || 0),
       route: '/loans',
       date: l.createdAt ? new Date(l.createdAt).toISOString() : undefined,

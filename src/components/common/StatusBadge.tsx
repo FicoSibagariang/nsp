@@ -7,6 +7,7 @@ export type StatusType =
   | 'Non-aktif'
   // Loan status
   | 'Menunggu'
+  | 'Menunggu Pencairan'
   | 'Disetujui'
   | 'Ditolak'
   | 'Dibatalkan'
@@ -85,6 +86,7 @@ const statusConfig: Record<string, { variant: BadgeVariant; label?: string }> = 
 
   // Loan status
   Menunggu: { variant: 'warning', label: 'Menunggu' },
+  'Menunggu Pencairan': { variant: 'info', label: 'Menunggu Pencairan' },
   Disetujui: { variant: 'info', label: 'Disetujui' },
   Diverifikasi: { variant: 'success', label: 'Diverifikasi' },
   Ditolak: { variant: 'error', label: 'Ditolak' },

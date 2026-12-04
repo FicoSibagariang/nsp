@@ -232,4 +232,36 @@ describe("LoansTab Component", () => {
       screen.getByRole("button", { name: "Ajukan Ulang Pelunasan Dipercepat" })
     ).toBeTruthy();
   });
+
+  it("displays informative pre-approval message for Menunggu Pencairan loans (#393)", () => {
+    const preApprovedLoan: PortalLoan = {
+      id: "loan-pre-1",
+      purpose: "Renovasi Rumah",
+      amount: 4000000,
+      status: "Menunggu Pencairan",
+      createdAt: "2026-12-01T00:00:00.000Z",
+      approvalNotes: "Menunggu tanda tangan kontrak",
+    };
+
+    render(
+      <LoansTab
+        loans={[preApprovedLoan]}
+        selectedLoan={null}
+        setSelectedLoan={() => {}}
+        schedule={[]}
+        scheduleLoading={false}
+        payments={[]}
+        paymentsLoading={false}
+        loadSchedule={() => {}}
+        setSchedule={() => {}}
+        portalToken="test-token"
+      />
+    );
+
+    expect(screen.getByText("Menunggu Pencairan")).toBeTruthy();
+    expect(
+      screen.getByText(/Pengajuan pinjaman Anda telah disetujui dan sedang dalam proses tanda tangan dokumen/i)
+    ).toBeTruthy();
+    expect(screen.getByText(/Catatan: Menunggu tanda tangan kontrak/)).toBeTruthy();
+  });
 });

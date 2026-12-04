@@ -170,7 +170,7 @@ export interface LoanRow extends Record<string, unknown> {
   amount: number;
   tenor: number;
   purpose: string;
-  status: 'Menunggu' | 'Disetujui' | 'Ditolak' | 'Lunas' | 'Macet' | string;
+  status: 'Menunggu' | 'Menunggu Pencairan' | 'Disetujui' | 'Ditolak' | 'Lunas' | 'Macet' | string;
   paidAmount?: number;
   interestAmount?: number;
   totalAmount?: number;
@@ -191,6 +191,12 @@ export interface LoanRow extends Record<string, unknown> {
   destinationAccount?: string | null;
   /** Destination bank account holder name */
   destinationName?: string | null;
+  /** Pre-approval timestamp (ISO) when status transitions to Menunggu Pencairan */
+  preApprovedAt?: string | null;
+  /** Actor who performed pre-approval */
+  preApprovedBy?: string | null;
+  /** Optional notes from pre-approval step */
+  approvalNotes?: string | null;
   /** Alasan penolakan pengajuan pinjaman jika status Ditolak */
   rejectionReason?: string | null;
   /** Daftar berkas lampiran pendukung */

@@ -234,7 +234,7 @@ export const loanSchema = z.object({
 })
 
 export const loanStatusSchema = z.object({
-  status: z.enum(["Menunggu", "Disetujui", "Ditolak", "Lunas"]),
+  status: z.enum(["Menunggu", "Menunggu Pencairan", "Disetujui", "Ditolak", "Lunas"]),
   /**
    * Optional disbursement / approval calendar date (YYYY-MM-DD).
    * When approving historical loans, set this so cashflow pencairan uses the past date
@@ -268,6 +268,10 @@ export const loanStatusSchema = z.object({
    * Optional rejection reason when status is 'Ditolak'.
    */
   rejectionReason: z.string().max(1000).optional().nullable(),
+  /**
+   * Optional approval notes when status transitions to 'Menunggu Pencairan'.
+   */
+  approvalNotes: z.string().max(1000).transform(sanitize).optional().nullable(),
 })
 
 export const paymentSchema = z.object({

@@ -36,6 +36,7 @@ import { createAddUserFeedbacksMigration } from "./0038_add_user_feedbacks";
 import { createAddLoanAttachmentsTableMigration } from "./0046_add_loan_attachments_table";
 import { createAddEarlySettlementMigration } from "./0048_add_early_settlement";
 import { createAddEarlySettlementRequestsMigration } from "./0049_add_early_settlement_requests";
+import { createAddLoanPreApprovalMigration } from "./0050_add_loan_pre_approval";
 import { createSyncLetterSequencesMigration } from "./0039_sync_letter_sequences";
 import { createSetEwaJournalCreatorSystemMigration } from "./0040_set_ewa_journal_creator_system";
 import { createFixDidiIrawanJournalDateMigration } from "./0041_fix_didi_irawan_journal_date";
@@ -102,6 +103,7 @@ export function buildSchemaMigrations(db: AppDb): Migration[] {
     createAddLoanAttachmentsTableMigration(db),
     createAddEarlySettlementMigration(db),
     createAddEarlySettlementRequestsMigration(db),
+    createAddLoanPreApprovalMigration(db),
   ];
 }
 

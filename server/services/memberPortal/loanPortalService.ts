@@ -56,6 +56,8 @@ export async function getMemberLoans(
               l.interestRate, l.monthlyPayment, l.interestAmount, l.totalAmount,
               l.approvedAt, l.totalInstallments, l.paidInstallments,
               l."attachmentUrl", l."attachmentName",
+              l.pre_approved_at AS "preApprovedAt",
+              l.approval_notes AS "approvalNotes",
               l.rejection_reason AS "rejectionReason",
               COALESCE(SUM(p.amount), 0) AS paidAmount,
               GREATEST(

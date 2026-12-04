@@ -12,6 +12,8 @@ export type PortalLoan = {
   tenor?: number;
   attachmentUrl?: string | null;
   attachmentName?: string | null;
+  preApprovedAt?: string | null;
+  approvalNotes?: string | null;
   rejectionReason?: string | null;
   attachments?: Array<{
     id: string;

@@ -3,7 +3,7 @@ import type { LoanRow } from "../../db/entities";
 import { addMonthsYmd, resolveCalendarDateIso } from "../../lib/dates";
 import { ServiceError } from "../errors";
 import { recordAutoJournal } from "../accountingService";
-import { notifyLoanRejection } from "../waNotificationService";
+import { notifyLoanPreApproval, notifyLoanRejection } from "../waNotificationService";
 import { calculateLoanInterest } from "../../lib/calculations";
 import {
   enrichLoanForList,
@@ -72,6 +72,14 @@ export type UpdateLoanStatusOptions = {
    * Optional rejection reason when status is 'Ditolak'.
    */
   rejectionReason?: string | null;
+  /**
+   * Optional approval notes when status transitions to 'Menunggu Pencairan'.
+   */
+  approvalNotes?: string | null;
+  /**
+   * Actor performing pre-approval when status transitions to 'Menunggu Pencairan'.
+   */
+  preApprovedBy?: string;
 };
 
 export async function updateLoanStatus(
@@ -80,6 +88,60 @@ export async function updateLoanStatus(
   status: string,
   options?: UpdateLoanStatusOptions
 ): Promise<{ before: Pick<LoanRow, "status" | "memberId"> | null }> {
+  const before = await database
+    .query("SELECT status, memberId FROM loans WHERE id = ?")
+    .get<Pick<LoanRow, "status" | "memberId">>(loanId);
+
+  if (status === "Menunggu Pencairan") {
+    if (!before) {
+      throw new ServiceError("Pinjaman tidak ditemukan", 404);
+    }
+    if (before.status !== "Menunggu") {
+      throw new ServiceError(
+        `Persetujuan awal hanya dapat dilakukan pada pengajuan berstatus 'Menunggu' (status saat ini: '${before.status}')`,
+        400
+      );
+    }
+    const notes = options?.approvalNotes?.trim() || null;
+    const preApprovedAt = new Date().toISOString();
+    const preApprovedBy = options?.preApprovedBy || null;
+    await database.run(
+      `UPDATE loans
+       SET status = 'Menunggu Pencairan',
+           pre_approved_at = ?,
+           pre_approved_by = ?,
+           approval_notes = ?,
+           rejection_reason = NULL
+       WHERE id = ?`,
+      [preApprovedAt, preApprovedBy, notes, loanId]
+    );
+
+    try {
+      const loanInfo = (await database
+        .query(`
+          SELECT l.id, l.amount, COALESCE(m.name, l.name) as borrower_name, m.phone
+          FROM loans l
+          LEFT JOIN members m ON l.memberId = m.id
+          WHERE l.id = ?
+        `)
+        .get(loanId)) as { id: string; amount: number; borrower_name: string; phone?: string | null } | null;
+
+      if (loanInfo) {
+        await notifyLoanPreApproval({
+          memberName: loanInfo.borrower_name,
+          memberPhone: loanInfo.phone || undefined,
+          amount: Number(loanInfo.amount),
+          approvalNotes: notes,
+          db: database,
+        });
+      }
+    } catch (notifErr) {
+      console.warn("Gagal mengirim notifikasi persetujuan awal pinjaman:", notifErr);
+    }
+
+    return { before };
+  }
+
   if (status === "Disetujui") {
     await database.transaction(async () => {
       const loan = (await database
@@ -207,10 +269,6 @@ export async function updateLoanStatus(
     const stmt = database.prepare(`UPDATE loans SET status = ? WHERE id = ?`);
     await stmt.run(status, loanId);
   }
-
-  const before = await database
-    .query("SELECT status, memberId FROM loans WHERE id = ?")
-    .get<Pick<LoanRow, "status" | "memberId">>(loanId);
 
   return { before };
 }
@@ -459,6 +517,9 @@ export async function getLoansList(
         e.bank_name as "destinationBank",
         e.bank_account_number as "destinationAccount",
         COALESCE(e.bank_account_holder, e.name, m.name) as "destinationName",
+        l.pre_approved_at as "preApprovedAt",
+        l.pre_approved_by as "preApprovedBy",
+        l.approval_notes as "approvalNotes",
         l.rejection_reason as "rejectionReason"
       FROM loans l
       LEFT JOIN members m ON m.id = l.memberId
@@ -469,11 +530,12 @@ export async function getLoansList(
       ORDER BY 
         CASE l.status
           WHEN 'Menunggu' THEN 1
-          WHEN 'Disetujui' THEN 2
-          WHEN 'Lunas' THEN 3
-          WHEN 'Macet' THEN 4
-          WHEN 'Ditolak' THEN 5
-          ELSE 6
+          WHEN 'Menunggu Pencairan' THEN 2
+          WHEN 'Disetujui' THEN 3
+          WHEN 'Lunas' THEN 4
+          WHEN 'Macet' THEN 5
+          WHEN 'Ditolak' THEN 6
+          ELSE 7
         END ASC,
         l.createdat DESC,
         l.id DESC

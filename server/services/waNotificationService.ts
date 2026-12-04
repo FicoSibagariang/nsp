@@ -400,6 +400,27 @@ export async function notifyLoanApplication(params: {
   sendWaNotification(msg, { db: params.db }).catch(() => {});
 }
 
+export async function notifyLoanPreApproval(params: {
+  memberName: string;
+  memberPhone?: string;
+  amount: number;
+  approvalNotes?: string | null;
+  db?: Db;
+}) {
+  const notesStr = params.approvalNotes
+    ? `\n\n*Catatan Pengurus:*\n${params.approvalNotes}`
+    : '';
+  const msg =
+    `✅ *[Koperasi] Pengajuan Pinjaman Disetujui (Menunggu Pencairan)*\n\n` +
+    `Halo *${params.memberName}*,\n` +
+    `Pengajuan pinjaman Anda sebesar *${formatRupiah(params.amount)}* telah disetujui secara awal dan saat ini sedang dalam proses tanda tangan dokumen & pencairan dana oleh bendahara.` +
+    notesStr;
+
+  if (params.memberPhone) {
+    sendWaNotification(msg, { db: params.db, overrideTarget: params.memberPhone }).catch(() => {});
+  }
+}
+
 export async function notifyLoanRejection(params: {
   memberName: string;
   memberPhone?: string;

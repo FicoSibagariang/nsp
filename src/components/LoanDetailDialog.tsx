@@ -162,6 +162,36 @@ export function LoanDetailDialogContent({
       content={
         <LayoutContent padding={4}>
           <VStack gap={6}>
+            {/* Pre-approval notice */}
+            {(loan.status === 'Menunggu Pencairan' || loan.preApprovedAt) && (
+              <VStack
+                gap={1}
+                style={{
+                  padding: '12px 16px',
+                  borderRadius: 8,
+                  border: '1px solid var(--color-border-primary)',
+                  backgroundColor: 'var(--color-background-secondary)',
+                }}
+              >
+                <Text type="body" weight="semibold">
+                  {loan.status === 'Menunggu Pencairan'
+                    ? 'Disetujui Awal — Menunggu Pencairan Dana'
+                    : 'Riwayat Persetujuan Awal'}
+                </Text>
+                {loan.preApprovedAt && (
+                  <Text type="supporting" color="secondary">
+                    Disetujui pada {new Date(loan.preApprovedAt).toLocaleDateString('id-ID')}
+                    {loan.preApprovedBy ? ` oleh ${loan.preApprovedBy}` : ''}
+                  </Text>
+                )}
+                {loan.approvalNotes && (
+                  <Text type="supporting" color="secondary">
+                    Catatan: {loan.approvalNotes}
+                  </Text>
+                )}
+              </VStack>
+            )}
+
             {/* Rejection notice */}
             {loan.status === 'Ditolak' && (loan.rejectionReason || (loan as LoanRow & { rejection_reason?: string }).rejection_reason) && (
               <VStack
