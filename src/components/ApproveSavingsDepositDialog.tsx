@@ -13,9 +13,14 @@ import { getAuthenticatedFileUrl } from '../utils/fileUrl';
 interface Props {
   deposit: SavingsDepositRow;
   onClose: () => void;
-  onConfirm: (payload: { paymentTargetAccountId?: string }) => Promise<void> | void;
+  onConfirm: (payload: {
+    paymentTargetAccountId?: string;
+    savingsType?: 'pokok' | 'wajib' | 'sukarela';
+  }) => Promise<void> | void;
   isLoading?: boolean;
 }
+
+type PaymentSourceItem = { id: string; code: string; name: string; type: string };
 
 export function ApproveSavingsDepositDialogContent({
   deposit,
@@ -28,13 +33,23 @@ export function ApproveSavingsDepositDialogContent({
     ? maskName(deposit.memberId || deposit.memberName, deposit.memberName)
     : (deposit.memberName || 'Anggota Koperasi');
 
-  const { data: paymentSourcesRes } = useApiQuery<{
-    success: boolean;
-    data: Array<{ id: string; code: string; name: string; type: string }>;
-  }>('/api/savings/payment-sources');
+  const { data: paymentSourcesRes } = useApiQuery<
+    PaymentSourceItem[] | { success: boolean; data: PaymentSourceItem[] }
+  >('/api/savings/payment-sources');
 
-  const paymentSources = useMemo(() => paymentSourcesRes?.data || [], [paymentSourcesRes?.data]);
+  const paymentSources = useMemo(() => {
+    if (Array.isArray(paymentSourcesRes)) return paymentSourcesRes;
+    if (paymentSourcesRes && Array.isArray(paymentSourcesRes.data)) return paymentSourcesRes.data;
+    return [];
+  }, [paymentSourcesRes]);
   const [selectedAccountId, setSelectedAccountId] = useState<string>('');
+  const [selectedSavingsType, setSelectedSavingsType] = useState<'pokok' | 'wajib' | 'sukarela'>(
+    deposit.savingsType
+  );
+
+  useEffect(() => {
+    setSelectedSavingsType(deposit.savingsType);
+  }, [deposit.id, deposit.savingsType]);
 
   useEffect(() => {
     if (!selectedAccountId && paymentSources.length > 0) {
@@ -49,6 +64,7 @@ export function ApproveSavingsDepositDialogContent({
     e.preventDefault();
     onConfirm({
       paymentTargetAccountId: selectedAccountId || undefined,
+      savingsType: selectedSavingsType,
     });
   };
 
@@ -136,6 +152,24 @@ export function ApproveSavingsDepositDialogContent({
             </HStack>
           )}
         </VStack>
+
+        <Selector
+          label="Jenis Simpanan (Dapat Dikoreksi)"
+          value={selectedSavingsType}
+          onChange={(val) => setSelectedSavingsType(val as 'pokok' | 'wajib' | 'sukarela')}
+          options={[
+            { value: 'pokok', label: 'Simpanan Pokok' },
+            { value: 'wajib', label: 'Simpanan Wajib' },
+            { value: 'sukarela', label: 'Simpanan Sukarela' },
+          ]}
+          width="100%"
+        />
+        {selectedSavingsType !== deposit.savingsType && (
+          <Text type="supporting" size="sm" style={{ color: 'var(--color-text-warning)' }}>
+            Jenis simpanan akan dikoreksi dari {getSavingsTypeLabel(deposit.savingsType)} menjadi{' '}
+            {getSavingsTypeLabel(selectedSavingsType)} saat dibukukan.
+          </Text>
+        )}
 
         <Selector
           label="Rekening Kas / Bank Penerima Setoran"

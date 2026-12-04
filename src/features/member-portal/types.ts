@@ -110,7 +110,7 @@ export type SavingsDeposit = {
   senderName?: string;
   proofUrl?: string;
   proofName?: string;
-  status: 'Menunggu' | 'Diverifikasi' | 'Ditolak';
+  status: 'Menunggu' | 'Diverifikasi' | 'Ditolak' | 'Dibatalkan';
   notes?: string;
   rejectionReason?: string;
   verifiedAt?: string;

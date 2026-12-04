@@ -91,24 +91,35 @@ async function request<T = unknown>(
   return { success: true };
 }
 
+function requestWithJsonBody<T = unknown>(
+  method: 'POST' | 'PATCH',
+  path: string,
+  body?: unknown,
+  options?: PortalRequestOptions
+) {
+  const headers = new Headers(options?.headers);
+  if (body !== undefined && !headers.has('Content-Type')) {
+    headers.set('Content-Type', 'application/json');
+  }
+  return request<T>(path, {
+    ...options,
+    method,
+    headers,
+    ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
+  });
+}
+
 export const portalApi = {
   request,
 
   get: <T = unknown>(path: string, options?: PortalRequestOptions) =>
     request<T>(path, { ...options, method: 'GET' }),
 
-  post: <T = unknown>(path: string, body?: unknown, options?: PortalRequestOptions) => {
-    const headers = new Headers(options?.headers);
-    if (body !== undefined && !headers.has('Content-Type')) {
-      headers.set('Content-Type', 'application/json');
-    }
-    return request<T>(path, {
-      ...options,
-      method: 'POST',
-      headers,
-      ...(body !== undefined ? { body: JSON.stringify(body) } : {}),
-    });
-  },
+  post: <T = unknown>(path: string, body?: unknown, options?: PortalRequestOptions) =>
+    requestWithJsonBody<T>('POST', path, body, options),
+
+  patch: <T = unknown>(path: string, body?: unknown, options?: PortalRequestOptions) =>
+    requestWithJsonBody<T>('PATCH', path, body, options),
 
   delete: <T = unknown>(path: string, options?: PortalRequestOptions) =>
     request<T>(path, { ...options, method: 'DELETE' }),

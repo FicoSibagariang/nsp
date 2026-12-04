@@ -1,10 +1,12 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { VStack, HStack } from '@astryxdesign/core/Stack';
 import { Heading, Text } from '@astryxdesign/core/Text';
 import { Card } from '@astryxdesign/core/Card';
 import { Button } from '@astryxdesign/core/Button';
 import { Badge } from '@astryxdesign/core/Badge';
+import { useToast } from '@astryxdesign/core/Toast';
 import { StatusBadge } from '../../../components/common/StatusBadge';
+import { ConfirmDialog } from '../../../components/common';
 import { Table, proportional, pixel } from '@astryxdesign/core/Table';
 import type { TableColumn } from '@astryxdesign/core/Table';
 import { formatRp } from '../../../utils/format';
@@ -12,6 +14,8 @@ import { getAuthenticatedFileUrl } from '../../../utils/fileUrl';
 import { useDemoMode } from '../../../contexts/DemoModeContextDef';
 import { maskName, maskAccountNumber } from '../../../utils/privacyMask';
 import { Grid } from '@astryxdesign/core/Grid';
+import { DepositConfirmModal } from './DepositConfirmModal';
+import { portalApi } from '../services/portalApi';
 import type { MemberProfile, SavingsTransaction, SavingsWithdrawal, SavingsDeposit } from '../types';
 
 interface SavingsTabProps {
@@ -19,6 +23,8 @@ interface SavingsTabProps {
   transactions: SavingsTransaction[];
   savingsWithdrawals: SavingsWithdrawal[];
   savingsDeposits: SavingsDeposit[];
+  portalToken?: string | null;
+  onReloadData?: () => void;
   onOpenWithdrawForm: () => void;
 }
 
@@ -27,9 +33,41 @@ export const SavingsTab: React.FC<SavingsTabProps> = ({
   transactions,
   savingsWithdrawals,
   savingsDeposits,
+  portalToken = null,
+  onReloadData,
   onOpenWithdrawForm,
 }) => {
   const { isDemoMode } = useDemoMode();
+  const toast = useToast();
+  const [editingDeposit, setEditingDeposit] = useState<SavingsDeposit | null>(null);
+  const [cancelingDeposit, setCancelingDeposit] = useState<SavingsDeposit | null>(null);
+  const [isCanceling, setIsCanceling] = useState(false);
+
+  const effectiveToken =
+    portalToken || (typeof localStorage !== 'undefined' ? localStorage.getItem('memberToken') : null);
+
+  const handleConfirmCancel = async () => {
+    if (!cancelingDeposit || !effectiveToken) return;
+    setIsCanceling(true);
+    try {
+      const res = await portalApi.post(
+        `/api/v1/portal/savings/deposits/${cancelingDeposit.id}/cancel`,
+        {},
+        { token: effectiveToken }
+      );
+      if (res.success) {
+        toast({ body: res.message || 'Konfirmasi setoran simpanan berhasil dibatalkan.', type: 'info' });
+        setCancelingDeposit(null);
+        onReloadData?.();
+      } else {
+        toast({ body: res.message || 'Gagal membatalkan konfirmasi setoran', type: 'error' });
+      }
+    } catch {
+      toast({ body: 'Terjadi kesalahan jaringan saat membatalkan setoran', type: 'error' });
+    } finally {
+      setIsCanceling(false);
+    }
+  };
 
   const txCols: TableColumn<SavingsTransaction>[] = [
     {
@@ -230,7 +268,40 @@ export const SavingsTab: React.FC<SavingsTabProps> = ({
             </Text>
           );
         }
+        if (i.status === 'Dibatalkan') {
+          return (
+            <Text type="supporting" color="secondary">
+              Dibatalkan oleh anggota
+            </Text>
+          );
+        }
         return <Text type="supporting" color="secondary">{i.notes || '-'}</Text>;
+      },
+    },
+    {
+      key: 'actions',
+      header: 'Aksi',
+      width: pixel(160),
+      renderCell: (i) => {
+        if (i.status !== 'Menunggu') {
+          return <Text type="supporting" color="secondary">—</Text>;
+        }
+        return (
+          <HStack gap={1} wrap="nowrap">
+            <Button
+              label="Ubah"
+              size="sm"
+              variant="secondary"
+              onClick={() => setEditingDeposit(i)}
+            />
+            <Button
+              label="Batalkan"
+              size="sm"
+              variant="ghost"
+              onClick={() => setCancelingDeposit(i)}
+            />
+          </HStack>
+        );
       },
     },
   ];
@@ -292,6 +363,32 @@ export const SavingsTab: React.FC<SavingsTabProps> = ({
           <Table data={savingsDeposits} columns={depositCols} idKey="id" density="balanced" />
         </VStack>
       )}
+
+      <DepositConfirmModal
+        isOpen={editingDeposit !== null}
+        onClose={() => setEditingDeposit(null)}
+        profile={profile}
+        portalToken={effectiveToken}
+        initialSenderName={profile?.employee?.bankAccountName || profile?.name || ''}
+        editingDeposit={editingDeposit}
+        onSuccess={() => onReloadData?.()}
+      />
+
+      <ConfirmDialog
+        isOpen={cancelingDeposit !== null}
+        title="Batalkan Konfirmasi Setoran?"
+        message={
+          cancelingDeposit
+            ? `Apakah Anda yakin ingin membatalkan konfirmasi setoran ${cancelingDeposit.savingsType} sebesar ${formatRp(cancelingDeposit.amount)}? Pengajuan yang dibatalkan tidak dapat diajukan ulang dari entri yang sama.`
+            : ''
+        }
+        confirmLabel="Ya, Batalkan"
+        cancelLabel="Kembali"
+        variant="destructive"
+        isLoading={isCanceling}
+        onConfirm={handleConfirmCancel}
+        onCancel={() => setCancelingDeposit(null)}
+      />
 
       {/* Status Permohonan Penarikan Sukarela */}
       {savingsWithdrawals.length > 0 && (

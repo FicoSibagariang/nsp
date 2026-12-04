@@ -14,6 +14,7 @@ import {
   ewaRequestCreateSchema,
   savingsWithdrawalCreateSchema,
   savingsDepositCreateSchema,
+  savingsDepositUpdateSchema,
   earlySettlementRequestCreateSchema,
 } from '../schemas';
 import {
@@ -23,6 +24,8 @@ import {
 import {
   getMemberDeposits,
   createSavingsDepositRequest,
+  updateMemberSavingsDeposit,
+  cancelMemberSavingsDeposit,
 } from '../services/savingsDepositService';
 import {
   notifyEwaRequest,
@@ -306,6 +309,54 @@ memberSelfService.post('/savings/deposit', async (c) => {
     }, 201);
   } catch (err: unknown) {
     return c.json({ success: false, message: getErrorMessage(err, 'Gagal mengirim konfirmasi setoran simpanan') }, 400);
+  }
+});
+
+// Update a pending savings deposit confirmation (only while status is 'Menunggu')
+memberSelfService.patch('/savings/deposits/:id', async (c) => {
+  const payload = c.get('jwtPayload') as JwtPayload;
+  const memberId = payload.sub;
+  const id = c.req.param('id');
+
+  const body = await c.req.json().catch(() => ({}));
+  const parsed = savingsDepositUpdateSchema.safeParse(body);
+  if (!parsed.success) {
+    return c.json({ success: false, errors: parsed.error.format() }, 400);
+  }
+
+  try {
+    const result = await updateMemberSavingsDeposit(db, id, memberId, parsed.data);
+    return c.json({
+      success: true,
+      message: 'Konfirmasi setoran simpanan berhasil diperbarui.',
+      data: result,
+    });
+  } catch (err: unknown) {
+    return c.json(
+      { success: false, message: getErrorMessage(err, 'Gagal memperbarui konfirmasi setoran simpanan') },
+      getErrorStatus(err, 400)
+    );
+  }
+});
+
+// Cancel a pending savings deposit confirmation (sets status to 'Dibatalkan')
+memberSelfService.post('/savings/deposits/:id/cancel', async (c) => {
+  const payload = c.get('jwtPayload') as JwtPayload;
+  const memberId = payload.sub;
+  const id = c.req.param('id');
+
+  try {
+    const result = await cancelMemberSavingsDeposit(db, id, memberId);
+    return c.json({
+      success: true,
+      message: 'Konfirmasi setoran simpanan berhasil dibatalkan.',
+      data: result,
+    });
+  } catch (err: unknown) {
+    return c.json(
+      { success: false, message: getErrorMessage(err, 'Gagal membatalkan konfirmasi setoran simpanan') },
+      getErrorStatus(err, 400)
+    );
   }
 });
 

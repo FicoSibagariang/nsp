@@ -265,6 +265,8 @@ export default function MemberPortal() {
                     transactions={data.transactions}
                     savingsWithdrawals={data.savingsWithdrawals}
                     savingsDeposits={data.savingsDeposits}
+                    portalToken={auth.memberToken}
+                    onReloadData={data.loadData}
                     onOpenWithdrawForm={() => {
                       setActiveTab('savings');
                       setShowWithdrawForm(true);

@@ -11,7 +11,7 @@ import { useDemoMode } from '../../../contexts/DemoModeContextDef';
 import { maskName } from '../../../utils/privacyMask';
 import { formatRp } from '../../../utils/format';
 import { Grid } from '@astryxdesign/core/Grid';
-import type { MemberProfile } from '../types';
+import type { MemberProfile, SavingsDeposit } from '../types';
 import { portalApi } from '../services/portalApi';
 
 interface DepositConfirmModalProps {
@@ -20,6 +20,7 @@ interface DepositConfirmModalProps {
   profile: MemberProfile | null;
   portalToken: string | null;
   initialSenderName?: string;
+  editingDeposit?: SavingsDeposit | null;
   onSuccess: () => void;
 }
 
@@ -29,10 +30,12 @@ export const DepositConfirmModal: React.FC<DepositConfirmModalProps> = ({
   profile,
   portalToken,
   initialSenderName = '',
+  editingDeposit = null,
   onSuccess,
 }) => {
   const { isDemoMode } = useDemoMode();
   const effectiveInitialSenderName = isDemoMode && initialSenderName ? maskName(initialSenderName, initialSenderName) : initialSenderName;
+  const isEditMode = Boolean(editingDeposit);
 
   const [depositSavingsType, setDepositSavingsType] = useState<'pokok' | 'wajib' | 'sukarela'>('wajib');
   const [depositAmount, setDepositAmount] = useState('');
@@ -49,10 +52,33 @@ export const DepositConfirmModal: React.FC<DepositConfirmModalProps> = ({
   const [depositSuccess, setDepositSuccess] = useState('');
 
   useEffect(() => {
-    if (isOpen) {
+    if (!isOpen) return;
+    setDepositError('');
+    setDepositSuccess('');
+    if (editingDeposit) {
+      setDepositSavingsType(editingDeposit.savingsType);
+      setDepositAmount(Number(editingDeposit.amount || 0).toLocaleString('id-ID'));
+      setDepositTransferDate(
+        (editingDeposit.transferDate || new Date().toISOString().slice(0, 10)).slice(0, 10)
+      );
+      setDepositSenderBank(editingDeposit.senderBank || '');
+      setDepositSenderAccount(editingDeposit.senderAccount || '');
+      setDepositSenderName(editingDeposit.senderName || effectiveInitialSenderName);
+      setDepositNotes(editingDeposit.notes || '');
+      setDepositProofUrl(editingDeposit.proofUrl || '');
+      setDepositProofName(editingDeposit.proofName || '');
+    } else {
+      setDepositSavingsType('wajib');
+      setDepositAmount('');
+      setDepositTransferDate(new Date().toISOString().slice(0, 10));
+      setDepositSenderBank('');
+      setDepositSenderAccount('');
       setDepositSenderName(effectiveInitialSenderName);
+      setDepositNotes('');
+      setDepositProofUrl('');
+      setDepositProofName('');
     }
-  }, [isOpen, effectiveInitialSenderName]);
+  }, [isOpen, editingDeposit, effectiveInitialSenderName]);
 
   if (!isOpen) return null;
 
@@ -106,38 +132,58 @@ export const DepositConfirmModal: React.FC<DepositConfirmModalProps> = ({
         return;
       }
 
-      const res = await portalApi.post(
-        '/api/v1/portal/savings/deposit',
-        {
-          savingsType: depositSavingsType,
-          amount: numericAmount,
-          transferDate: depositTransferDate,
-          senderBank: depositSenderBank.trim() || undefined,
-          senderAccount: depositSenderAccount.trim() || undefined,
-          senderName: depositSenderName.trim() || undefined,
-          proofUrl: depositProofUrl || undefined,
-          proofName: depositProofName || undefined,
-          notes: depositNotes.trim() || undefined,
-        },
-        { token: portalToken }
-      );
+      const payload = {
+        savingsType: depositSavingsType,
+        amount: numericAmount,
+        transferDate: depositTransferDate,
+        senderBank: depositSenderBank.trim() || null,
+        senderAccount: depositSenderAccount.trim() || null,
+        senderName: depositSenderName.trim() || null,
+        proofUrl: depositProofUrl || null,
+        proofName: depositProofName || null,
+        notes: depositNotes.trim() || null,
+      };
+
+      const res = isEditMode && editingDeposit
+        ? await portalApi.patch(
+            `/api/v1/portal/savings/deposits/${editingDeposit.id}`,
+            payload,
+            { token: portalToken }
+          )
+        : await portalApi.post(
+            '/api/v1/portal/savings/deposit',
+            payload,
+            { token: portalToken }
+          );
 
       if (res.success) {
-        setDepositSuccess(res.message || 'Konfirmasi setoran simpanan berhasil dikirim!');
-        setDepositAmount('');
-        setDepositNotes('');
-        setDepositProofUrl('');
-        setDepositProofName('');
-        const fileInput = document.getElementById('deposit-proof-file') as HTMLInputElement | null;
-        if (fileInput) fileInput.value = '';
+        setDepositSuccess(
+          res.message ||
+            (isEditMode
+              ? 'Konfirmasi setoran simpanan berhasil diperbarui!'
+              : 'Konfirmasi setoran simpanan berhasil dikirim!')
+        );
+        if (!isEditMode) {
+          setDepositAmount('');
+          setDepositNotes('');
+          setDepositProofUrl('');
+          setDepositProofName('');
+          const fileInput = document.getElementById('deposit-proof-file') as HTMLInputElement | null;
+          if (fileInput) fileInput.value = '';
+        }
 
         onSuccess();
         setTimeout(() => {
           onClose();
           setDepositSuccess('');
-        }, 3500);
+        }, isEditMode ? 1200 : 3500);
       } else {
-        setDepositError(res.message || 'Gagal mengirim konfirmasi setoran');
+        setDepositError(
+          res.message ||
+            (isEditMode
+              ? 'Gagal memperbarui konfirmasi setoran'
+              : 'Gagal mengirim konfirmasi setoran')
+        );
       }
     } catch {
       setDepositError('Terjadi kesalahan jaringan saat mengirim konfirmasi setoran');
@@ -150,7 +196,11 @@ export const DepositConfirmModal: React.FC<DepositConfirmModalProps> = ({
     <Card style={{ padding: 20, backgroundColor: 'var(--color-background-secondary)', border: '1px solid var(--color-border-primary)' }}>
       <form onSubmit={handleApplyDeposit} style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
         <VStack gap={1}>
-          <Heading level={4}>Konfirmasi Setoran Simpanan (Transfer Bank)</Heading>
+          <Heading level={4}>
+            {isEditMode
+              ? 'Ubah Konfirmasi Setoran Simpanan'
+              : 'Konfirmasi Setoran Simpanan (Transfer Bank)'}
+          </Heading>
           <Text type="supporting" color="secondary">
             Gunakan formulir ini untuk mengonfirmasi setoran yang telah Anda transfer ke rekening {profile?.coopBank?.bankName || 'Bank Mandiri'} resmi koperasi ({profile?.coopBank?.accountNumber || '1060022716008'}). Setoran akan diverifikasi oleh bendahara dan otomatis dibukukan ke saldo simpanan Anda.
           </Text>
@@ -191,21 +241,28 @@ export const DepositConfirmModal: React.FC<DepositConfirmModalProps> = ({
         </Card>
 
         <Grid columns={{ minWidth: 200 }} gap={4}>
-          <Selector
-            label="Jenis Simpanan"
-            value={depositSavingsType}
-            onChange={(val) => setDepositSavingsType(val as any)}
-            options={[
-              {
-                value: 'pokok',
-                label: `Simpanan Pokok ${(profile?.simpananPokok || 0) >= 500000 ? '(Sudah Lunas Rp 500.000)' : `(Sisa: ${formatRp(500000 - (profile?.simpananPokok || 0))})`}`,
-                disabled: (profile?.simpananPokok || 0) >= 500000,
-              },
-              { value: 'wajib', label: 'Simpanan Wajib' },
-              { value: 'sukarela', label: 'Simpanan Sukarela' },
-            ]}
-            width="100%"
-          />
+          <VStack gap={1}>
+            <Selector
+              label="Jenis Simpanan"
+              value={depositSavingsType}
+              onChange={(val) => setDepositSavingsType(val as 'pokok' | 'wajib' | 'sukarela')}
+              options={[
+                {
+                  value: 'pokok',
+                  label: `Simpanan Pokok ${(profile?.simpananPokok || 0) >= 500000 ? '(Sudah Lunas Rp 500.000)' : `(Sisa: ${formatRp(500000 - (profile?.simpananPokok || 0))})`}`,
+                  disabled: (profile?.simpananPokok || 0) >= 500000,
+                },
+                { value: 'wajib', label: 'Simpanan Wajib' },
+                { value: 'sukarela', label: 'Simpanan Sukarela' },
+              ]}
+              width="100%"
+            />
+            <Text type="supporting" size="sm" color="secondary">
+              <strong>Pokok:</strong> setoran awal wajib 1x (maks. Rp 500.000).{' '}
+              <strong>Wajib:</strong> iuran rutin bulanan.{' '}
+              <strong>Sukarela:</strong> simpanan fleksibel yang dapat disetor &amp; ditarik kapan saja.
+            </Text>
+          </VStack>
 
           <FormField
             label="Nominal Setoran (Rp)"
@@ -305,7 +362,15 @@ export const DepositConfirmModal: React.FC<DepositConfirmModalProps> = ({
             isDisabled={depositLoading || depositUploadingProof}
           />
           <Button
-            label={depositLoading ? 'Mengirim Konfirmasi...' : 'Kirim Konfirmasi Setoran'}
+            label={
+              depositLoading
+                ? isEditMode
+                  ? 'Menyimpan Perubahan...'
+                  : 'Mengirim Konfirmasi...'
+                : isEditMode
+                ? 'Simpan Perubahan'
+                : 'Kirim Konfirmasi Setoran'
+            }
             variant="primary"
             type="submit"
             isDisabled={depositLoading || depositUploadingProof}

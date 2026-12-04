@@ -1,4 +1,5 @@
 import type { Db } from "../db";
+import type { SavingsDepositRow } from "../../shared/types";
 import { ServiceError } from "./errors";
 import { updateMemberSavings } from "./savingsService";
 
@@ -37,12 +38,56 @@ export interface CreateSavingsDepositInput {
   notes?: string | null;
 }
 
+export interface UpdateSavingsDepositInput {
+  savingsType?: "pokok" | "wajib" | "sukarela";
+  amount?: number;
+  transferDate?: string;
+  senderBank?: string | null;
+  senderAccount?: string | null;
+  senderName?: string | null;
+  proofUrl?: string | null;
+  proofName?: string | null;
+  notes?: string | null;
+}
+
 export interface SavingsDepositFilters {
   status?: string;
   savingsType?: string;
   memberId?: string;
   page?: number;
   limit?: number;
+}
+
+async function validatePokokCeiling(
+  database: Db,
+  memberId: string,
+  depositAmount: number,
+  currentPokokOverride?: number
+) {
+  let currentPokok = currentPokokOverride;
+  if (currentPokok === undefined) {
+    const member = await database
+      .query("SELECT simpananPokok FROM members WHERE id = ? AND deletedAt IS NULL")
+      .get<{ simpananPokok: number }>(memberId);
+    if (!member) {
+      throw new ServiceError("Anggota tidak ditemukan", 404);
+    }
+    currentPokok = Number(member.simpananPokok || 0);
+  }
+  const targetPokok = 500000;
+  if (currentPokok >= targetPokok) {
+    throw new ServiceError(
+      "Simpanan pokok Anda sudah lunas (Rp 500.000). Silakan pilih Simpanan Wajib atau Sukarela.",
+      400
+    );
+  }
+  if (currentPokok + depositAmount > targetPokok) {
+    const remaining = targetPokok - currentPokok;
+    throw new ServiceError(
+      `Nominal setoran pokok melebihi sisa kekurangan (Sisa kekurangan pokok: Rp ${remaining.toLocaleString("id-ID")})`,
+      400
+    );
+  }
 }
 
 export async function createSavingsDepositRequest(
@@ -74,21 +119,7 @@ export async function createSavingsDepositRequest(
 
   // If setoran pokok, check that it does not exceed mandatory ceiling (Rp 500.000)
   if (input.savingsType === "pokok") {
-    const currentPokok = Number(member.simpananPokok || 0);
-    const targetPokok = 500000;
-    if (currentPokok >= targetPokok) {
-      throw new ServiceError(
-        "Simpanan pokok Anda sudah lunas (Rp 500.000). Silakan pilih Simpanan Wajib atau Sukarela.",
-        400
-      );
-    }
-    if (currentPokok + depositAmount > targetPokok) {
-      const remaining = targetPokok - currentPokok;
-      throw new ServiceError(
-        `Nominal setoran pokok melebihi sisa kekurangan (Sisa kekurangan pokok: Rp ${remaining.toLocaleString("id-ID")})`,
-        400
-      );
-    }
+    await validatePokokCeiling(database, memberId, depositAmount, Number(member.simpananPokok || 0));
   }
 
   const id = `sd_${crypto.randomUUID()}`;
@@ -260,11 +291,201 @@ export async function getDepositsList(
   };
 }
 
+export async function updateMemberSavingsDeposit(
+  database: Db,
+  depositId: string,
+  memberId: string,
+  input: UpdateSavingsDepositInput
+) {
+  return await database.transaction(async () => {
+    const deposit = await database
+      .query(
+        `SELECT id, member_id, savings_type, amount, transfer_date::text as transfer_date,
+                sender_bank, sender_account, sender_name, proof_url, proof_name, notes, status
+         FROM savings_deposits WHERE id = ? FOR UPDATE`
+      )
+      .get<{
+        id: string;
+        member_id: string;
+        savings_type: "pokok" | "wajib" | "sukarela";
+        amount: number | string;
+        transfer_date: string;
+        sender_bank: string | null;
+        sender_account: string | null;
+        sender_name: string | null;
+        proof_url: string | null;
+        proof_name: string | null;
+        notes: string | null;
+        status: string;
+      }>(depositId);
+
+    if (!deposit) {
+      throw new ServiceError("Data konfirmasi setoran tidak ditemukan", 404);
+    }
+
+    if (deposit.member_id !== memberId) {
+      throw new ServiceError("Akses ditolak: Anda tidak berhak mengubah pengajuan ini", 403);
+    }
+
+    if (deposit.status !== "Menunggu") {
+      throw new ServiceError(
+        `Konfirmasi setoran tidak dapat diubah karena sudah berstatus '${deposit.status}'`,
+        400
+      );
+    }
+
+    const nextSavingsType = input.savingsType ?? deposit.savings_type;
+    const nextAmount = input.amount !== undefined ? Number(input.amount) : Number(deposit.amount);
+    if (!Number.isFinite(nextAmount) || nextAmount <= 0) {
+      throw new ServiceError("Nominal setoran harus lebih besar dari 0", 400);
+    }
+
+    if (nextSavingsType === "pokok") {
+      await validatePokokCeiling(database, memberId, nextAmount);
+    }
+
+    const nextTransferDate = input.transferDate
+      ? input.transferDate.slice(0, 10)
+      : toDateOnlyString(deposit.transfer_date) ?? deposit.transfer_date.slice(0, 10);
+    const nextSenderBank = input.senderBank !== undefined ? (input.senderBank?.trim() || null) : deposit.sender_bank;
+    const nextSenderAccount = input.senderAccount !== undefined ? (input.senderAccount?.trim() || null) : deposit.sender_account;
+    const nextSenderName = input.senderName !== undefined ? (input.senderName?.trim() || null) : deposit.sender_name;
+    const nextProofUrl = input.proofUrl !== undefined ? (input.proofUrl?.trim() || null) : deposit.proof_url;
+    const nextProofName = input.proofName !== undefined ? (input.proofName?.trim() || null) : deposit.proof_name;
+    const nextNotes = input.notes !== undefined ? (input.notes?.trim() || null) : deposit.notes;
+
+    await database
+      .query(
+        `UPDATE savings_deposits
+         SET savings_type = ?,
+             amount = ?,
+             transfer_date = ?,
+             sender_bank = ?,
+             sender_account = ?,
+             sender_name = ?,
+             proof_url = ?,
+             proof_name = ?,
+             notes = ?,
+             updated_at = NOW()
+         WHERE id = ?`
+      )
+      .run(
+        nextSavingsType,
+        nextAmount,
+        nextTransferDate,
+        nextSenderBank,
+        nextSenderAccount,
+        nextSenderName,
+        nextProofUrl,
+        nextProofName,
+        nextNotes,
+        depositId
+      );
+
+    const row = await database
+      .query(
+        `SELECT 
+          sd.id,
+          sd.member_id as "memberId",
+          sd.savings_type as "savingsType",
+          sd.amount::double precision as amount,
+          sd.transfer_date::text as "transferDate",
+          sd.sender_bank as "senderBank",
+          sd.sender_account as "senderAccount",
+          sd.sender_name as "senderName",
+          sd.proof_url as "proofUrl",
+          sd.proof_name as "proofName",
+          sd.notes,
+          sd.status,
+          sd.payment_target_account_id as "paymentTargetAccountId",
+          sd.transaction_id as "transactionId",
+          sd.created_at as "createdAt",
+          sd.updated_at as "updatedAt"
+        FROM savings_deposits sd
+        WHERE sd.id = ?`
+      )
+      .get<SavingsDepositRow>(depositId);
+
+    if (!row) {
+      throw new ServiceError("Data konfirmasi setoran tidak ditemukan", 404);
+    }
+
+    return { ...row, amount: Number(row.amount) };
+  })();
+}
+
+export async function cancelMemberSavingsDeposit(
+  database: Db,
+  depositId: string,
+  memberId: string
+) {
+  return await database.transaction(async () => {
+    const deposit = await database
+      .query("SELECT id, member_id, status FROM savings_deposits WHERE id = ? FOR UPDATE")
+      .get<{ id: string; member_id: string; status: string }>(depositId);
+
+    if (!deposit) {
+      throw new ServiceError("Data konfirmasi setoran tidak ditemukan", 404);
+    }
+
+    if (deposit.member_id !== memberId) {
+      throw new ServiceError("Akses ditolak: Anda tidak berhak membatalkan pengajuan ini", 403);
+    }
+
+    if (deposit.status !== "Menunggu") {
+      throw new ServiceError(
+        `Konfirmasi setoran tidak dapat dibatalkan karena sudah berstatus '${deposit.status}'`,
+        400
+      );
+    }
+
+    await database
+      .query(
+        `UPDATE savings_deposits
+         SET status = 'Dibatalkan',
+             updated_at = NOW()
+         WHERE id = ?`
+      )
+      .run(depositId);
+
+    const row = await database
+      .query(
+        `SELECT 
+          sd.id,
+          sd.member_id as "memberId",
+          sd.savings_type as "savingsType",
+          sd.amount::double precision as amount,
+          sd.transfer_date::text as "transferDate",
+          sd.sender_bank as "senderBank",
+          sd.sender_account as "senderAccount",
+          sd.sender_name as "senderName",
+          sd.proof_url as "proofUrl",
+          sd.proof_name as "proofName",
+          sd.notes,
+          sd.status,
+          sd.payment_target_account_id as "paymentTargetAccountId",
+          sd.transaction_id as "transactionId",
+          sd.created_at as "createdAt",
+          sd.updated_at as "updatedAt"
+        FROM savings_deposits sd
+        WHERE sd.id = ?`
+      )
+      .get<SavingsDepositRow>(depositId);
+
+    if (!row) {
+      throw new ServiceError("Data konfirmasi setoran tidak ditemukan", 404);
+    }
+
+    return { ...row, amount: Number(row.amount) };
+  })();
+}
+
 export async function approveSavingsDeposit(
   database: Db,
   id: string,
   actor: string,
-  paymentTargetAccountId?: string | null
+  paymentTargetAccountId?: string | null,
+  overrideSavingsType?: "pokok" | "wajib" | "sukarela"
 ) {
   return await database.transaction(async () => {
     // Row lock the deposit record to prevent race conditions & double-verification
@@ -276,7 +497,7 @@ export async function approveSavingsDeposit(
       .get<{
         id: string;
         member_id: string;
-        savings_type: string;
+        savings_type: "pokok" | "wajib" | "sukarela";
         amount: number | string;
         transfer_date: string;
         status: string;
@@ -294,6 +515,12 @@ export async function approveSavingsDeposit(
     }
 
     const depositAmount = Number(deposit.amount);
+    const previousSavingsType = deposit.savings_type;
+    const finalSavingsType = overrideSavingsType ?? deposit.savings_type;
+
+    if (finalSavingsType === "pokok") {
+      await validatePokokCeiling(database, deposit.member_id, depositAmount);
+    }
 
     // Update member savings balance (credit member savings, record ledger mutation and auto-journal)
     const savingsResult = await updateMemberSavings(
@@ -301,7 +528,7 @@ export async function approveSavingsDeposit(
       deposit.member_id,
       {
         additionalSavings: depositAmount,
-        savingsType: deposit.savings_type as any,
+        savingsType: finalSavingsType,
         transactionDate: toDateOnlyString(deposit.transfer_date),
         paymentSourceAccountId: paymentTargetAccountId || null,
       },
@@ -312,7 +539,8 @@ export async function approveSavingsDeposit(
     await database
       .query(
         `UPDATE savings_deposits
-         SET status = 'Diverifikasi',
+         SET savings_type = ?,
+             status = 'Diverifikasi',
              verified_by = ?,
              verified_at = NOW(),
              payment_target_account_id = ?,
@@ -320,7 +548,7 @@ export async function approveSavingsDeposit(
              updated_at = NOW()
          WHERE id = ?`
       )
-      .run(actor, paymentTargetAccountId || null, savingsResult.transactionId, id);
+      .run(finalSavingsType, actor, paymentTargetAccountId || null, savingsResult.transactionId, id);
 
     const row = await database
       .query(
@@ -348,9 +576,13 @@ export async function approveSavingsDeposit(
         LEFT JOIN members m ON sd.member_id = m.id
         WHERE sd.id = ?`
       )
-      .get<any>(id);
+      .get<SavingsDepositRow>(id);
 
-    return row ? { ...row, amount: Number(row.amount) } : null;
+    if (!row) {
+      throw new ServiceError("Data konfirmasi setoran tidak ditemukan", 404);
+    }
+
+    return { ...row, amount: Number(row.amount), previousSavingsType };
   })();
 }
 

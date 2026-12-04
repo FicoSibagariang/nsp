@@ -494,7 +494,7 @@ export interface SavingsDepositRow extends Record<string, unknown> {
   proofUrl?: string | null;
   proofName?: string | null;
   notes?: string | null;
-  status: 'Menunggu' | 'Diverifikasi' | 'Ditolak';
+  status: 'Menunggu' | 'Diverifikasi' | 'Ditolak' | 'Dibatalkan';
   paymentTargetAccountId?: string | null;
   paymentTargetName?: string | null;
   transactionId?: string | null;

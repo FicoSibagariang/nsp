@@ -335,7 +335,8 @@ savings.post('/deposits/:id/approve', requirePermission('update:savings'), async
       db,
       id,
       actor,
-      parsed.data.paymentTargetAccountId
+      parsed.data.paymentTargetAccountId,
+      parsed.data.savingsType
     )
 
     await audit(db, {
@@ -343,10 +344,14 @@ savings.post('/deposits/:id/approve', requirePermission('update:savings'), async
       action: 'approve_savings_deposit',
       entity: 'savings_deposits',
       entityId: id,
+      before:
+        result?.previousSavingsType && result.previousSavingsType !== result.savingsType
+          ? { savingsType: result.previousSavingsType }
+          : undefined,
       after: {
-        amount: result.amount,
-        memberId: result.memberId,
-        savingsType: result.savingsType,
+        amount: result?.amount,
+        memberId: result?.memberId,
+        savingsType: result?.savingsType,
         paymentTargetAccountId: parsed.data.paymentTargetAccountId,
       },
       ip: getClientIp(c),
@@ -356,7 +361,7 @@ savings.post('/deposits/:id/approve', requirePermission('update:savings'), async
 
     return c.json({
       success: true,
-      message: `Konfirmasi setoran simpanan ${result.savingsType} sebesar Rp ${Number(result.amount).toLocaleString('id-ID')} berhasil disetujui dan dibukukan.`,
+      message: `Konfirmasi setoran simpanan ${result?.savingsType} sebesar Rp ${Number(result?.amount).toLocaleString('id-ID')} berhasil disetujui dan dibukukan.`,
       data: result,
     })
   } catch (err: unknown) {

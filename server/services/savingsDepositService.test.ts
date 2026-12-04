@@ -6,6 +6,8 @@ import {
   getDepositsList,
   approveSavingsDeposit,
   rejectSavingsDeposit,
+  updateMemberSavingsDeposit,
+  cancelMemberSavingsDeposit,
 } from "./savingsDepositService";
 import { ServiceError } from "./errors";
 
@@ -113,5 +115,95 @@ describe("savingsDepositService", () => {
     await db.run("DELETE FROM savings_deposits WHERE member_id = ?", [memberId]);
     await db.run("DELETE FROM transactions WHERE memberId = ?", [memberId]);
     await db.run("DELETE FROM members WHERE id = ?", [memberId]);
+  });
+
+  test("member can update/cancel pending deposit, rejects non-owner or non-Menunggu, and admin can override savingsType (#391)", async () => {
+    memberId = crypto.randomUUID();
+    const otherMemberId = crypto.randomUUID();
+    const todayDateStr = new Date().toISOString().slice(0, 10);
+
+    await db.run(
+      `INSERT INTO members (id, name, role, status, joinDate, simpananPokok, simpananWajib, simpananSukarela, totalSavings)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+      [memberId, `Deposit Member Edit ${memberId}`, "Anggota", "Aktif", "01 Jan 2026", 500000, 0, 0, 500000]
+    );
+
+    const dep1 = await createSavingsDepositRequest(db, memberId, {
+      savingsType: "wajib",
+      amount: 100000,
+      transferDate: todayDateStr,
+      notes: "Salah pilih jenis",
+    });
+
+    // Cross-member protection
+    await expect(
+      updateMemberSavingsDeposit(db, dep1.id, otherMemberId, { savingsType: "sukarela" })
+    ).rejects.toThrow("Akses ditolak");
+
+    // Pokok ceiling validation when changing to 'pokok'
+    await expect(
+      updateMemberSavingsDeposit(db, dep1.id, memberId, { savingsType: "pokok" })
+    ).rejects.toThrow("Simpanan pokok Anda sudah lunas");
+
+    // Owner updates 'wajib' -> 'sukarela'
+    const updated = await updateMemberSavingsDeposit(db, dep1.id, memberId, {
+      savingsType: "sukarela",
+      notes: "Koreksi ke sukarela",
+    });
+    expect(updated?.savingsType).toBe("sukarela");
+    expect(updated?.notes).toBe("Koreksi ke sukarela");
+
+    // Cancel flow
+    await expect(
+      cancelMemberSavingsDeposit(db, dep1.id, otherMemberId)
+    ).rejects.toThrow("Akses ditolak");
+
+    const canceled = await cancelMemberSavingsDeposit(db, dep1.id, memberId);
+    expect(canceled?.status).toBe("Dibatalkan");
+
+    // Cannot update or cancel after 'Dibatalkan'
+    await expect(
+      updateMemberSavingsDeposit(db, dep1.id, memberId, { savingsType: "wajib" })
+    ).rejects.toThrow("sudah berstatus 'Dibatalkan'");
+    await expect(
+      cancelMemberSavingsDeposit(db, dep1.id, memberId)
+    ).rejects.toThrow("sudah berstatus 'Dibatalkan'");
+
+    // Admin override during approve: member submitted 'wajib', admin corrects to 'sukarela'
+    const dep2 = await createSavingsDepositRequest(db, memberId, {
+      savingsType: "wajib",
+      amount: 150000,
+      transferDate: todayDateStr,
+    });
+
+    await expect(
+      approveSavingsDeposit(db, dep2.id, "admin-treasurer", null, "pokok")
+    ).rejects.toThrow("Simpanan pokok Anda sudah lunas");
+
+    const approvedOverride = await approveSavingsDeposit(
+      db,
+      dep2.id,
+      "admin-treasurer",
+      null,
+      "sukarela"
+    );
+    expect(approvedOverride?.status).toBe("Diverifikasi");
+    expect(approvedOverride?.savingsType).toBe("sukarela");
+    expect(approvedOverride?.previousSavingsType).toBe("wajib");
+
+    const memberAfter = await db
+      .query("SELECT simpananWajib, simpananSukarela, totalSavings FROM members WHERE id = ?")
+      .get<{ simpananWajib: number; simpananSukarela: number; totalSavings: number }>(memberId);
+    expect(Number(memberAfter?.simpananWajib)).toBe(0);
+    expect(Number(memberAfter?.simpananSukarela)).toBe(150000);
+    expect(Number(memberAfter?.totalSavings)).toBe(650000);
+
+    // Cleanup
+    await db.run("DELETE FROM journal_lines WHERE journal_entry_id IN (SELECT id FROM journal_entries WHERE reference_id IN (SELECT id FROM transactions WHERE memberId = ?))", [memberId]);
+    await db.run("DELETE FROM journal_entries WHERE reference_id IN (SELECT id FROM transactions WHERE memberId = ?)", [memberId]);
+    await db.run("DELETE FROM savings_deposits WHERE member_id = ?", [memberId]);
+    await db.run("DELETE FROM transactions WHERE memberId = ?", [memberId]);
+    await db.run("DELETE FROM members WHERE id = ?", [memberId]);
+    memberId = "";
   });
 });

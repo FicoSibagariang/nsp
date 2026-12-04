@@ -1,5 +1,5 @@
 import { expect, test, describe, afterEach } from "bun:test";
-import { render, screen, cleanup } from "@testing-library/react";
+import { render, screen, cleanup, fireEvent } from "@testing-library/react";
 import { SavingsTab } from "./SavingsTab";
 import { DemoModeContext } from "../../../contexts/DemoModeContextDef";
 import type { MemberProfile, SavingsWithdrawal, SavingsDeposit } from "../types";
@@ -83,5 +83,56 @@ describe("SavingsTab Component - Demo Mode Privacy (#341)", () => {
     expect(screen.getByText("Bank Mandiri - 9876543210")).toBeDefined();
     expect(screen.getAllByText("a.n. Budi Santoso").length).toBe(2);
     expect(screen.getByText("BCA (1122334455)")).toBeDefined();
+  });
+
+  test("shows Ubah and Batalkan actions only for Menunggu deposits and opens cancel dialog (#391)", () => {
+    const deposits: SavingsDeposit[] = [
+      {
+        id: "d-pending",
+        transferDate: "2026-12-01",
+        savingsType: "wajib",
+        amount: 100000,
+        status: "Menunggu",
+      },
+      {
+        id: "d-canceled",
+        transferDate: "2026-11-30",
+        savingsType: "sukarela",
+        amount: 50000,
+        status: "Dibatalkan",
+      },
+    ];
+
+    render(
+      <DemoModeContext.Provider
+        value={{ isDemoMode: false, toggleDemoMode: () => {}, setDemoMode: () => {} }}
+      >
+        <SavingsTab
+          profile={dummyProfile}
+          transactions={[]}
+          savingsWithdrawals={[]}
+          savingsDeposits={deposits}
+          portalToken="test-token"
+          onOpenWithdrawForm={() => {}}
+        />
+      </DemoModeContext.Provider>
+    );
+
+    expect(screen.getByText("Dibatalkan oleh anggota")).toBeDefined();
+
+    const ubahBtns = screen.getAllByRole("button", { name: "Ubah" });
+    const batalBtns = screen.getAllByRole("button", { name: "Batalkan" });
+    expect(ubahBtns.length).toBe(1);
+    expect(batalBtns.length).toBe(1);
+
+    // Click Batalkan opens ConfirmDialog
+    fireEvent.click(batalBtns[0]);
+    expect(screen.getByText("Batalkan Konfirmasi Setoran?")).toBeDefined();
+    fireEvent.click(screen.getByRole("button", { name: "Kembali" }));
+
+    // Click Ubah opens DepositConfirmModal in edit mode with savings descriptions
+    fireEvent.click(ubahBtns[0]);
+    expect(screen.getByText("Ubah Konfirmasi Setoran Simpanan")).toBeDefined();
+    expect(screen.getByText(/setoran awal wajib 1x/i)).toBeDefined();
   });
 });
