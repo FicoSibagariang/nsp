@@ -11,6 +11,7 @@ export type AuditAction =
   | 'update_admin'
   | 'delete_admin'
   | 'create_loan'
+  | 'pre_approve_loan'
   | 'approve_loan'
   | 'reject_loan'
   | 'create_member'

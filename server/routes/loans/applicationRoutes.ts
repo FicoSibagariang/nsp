@@ -135,18 +135,26 @@ applicationRoutes.put('/:id/status', requirePermission('approve:loans'), async (
   }
 
   const id = requireRouteParam(c, 'id')
-  const { status, approvedDate, interestRate, paymentSourceAccountId, firstInstallmentDate, rejectionReason } = parsed.data
+  const actor = getActor(c)
+  const { status, approvedDate, interestRate, paymentSourceAccountId, firstInstallmentDate, rejectionReason, approvalNotes } = parsed.data
   const { before } = await updateLoanStatus(db, id, status, {
     approvedDate,
     interestRate,
     paymentSourceAccountId,
     firstInstallmentDate,
     rejectionReason: rejectionReason ?? undefined,
+    approvalNotes: approvalNotes ?? undefined,
+    preApprovedBy: actor,
   })
 
-  const action = status === 'Disetujui' ? 'approve_loan' : 'reject_loan'
+  const action =
+    status === 'Menunggu Pencairan'
+      ? 'pre_approve_loan'
+      : status === 'Disetujui'
+      ? 'approve_loan'
+      : 'reject_loan'
   await audit(db, {
-    actor: getActor(c),
+    actor,
     action,
     entity: 'loans',
     entityId: id,
@@ -158,6 +166,7 @@ applicationRoutes.put('/:id/status', requirePermission('approve:loans'), async (
       paymentSourceAccountId: paymentSourceAccountId ?? null,
       firstInstallmentDate: firstInstallmentDate ?? null,
       rejectionReason: rejectionReason ?? null,
+      approvalNotes: approvalNotes ?? null,
     },
     ip: getClientIp(c),
   })

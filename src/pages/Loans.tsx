@@ -50,6 +50,7 @@ import { lazy, Suspense } from 'react';
 
 const AddLoanDialogContent = lazy(() => import('../components/AddLoanDialog').then(m => ({ default: m.AddLoanDialogContent })));
 const ApproveLoanDialogContent = lazy(() => import('../components/ApproveLoanDialog').then(m => ({ default: m.ApproveLoanDialogContent })));
+const PreApproveLoanDialogContent = lazy(() => import('../components/PreApproveLoanDialog').then(m => ({ default: m.PreApproveLoanDialogContent })));
 const RejectLoanDialogContent = lazy(() => import('../components/RejectLoanDialog').then(m => ({ default: m.RejectLoanDialogContent })));
 const LoanDetailDialogContent = lazy(() => import('../components/LoanDetailDialog').then(m => ({ default: m.LoanDetailDialogContent })));
 const ImportLoansDialogContent = lazy(() => import('../components/ImportLoansDialog').then(m => ({ default: m.ImportLoansDialogContent })));
@@ -61,6 +62,7 @@ import type {LoanRow, EarlySettlementRequestRow, PaginatedResponse} from '@share
 const statusOptions = [
   {value: '', label: 'Semua Status'},
   {value: 'Menunggu', label: 'Menunggu Persetujuan'},
+  {value: 'Menunggu Pencairan', label: 'Menunggu Pencairan'},
   {value: 'Disetujui', label: 'Disetujui'},
   {value: 'Ditolak', label: 'Ditolak'},
   {value: 'Lunas', label: 'Lunas'},
@@ -123,6 +125,7 @@ export default function LoansTemplate() {
         paymentSourceAccountId?: string;
         firstInstallmentDate?: string;
         rejectionReason?: string;
+        approvalNotes?: string;
       }
     ) => {
       apiAction.execute(
@@ -134,9 +137,15 @@ export default function LoansTemplate() {
             ...(options?.paymentSourceAccountId ? { paymentSourceAccountId: options.paymentSourceAccountId } : {}),
             ...(options?.firstInstallmentDate ? { firstInstallmentDate: options.firstInstallmentDate } : {}),
             ...(options?.rejectionReason ? { rejectionReason: options.rejectionReason } : {}),
+            ...(options?.approvalNotes ? { approvalNotes: options.approvalNotes } : {}),
           }),
         {
-          successMsg: status === 'Ditolak' ? 'Pengajuan pinjaman berhasil ditolak' : 'Status pinjaman berhasil diperbarui',
+          successMsg:
+            status === 'Ditolak'
+              ? 'Pengajuan pinjaman berhasil ditolak'
+              : status === 'Menunggu Pencairan'
+              ? 'Pengajuan disetujui awal — menunggu pencairan dana'
+              : 'Status pinjaman berhasil diperbarui',
           errorMsg: 'Terjadi kesalahan sistem',
           onSuccess: () => {
             fetchLoans();
@@ -145,6 +154,24 @@ export default function LoansTemplate() {
       );
     },
     [apiAction, fetchLoans]
+  );
+
+  const handlePreApproveLoan = useCallback(
+    (loan: LoanRow) => {
+      dialog.show(
+        <Suspense fallback={<Center style={{ padding: 40 }}><Spinner /></Center>}>
+          <PreApproveLoanDialogContent
+            loan={loan}
+            onClose={() => dialog.hide()}
+            onConfirm={(approvalNotes) => {
+              handleUpdateStatus(loan.id, 'Menunggu Pencairan', { approvalNotes });
+              dialog.hide();
+            }}
+          />
+        </Suspense>
+      );
+    },
+    [dialog, handleUpdateStatus]
   );
 
   const handleApproveLoan = useCallback(
@@ -369,11 +396,18 @@ export default function LoansTemplate() {
           <HStack gap={2}>
             {hasPermission('approve:loans') && item.status === 'Menunggu' && (
               <>
-                <IconButton icon={<Icon icon={CheckIcon} />} label="Setujui" variant="primary" size="sm" onClick={() => handleApproveLoan(item)} />
-                <IconButton icon={<Icon icon={XMarkIcon} />} label="Tolak" variant="secondary" size="sm" onClick={() => handleRejectLoan(item)} />
+                <Button label="Setujui Awal" variant="secondary" size="sm" onClick={() => handlePreApproveLoan(item)} />
+                <IconButton icon={<Icon icon={CheckIcon} />} label="Cairkan Langsung" tooltip="Cairkan Langsung" variant="primary" size="sm" onClick={() => handleApproveLoan(item)} />
+                <IconButton icon={<Icon icon={XMarkIcon} />} label="Tolak" tooltip="Tolak" variant="secondary" size="sm" onClick={() => handleRejectLoan(item)} />
               </>
             )}
-            {(item.status === 'Disetujui' || item.status === 'Lunas' || item.status === 'Ditolak') && (
+            {hasPermission('approve:loans') && item.status === 'Menunggu Pencairan' && (
+              <>
+                <Button label="Cairkan Dana" variant="primary" size="sm" onClick={() => handleApproveLoan(item)} />
+                <IconButton icon={<Icon icon={XMarkIcon} />} label="Tolak / Batalkan" tooltip="Tolak / Batalkan" variant="secondary" size="sm" onClick={() => handleRejectLoan(item)} />
+              </>
+            )}
+            {(item.status === 'Menunggu Pencairan' || item.status === 'Disetujui' || item.status === 'Lunas' || item.status === 'Ditolak') && (
               <IconButton 
                 icon={<Icon icon={EyeIcon} />} 
                 label="Detail" 

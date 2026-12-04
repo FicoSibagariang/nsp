@@ -167,6 +167,25 @@ export const LoansTab: React.FC<LoansTabProps> = ({
         return (
           <VStack gap={1}>
             <StatusBadge status={i.status} />
+            {i.status === 'Menunggu Pencairan' && (
+              <VStack gap={0}>
+                <Text
+                  type="supporting"
+                  style={{ color: 'var(--color-text-info)', fontSize: 11, wordBreak: 'break-word', maxWidth: 180 }}
+                >
+                  Pengajuan pinjaman Anda telah disetujui dan sedang dalam proses tanda tangan dokumen &amp; pencairan dana oleh bendahara.
+                </Text>
+                {i.approvalNotes && (
+                  <Text
+                    type="supporting"
+                    color="secondary"
+                    style={{ fontSize: 11, wordBreak: 'break-word', maxWidth: 180 }}
+                  >
+                    Catatan: {i.approvalNotes}
+                  </Text>
+                )}
+              </VStack>
+            )}
             {i.status === 'Ditolak' && i.rejectionReason && (
               <Text
                 type="supporting"
