@@ -9,6 +9,7 @@ export type StatusType =
   | 'Menunggu'
   | 'Disetujui'
   | 'Ditolak'
+  | 'Dibatalkan'
   | 'Lunas'
   | 'Macet'
   // NPL
@@ -87,6 +88,7 @@ const statusConfig: Record<string, { variant: BadgeVariant; label?: string }> = 
   Disetujui: { variant: 'info', label: 'Disetujui' },
   Diverifikasi: { variant: 'success', label: 'Diverifikasi' },
   Ditolak: { variant: 'error', label: 'Ditolak' },
+  Dibatalkan: { variant: 'neutral', label: 'Dibatalkan' },
   Lunas: { variant: 'success', label: 'Lunas' },
   Macet: { variant: 'error', label: 'Macet' },
   Paid: { variant: 'success', label: 'Lunas' },

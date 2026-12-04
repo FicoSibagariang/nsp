@@ -643,9 +643,24 @@ export const savingsDepositCreateSchema = z.object({
   notes: z.string().transform(sanitize).optional().nullable(),
 });
 
+export const savingsDepositUpdateSchema = z.object({
+  savingsType: z.enum(['pokok', 'wajib', 'sukarela'], {
+    message: "Jenis simpanan harus pokok, wajib, atau sukarela",
+  }).optional(),
+  amount: z.number().int().positive("Nominal setoran harus lebih dari 0").optional(),
+  transferDate: z.string().regex(/^\d{4}-\d{2}-\d{2}/, "Format tanggal transfer tidak valid (YYYY-MM-DD)").transform(sanitize).optional(),
+  senderBank: z.string().transform(sanitize).optional().nullable(),
+  senderAccount: z.string().transform(sanitize).optional().nullable(),
+  senderName: z.string().transform(sanitize).optional().nullable(),
+  proofUrl: z.string().transform(sanitize).optional().nullable(),
+  proofName: z.string().transform(sanitize).optional().nullable(),
+  notes: z.string().transform(sanitize).optional().nullable(),
+});
+
 export const savingsDepositApproveSchema = z.object({
   paymentTargetAccountId: z.string().optional().nullable(),
   notes: z.string().transform(sanitize).optional().nullable(),
+  savingsType: z.enum(['pokok', 'wajib', 'sukarela']).optional(),
 });
 
 export const savingsDepositRejectSchema = z.object({
