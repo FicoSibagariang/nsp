@@ -137,7 +137,7 @@ export function SavingsMutationsTab() {
           type="body"
           style={{
             fontWeight: 500,
-            color: item.type.startsWith('setor_') ? 'var(--color-success-500)' : 'var(--color-critical-500)',
+            color: item.type.startsWith('setor_') ? 'var(--color-text-success)' : 'var(--color-text-critical)',
           }}
         >
           {item.type.startsWith('setor_') ? '+' : '-'} {formatRp(item.amount)}

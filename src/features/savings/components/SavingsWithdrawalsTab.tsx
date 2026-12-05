@@ -102,7 +102,7 @@ export function SavingsWithdrawalsTab({ onMutationSuccess }: SavingsWithdrawalsT
       header: 'Nominal Penarikan',
       width: proportional(1.6),
       renderCell: (item: SavingsWithdrawalRow) => (
-        <Text type="body" weight="bold" style={{ color: 'var(--color-critical-500)' }}>
+        <Text type="body" weight="bold" style={{ color: 'var(--color-text-critical)' }}>
           {formatRp(item.amount)}
         </Text>
       ),
@@ -215,7 +215,7 @@ export function SavingsWithdrawalsTab({ onMutationSuccess }: SavingsWithdrawalsT
         if (item.status === 'Disetujui') {
           return (
             <VStack gap={0}>
-              <Text type="supporting" weight="medium" style={{ color: 'var(--color-success-600)' }}>
+              <Text type="supporting" weight="medium" style={{ color: 'var(--color-text-success)' }}>
                 ✓ Telah Dicairkan
               </Text>
               <Text type="supporting" color="secondary" style={{ fontSize: 11 }}>

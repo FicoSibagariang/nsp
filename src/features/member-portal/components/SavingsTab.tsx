@@ -122,7 +122,7 @@ export const SavingsTab: React.FC<SavingsTabProps> = ({
       header: 'Nominal Penarikan',
       width: pixel(160),
       renderCell: (i) => (
-        <Text type="body" weight="bold" style={{ color: 'var(--color-critical-500)' }}>
+        <Text type="body" weight="bold" style={{ color: 'var(--color-text-critical)' }}>
           {formatRp(i.amount)}
         </Text>
       ),
@@ -230,7 +230,7 @@ export const SavingsTab: React.FC<SavingsTabProps> = ({
             target="_blank"
             rel="noreferrer"
             style={{
-              color: 'var(--color-primary-600)',
+              color: 'var(--color-text-info)',
               textDecoration: 'underline',
               fontSize: 13,
               fontWeight: 500,

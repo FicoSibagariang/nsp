@@ -48,7 +48,7 @@ export function CooperativeSummaryReport({ selectedReport, data }: CooperativeSu
                   padding: '12px 8px',
                   textAlign: 'right',
                   fontWeight: 500,
-                  color: 'var(--color-success-500)',
+                  color: 'var(--color-text-success)',
                 }}
               >
                 {formatRp(data.members?.totalSavings)}
@@ -74,7 +74,7 @@ export function CooperativeSummaryReport({ selectedReport, data }: CooperativeSu
                   padding: '12px 8px',
                   textAlign: 'right',
                   fontWeight: 500,
-                  color: 'var(--color-success-500)',
+                  color: 'var(--color-text-success)',
                 }}
               >
                 {formatRp(data.loans?.totalPaymentsReceived)}
@@ -133,7 +133,7 @@ export function CooperativeSummaryReport({ selectedReport, data }: CooperativeSu
                   padding: '12px 8px',
                   textAlign: 'right',
                   fontWeight: 600,
-                  color: 'var(--color-success-500)',
+                  color: 'var(--color-text-success)',
                 }}
               >
                 {formatRp(data.members?.totalSavings)}
@@ -182,7 +182,7 @@ export function CooperativeSummaryReport({ selectedReport, data }: CooperativeSu
                   padding: '12px 8px',
                   textAlign: 'right',
                   fontWeight: 500,
-                  color: 'var(--color-success-500)',
+                  color: 'var(--color-text-success)',
                 }}
               >
                 {formatRp(data.loans?.paidLoansAmount)}
@@ -195,7 +195,7 @@ export function CooperativeSummaryReport({ selectedReport, data }: CooperativeSu
                   padding: '12px 8px',
                   textAlign: 'right',
                   fontWeight: 500,
-                  color: 'var(--color-critical-500)',
+                  color: 'var(--color-text-critical)',
                 }}
               >
                 {formatRp(data.loans?.badLoansAmount)}

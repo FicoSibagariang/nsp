@@ -99,10 +99,10 @@ function ExpandedTransactions({ accountId, startDate, endDate }: { accountId: st
                     </Text>
                   )}
                 </td>
-                <td style={{ padding: '8px 4px', textAlign: 'right', fontSize: 13, color: item.debit ? 'var(--color-success-500)' : 'inherit' }}>
+                <td style={{ padding: '8px 4px', textAlign: 'right', fontSize: 13, color: item.debit ? 'var(--color-text-success)' : 'inherit' }}>
                   {item.debit ? formatRp(Number(item.debit)) : '-'}
                 </td>
-                <td style={{ padding: '8px 4px', textAlign: 'right', fontSize: 13, color: item.credit ? 'var(--color-critical-500)' : 'inherit' }}>
+                <td style={{ padding: '8px 4px', textAlign: 'right', fontSize: 13, color: item.credit ? 'var(--color-text-critical)' : 'inherit' }}>
                   {item.credit ? formatRp(Number(item.credit)) : '-'}
                 </td>
                 <td style={{ padding: '8px 4px', textAlign: 'right', fontSize: 13, fontWeight: 500 }}>
@@ -235,8 +235,8 @@ export default function Ledger() {
                                 </VStack>
                               </td>
                               <td style={{ padding: '12px 8px', textAlign: 'right' }}>{formatRp(Number(item.opening_balance))}</td>
-                              <td style={{ padding: '12px 8px', textAlign: 'right', color: item.total_debit ? 'var(--color-success-500)' : 'inherit' }}>{formatRp(Number(item.total_debit))}</td>
-                              <td style={{ padding: '12px 8px', textAlign: 'right', color: item.total_credit ? 'var(--color-critical-500)' : 'inherit' }}>{formatRp(Number(item.total_credit))}</td>
+                              <td style={{ padding: '12px 8px', textAlign: 'right', color: item.total_debit ? 'var(--color-text-success)' : 'inherit' }}>{formatRp(Number(item.total_debit))}</td>
+                              <td style={{ padding: '12px 8px', textAlign: 'right', color: item.total_credit ? 'var(--color-text-critical)' : 'inherit' }}>{formatRp(Number(item.total_credit))}</td>
                               <td style={{ padding: '12px 16px', textAlign: 'right', fontWeight: 600 }}>{formatRp(Number(item.balance))}</td>
                             </tr>
                             {isExpanded && (

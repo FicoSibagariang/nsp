@@ -151,7 +151,7 @@ export function SavingsPayrollWajibDialogContent({ onClose, onSuccess }: Props) 
       header: 'Setoran Periode Ini',
       width: proportional(3),
       renderCell: () => (
-        <Text weight="semibold" style={{ color: 'var(--color-primary-600)' }}>
+        <Text weight="semibold" style={{ color: 'var(--color-text-info)' }}>
           + {formatRp(defaultAmount)}
         </Text>
       ),
@@ -263,7 +263,7 @@ export function SavingsPayrollWajibDialogContent({ onClose, onSuccess }: Props) 
                 <Card style={{ padding: 14 }}>
                   <VStack gap={1}>
                     <Text type="supporting" color="secondary">Sudah Setor</Text>
-                    <Heading level={3} style={{ color: 'var(--color-success-600)' }}>
+                    <Heading level={3} style={{ color: 'var(--color-text-success)' }}>
                       {data ? `${data.alreadyPaidCount} orang` : '-'}
                     </Heading>
                   </VStack>
@@ -274,7 +274,7 @@ export function SavingsPayrollWajibDialogContent({ onClose, onSuccess }: Props) 
                     <Heading
                       level={3}
                       style={{
-                        color: (data?.pendingCount || 0) > 0 ? 'var(--color-warning-600)' : undefined,
+                        color: (data?.pendingCount || 0) > 0 ? 'var(--color-text-warning)' : undefined,
                       }}
                     >
                       {data ? `${data.pendingCount} orang` : '-'}
@@ -284,7 +284,7 @@ export function SavingsPayrollWajibDialogContent({ onClose, onSuccess }: Props) 
                 <Card style={{ padding: 14 }}>
                   <VStack gap={1}>
                     <Text type="supporting" color="secondary">Total Tagihan Belum Setor</Text>
-                    <Heading level={3} style={{ color: 'var(--color-primary-600)' }}>
+                    <Heading level={3} style={{ color: 'var(--color-text-info)' }}>
                       {data ? formatRp(data.totalPendingAmount) : '-'}
                     </Heading>
                   </VStack>
@@ -398,7 +398,7 @@ export function SavingsPayrollWajibDialogContent({ onClose, onSuccess }: Props) 
                     <Spinner size="lg" />
                   </div>
                 ) : error ? (
-                  <div style={{ color: semanticColors.critical, padding: 16 }}>{error}</div>
+                  <div style={{ color: semanticColors.textCritical, padding: 16 }}>{error}</div>
                 ) : pendingMembers.length === 0 ? (
                   <div
                     style={{

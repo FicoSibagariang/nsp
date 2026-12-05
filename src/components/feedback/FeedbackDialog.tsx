@@ -41,7 +41,7 @@ const FEEDBACK_TYPE_OPTIONS: Array<{
     IconComponent: BugAntIcon,
     borderColor: 'var(--color-critical-500)',
     bgColor: 'var(--color-background-critical-subtle)',
-    iconColor: 'var(--color-critical-500)',
+    iconColor: 'var(--color-text-critical)',
   },
   {
     value: 'feature',
@@ -57,7 +57,7 @@ const FEEDBACK_TYPE_OPTIONS: Array<{
     IconComponent: ChatBubbleBottomCenterTextIcon,
     borderColor: 'var(--color-success-500)',
     bgColor: 'var(--color-background-success-subtle)',
-    iconColor: 'var(--color-success-500)',
+    iconColor: 'var(--color-text-success)',
   },
 ];
 
@@ -275,7 +275,7 @@ export const FeedbackDialog: React.FC<FeedbackDialogProps> = ({
               style={{ padding: 'var(--spacing-8) var(--spacing-4)' }}
             >
               <CheckCircleIcon
-                style={{ width: '56px', height: '56px', color: 'var(--color-success-500)' }}
+                style={{ width: '56px', height: '56px', color: 'var(--color-text-success)' }}
               />
               <Heading level={3} style={{ margin: 0 }}>
                 Terima Kasih atas Masukan Anda!

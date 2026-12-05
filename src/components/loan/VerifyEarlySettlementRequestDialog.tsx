@@ -129,7 +129,7 @@ export function ApproveEarlySettlementRequestDialogContent({
                 href={getAuthenticatedFileUrl(request.proofUrl)}
                 target="_blank"
                 rel="noreferrer"
-                style={{ color: 'var(--color-primary-600)', fontWeight: 600, fontSize: 13 }}
+                style={{ color: 'var(--color-text-info)', fontWeight: 600, fontSize: 13 }}
               >
                 {request.proofName || 'Lihat Bukti Transfer'} ↗
               </a>

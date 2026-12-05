@@ -206,7 +206,7 @@ export function ApproveLoanDialogContent({loan, onClose, onConfirm}: Props) {
             backgroundColor: 'var(--color-background-success-subtle)',
             border: '1px solid var(--color-success-500)',
             fontSize: '12px',
-            color: 'var(--color-success-500)',
+            color: 'var(--color-text-success)',
             lineHeight: 1.4,
           }}>
             ✨ <strong>Pola Akhir Bulan Terdeteksi:</strong> Tanggal yang dipilih adalah akhir bulan. Seluruh angsuran berikutnya akan otomatis jatuh pada <strong>setiap akhir bulan</strong> (30/31 atau 28/29).

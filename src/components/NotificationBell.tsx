@@ -71,13 +71,13 @@ function getItemColors(severity: PendingActionDetailItem['severity']) {
     case 'critical':
       return {
         bg: semanticColors.bgCriticalSubtle,
-        color: 'var(--color-critical-500)',
+        color: 'var(--color-text-critical)',
         border: semanticColors.borderCritical,
       };
     case 'warning':
       return {
         bg: semanticColors.bgWarningSubtle,
-        color: 'var(--color-warning-500)',
+        color: 'var(--color-text-warning)',
         border: semanticColors.borderWarning,
       };
     case 'info':
@@ -356,7 +356,7 @@ export function NotificationBell({
               size="sm"
               style={
                 totalCount > 0
-                  ? { color: hasCritical ? 'var(--color-critical-500)' : 'var(--color-warning-500)' }
+                  ? { color: hasCritical ? 'var(--color-text-critical)' : 'var(--color-text-warning)' }
                   : undefined
               }
             />

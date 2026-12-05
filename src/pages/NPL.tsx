@@ -93,7 +93,7 @@ export default function NPLTemplate() {
       header: 'Sudah Terbayar',
       width: proportional(1.5),
       renderCell: (item: NplRow) => (
-        <Text type="body" style={{ color: 'var(--color-success-500)' }}>{formatRp(item.paidAmount)}</Text>
+        <Text type="body" style={{ color: 'var(--color-text-success)' }}>{formatRp(item.paidAmount)}</Text>
       ),
     },
     {
@@ -101,7 +101,7 @@ export default function NPLTemplate() {
       header: 'Sisa Hutang',
       width: proportional(1.6),
       renderCell: (item: NplRow) => (
-        <Text type="body" style={{ fontWeight: 600, color: item.remainingAmount > 0 ? 'var(--color-critical-500)' : 'var(--color-text-primary)' }}>
+        <Text type="body" style={{ fontWeight: 600, color: item.remainingAmount > 0 ? 'var(--color-text-critical)' : 'var(--color-text-primary)' }}>
           {formatRp(item.remainingAmount)}
         </Text>
       ),
@@ -114,7 +114,7 @@ export default function NPLTemplate() {
         const dpd = item.dpd || 0;
         if (dpd === 0) {
           return (
-            <Text type="supporting" style={{ fontWeight: 500, color: 'var(--color-success-500)' }}>
+            <Text type="supporting" style={{ fontWeight: 500, color: 'var(--color-text-success)' }}>
               0 Hari (Lancar)
             </Text>
           );
@@ -126,7 +126,7 @@ export default function NPLTemplate() {
             type="body"
             style={{
               fontWeight: 600,
-              color: isCritical ? 'var(--color-critical-500)' : isWarning ? 'var(--color-warning-600)' : 'var(--color-text-primary)'
+              color: isCritical ? 'var(--color-text-critical)' : isWarning ? 'var(--color-text-warning)' : 'var(--color-text-primary)'
             }}
           >
             ⚠️ {dpd} Hari
@@ -146,7 +146,7 @@ export default function NPLTemplate() {
   ], []);
 
   // Determine NPL badge/label color depending on risk level
-  const nplColor = summary.nplRatio > 5 ? 'var(--color-critical-500)' : summary.nplRatio > 2 ? 'var(--color-warning-500)' : 'var(--color-success-500)';
+  const nplColor = summary.nplRatio > 5 ? 'var(--color-text-critical)' : summary.nplRatio > 2 ? 'var(--color-text-warning)' : 'var(--color-text-success)';
 
   return (
     <Layout
@@ -177,7 +177,7 @@ export default function NPLTemplate() {
                 <Card style={{ padding: '20px' }}>
                   <VStack gap={2}>
                     <Text type="supporting" color="secondary">Total Kredit Macet (NPL)</Text>
-                    <Heading level={2} style={{ color: 'var(--color-critical-500)' }}>{formatRp(summary.totalBadPrincipal)}</Heading>
+                    <Heading level={2} style={{ color: 'var(--color-text-critical)' }}>{formatRp(summary.totalBadPrincipal)}</Heading>
                     <Text type="supporting" size="sm" color="secondary">
                       {summary.badAccountsCount} rekening bermasalah
                     </Text>
@@ -186,7 +186,7 @@ export default function NPLTemplate() {
                 <Card style={{ padding: '20px' }}>
                   <VStack gap={2}>
                     <Text type="supporting" color="secondary">Total Pinjaman Berjalan</Text>
-                    <Heading level={2} style={{ color: 'var(--color-success-500)' }}>{formatRp(summary.totalActivePrincipal)}</Heading>
+                    <Heading level={2} style={{ color: 'var(--color-text-success)' }}>{formatRp(summary.totalActivePrincipal)}</Heading>
                     <Text type="supporting" size="sm" color="secondary">
                       Portofolio pinjaman aktif
                     </Text>

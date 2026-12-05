@@ -135,7 +135,7 @@ export function ApproveSavingsDepositDialogContent({
                 target="_blank"
                 rel="noreferrer"
                 style={{
-                  color: 'var(--color-primary-600)',
+                  color: 'var(--color-text-info)',
                   textDecoration: 'underline',
                   fontSize: 14,
                   fontWeight: 500,
