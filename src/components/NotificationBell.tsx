@@ -374,9 +374,11 @@ export function NotificationBell({
               padding: '0 4px',
               borderRadius: '8px',
               backgroundColor: hasCritical
-                ? 'var(--color-critical-500)'
-                : 'var(--color-warning-500)',
-              color: semanticColors.textOnPrimary,
+                ? semanticColors.bgCriticalSolid
+                : semanticColors.bgWarningSolid,
+              color: hasCritical
+                ? semanticColors.textOnPrimary
+                : semanticColors.textOnWarning,
               fontSize: '10px',
               fontWeight: 700,
               display: 'flex',

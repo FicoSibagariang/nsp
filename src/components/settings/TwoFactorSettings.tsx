@@ -55,8 +55,8 @@ export function TwoFactorSettings({
             style={{
               padding: '4px 12px',
               borderRadius: '9999px',
-              backgroundColor: 'var(--color-success-500)',
-              color: 'white',
+              backgroundColor: 'var(--color-background-success-solid)',
+              color: 'var(--color-text-on-primary)',
               fontSize: '12px',
               fontWeight: 600,
             }}

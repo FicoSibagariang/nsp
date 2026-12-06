@@ -23,6 +23,7 @@ export const semanticColors = {
   textWarning: 'var(--color-text-warning)',
   textCritical: 'var(--color-text-critical)',
   textOnPrimary: 'var(--color-text-on-primary)',
+  textOnWarning: 'var(--color-text-on-warning)',
   textInverse: 'var(--color-text-inverse)',
 
   // Background colors
@@ -35,6 +36,11 @@ export const semanticColors = {
   bgSuccessSubtle: 'var(--color-background-success-subtle)',
   bgWarningSubtle: 'var(--color-background-warning-subtle)',
   bgCriticalSubtle: 'var(--color-background-critical-subtle)',
+  bgPrimarySolid: 'var(--color-background-primary-solid)',
+  bgSuccessSolid: 'var(--color-background-success-solid)',
+  bgWarningSolid: 'var(--color-background-warning-solid)',
+  bgCriticalSolid: 'var(--color-background-critical-solid)',
+  bgNeutralSolid: 'var(--color-background-neutral-solid)',
 
   // Border colors
   borderPrimary: 'var(--color-border-primary)',

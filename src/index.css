@@ -55,6 +55,7 @@
   --color-text-warning: #b45309;
   --color-text-critical: #b91c1c;
   --color-text-on-primary: #ffffff;
+  --color-text-on-warning: #18181b;
   --color-text-inverse: #ffffff;
 
   /* Primary scale */
@@ -90,6 +91,13 @@
   --color-background-success-subtle: #e6f4ea;
   --color-background-warning-subtle: #fef3c7;
   --color-background-critical-subtle: #fce8e6;
+
+  /* Solid semantic fills (WCAG AA >= 4.5:1 for badges, pills & solid buttons) */
+  --color-background-primary-solid: var(--color-primary-600);
+  --color-background-success-solid: #15803d;
+  --color-background-warning-solid: #f59e0b;
+  --color-background-critical-solid: #dc2626;
+  --color-background-neutral-solid: #52525b;
 
   /* Overlays & elevation shadows */
   --color-overlay-backdrop: rgba(0, 0, 0, 0.5);
@@ -138,6 +146,7 @@
   --color-text-warning: #fcd34d;
   --color-text-critical: #f87171;
   --color-text-on-primary: #ffffff;
+  --color-text-on-warning: #18181b;
   --color-text-inverse: #ffffff;
 
   /* Primary scale */
@@ -173,6 +182,13 @@
   --color-background-success-subtle: rgba(16, 185, 129, 0.15);
   --color-background-warning-subtle: rgba(245, 158, 11, 0.15);
   --color-background-critical-subtle: rgba(239, 68, 68, 0.15);
+
+  /* Solid semantic fills (WCAG AA >= 4.5:1 for badges, pills & solid buttons) */
+  --color-background-primary-solid: var(--color-primary-600);
+  --color-background-success-solid: #15803d;
+  --color-background-warning-solid: #fbbf24;
+  --color-background-critical-solid: #dc2626;
+  --color-background-neutral-solid: #52525b;
 
   /* Overlays & elevation shadows */
   --color-overlay-backdrop: rgba(0, 0, 0, 0.65);
