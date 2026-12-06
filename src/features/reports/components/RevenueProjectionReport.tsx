@@ -48,10 +48,10 @@ export function RevenueProjectionReport({ data }: RevenueProjectionReportProps) 
     : 'var(--color-border-primary)';
   const statusTextClass = isProfit ? 'text-success' : isLoss ? 'text-critical' : 'text-secondary';
   const statusPillBg = isProfit
-    ? 'var(--color-success-500)'
+    ? 'var(--color-background-success-solid)'
     : isLoss
-    ? 'var(--color-critical-500)'
-    : 'var(--color-text-secondary)';
+    ? 'var(--color-background-critical-solid)'
+    : 'var(--color-background-neutral-solid)';
   const statusLabel = isProfit
     ? '🟢 ESTIMASI UNTUNG (SURPLUS SHU)'
     : isLoss

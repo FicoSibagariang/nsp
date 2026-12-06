@@ -77,7 +77,7 @@ export function ReportsSidebar({
                     padding: '10px 14px',
                     borderRadius: '6px',
                     border: 'none',
-                    backgroundColor: isSelected ? 'var(--color-primary-500)' : 'transparent',
+                    backgroundColor: isSelected ? 'var(--color-background-primary-solid)' : 'transparent',
                     color: isSelected ? 'var(--color-text-on-primary)' : 'var(--color-text-primary)',
                     cursor: 'pointer',
                     fontWeight: isSelected ? 600 : 500,
