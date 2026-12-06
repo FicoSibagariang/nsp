@@ -2,7 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { Layout, LayoutContent, LayoutHeader, StackItem } from '@astryxdesign/core/Layout';
 import { VStack, HStack } from '@astryxdesign/core/Stack';
 import { Heading, Text } from '@astryxdesign/core/Text';
-import { Card } from '@astryxdesign/core/Card';
+import { useToast } from '@astryxdesign/core/Toast';
 import { Button } from '@astryxdesign/core/Button';
 import { IconButton } from '@astryxdesign/core/IconButton';
 import { Badge } from '@astryxdesign/core/Badge';
@@ -39,6 +39,7 @@ import {
 
 export default function EWA() {
   const { hasPermission } = useAuth();
+  const toast = useToast();
   const { isDemoMode } = useDemoMode();
   const canViewEmployees = hasPermission('approve:loans');
   const canImportEmployees = hasPermission('create:members');
@@ -66,7 +67,6 @@ export default function EWA() {
   const [reqSummary, setReqSummary] = useState<EwaRequestsSummary | null>(null);
   const [selectedReq, setSelectedReq] = useState<EWARequest | null>(null);
   const [showRejectModal, setShowRejectModal] = useState(false);
-  const [actionMessage, setActionMessage] = useState<{ text: string; type: 'success' | 'error' } | null>(null);
 
   // Payment Sources & Disburse Modal
   const [paymentSources, setPaymentSources] = useState<PaymentSourceAccount[]>([]);
@@ -311,24 +311,6 @@ export default function EWA() {
     >
       <LayoutContent padding={4}>
         <VStack gap={6} style={{ paddingBottom: '80px' }}>
-          {actionMessage && (
-            <Card
-              style={{
-                padding: 12,
-                backgroundColor:
-                  actionMessage.type === 'success'
-                    ? 'var(--color-background-success-subtle)'
-                    : 'var(--color-background-critical-subtle)',
-                border: `1px solid ${actionMessage.type === 'success' ? 'var(--color-success-500)' : 'var(--color-critical-500)'}`,
-              }}
-            >
-              <Text type="body" weight="semibold">
-                {actionMessage.type === 'success' ? '✅ ' : '⚠️ '}
-                {actionMessage.text}
-              </Text>
-            </Card>
-          )}
-
           {/* Navigation Tabs */}
           <div
             style={{
@@ -409,11 +391,11 @@ export default function EWA() {
               isDemoMode={isDemoMode}
               canPromote={canImportEmployees}
               onPromoteSuccess={(msg) => {
-                setActionMessage({ text: msg, type: 'success' });
+                toast({ body: msg, type: 'info' });
                 fetchEmployees();
               }}
               onPromoteError={(msg) => {
-                setActionMessage({ text: msg, type: 'error' });
+                toast({ body: msg, type: 'error' });
               }}
             />
           )}
@@ -430,11 +412,11 @@ export default function EWA() {
               maskNip={maskNip}
               maskName={maskName}
               onPayrollSettled={(msg) => {
-                setActionMessage({ text: msg, type: 'success' });
+                toast({ body: msg, type: 'info' });
                 fetchPayrollRecap();
               }}
               onError={(msg) => {
-                setActionMessage({ text: msg, type: 'error' });
+                toast({ body: msg, type: 'error' });
               }}
             />
           )}
@@ -454,8 +436,7 @@ export default function EWA() {
               }}
               onTiersUpdated={(updatedList, msg) => {
                 setFeeTiers(updatedList);
-                setActionMessage({ text: msg, type: 'success' });
-                setTimeout(() => setActionMessage(null), 5000);
+                toast({ body: msg, type: 'info' });
               }}
             />
           )}
@@ -471,12 +452,12 @@ export default function EWA() {
             paymentSources={paymentSources}
             isDemoMode={isDemoMode}
             onSuccess={(msg) => {
-              setActionMessage({ text: msg, type: 'success' });
+              toast({ body: msg, type: 'info' });
               fetchRequests();
               fetchOperators();
             }}
             onError={(msg) => {
-              setActionMessage({ text: msg, type: 'error' });
+              toast({ body: msg, type: 'error' });
             }}
           />
 
@@ -489,12 +470,12 @@ export default function EWA() {
             request={selectedReq}
             isDemoMode={isDemoMode}
             onSuccess={(msg) => {
-              setActionMessage({ text: msg, type: 'success' });
+              toast({ body: msg, type: 'info' });
               fetchRequests();
               fetchOperators();
             }}
             onError={(msg) => {
-              setActionMessage({ text: msg, type: 'error' });
+              toast({ body: msg, type: 'error' });
             }}
           />
 
@@ -505,8 +486,7 @@ export default function EWA() {
             feeTiers={feeTiers}
             onSuccess={(updatedList) => {
               setFeeTiers(updatedList);
-              setActionMessage({ text: 'Tabel tarif biaya admin berhasil diperbarui!', type: 'success' });
-              setTimeout(() => setActionMessage(null), 5000);
+              toast({ body: 'Tabel tarif biaya admin berhasil diperbarui!', type: 'info' });
             }}
           />
 

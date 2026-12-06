@@ -212,6 +212,15 @@
   --color-data-categorical-pink: #ec4899;
 }
 
+/* Kunci kontras teks pada komponen MediaTheme/Toast (@astryxdesign/core) di luar @scope */
+[data-astryx-media="dark"] {
+  --color-text-primary: #ffffff;
+}
+
+[data-astryx-media="light"] {
+  --color-text-primary: #18181b;
+}
+
 body {
   margin: 0;
   transition: background-color 0.3s ease, color 0.3s ease;
