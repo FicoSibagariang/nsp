@@ -102,16 +102,7 @@ function JournalDialog({
       />
 
       {errorMsg && (
-        <div
-          style={{
-            padding: '8px 12px',
-            borderRadius: 'var(--radius-md, 6px)',
-            backgroundColor: 'var(--color-background-critical-subtle)',
-            border: '1px solid var(--color-critical-500)',
-            color: 'var(--color-text-critical)',
-            fontSize: '13px',
-          }}
-        >
+        <div className="alert-banner alert-banner-critical" role="alert">
           {errorMsg}
         </div>
       )}

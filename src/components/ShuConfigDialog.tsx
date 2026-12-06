@@ -119,16 +119,7 @@ export function ShuConfigDialog({ currentConfig, onClose, onSuccess }: ShuConfig
             </VStack>
 
             {errorMessage && (
-              <div
-                style={{
-                  padding: '8px 12px',
-                  borderRadius: 'var(--radius-md, 6px)',
-                  backgroundColor: 'var(--color-background-critical-subtle)',
-                  border: '1px solid var(--color-critical-500)',
-                  color: 'var(--color-text-critical)',
-                  fontSize: 13,
-                }}
-              >
+              <div className="alert-banner alert-banner-critical" role="alert">
                 {errorMessage}
               </div>
             )}
