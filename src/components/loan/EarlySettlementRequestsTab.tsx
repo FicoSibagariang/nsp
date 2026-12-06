@@ -196,7 +196,7 @@ export function EarlySettlementRequestsTab({
                 href={getAuthenticatedFileUrl(item.proofUrl)}
                 target="_blank"
                 rel="noreferrer"
-                style={{ color: 'var(--color-primary-600)', fontSize: 12, fontWeight: 600 }}
+                style={{ color: 'var(--color-text-info)', fontSize: 12, fontWeight: 600 }}
               >
                 {item.proofName || 'Lihat Bukti Transfer'} ↗
               </a>

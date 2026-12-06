@@ -137,7 +137,7 @@ export function SavingsDepositsTab({ onMutationSuccess, pendingCount = 0 }: Savi
             target="_blank"
             rel="noreferrer"
             style={{
-              color: 'var(--color-primary-600)',
+              color: 'var(--color-text-info)',
               textDecoration: 'underline',
               fontSize: 13,
               fontWeight: 500,
@@ -234,7 +234,7 @@ export function SavingsDepositsTab({ onMutationSuccess, pendingCount = 0 }: Savi
         if (item.status === 'Diverifikasi') {
           return (
             <VStack gap={0}>
-              <Text type="supporting" weight="medium" style={{ color: 'var(--color-success-600)' }}>
+              <Text type="supporting" weight="medium" style={{ color: 'var(--color-text-success)' }}>
                 ✓ Diverifikasi
               </Text>
               <Text type="supporting" color="secondary" style={{ fontSize: 11 }}>

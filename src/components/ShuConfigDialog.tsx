@@ -125,7 +125,7 @@ export function ShuConfigDialog({ currentConfig, onClose, onSuccess }: ShuConfig
                   borderRadius: 'var(--radius-md, 6px)',
                   backgroundColor: 'var(--color-background-critical-subtle)',
                   border: '1px solid var(--color-critical-500)',
-                  color: 'var(--color-critical-500)',
+                  color: 'var(--color-text-critical)',
                   fontSize: 13,
                 }}
               >

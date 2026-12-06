@@ -62,7 +62,7 @@ export function MemberAccountsReport({
                   style={{
                     padding: '12px 8px',
                     textAlign: 'right',
-                    color: 'var(--color-success-500)',
+                    color: 'var(--color-text-success)',
                   }}
                 >
                   {formatRp(item.paidAmount)}

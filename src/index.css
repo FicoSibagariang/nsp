@@ -49,11 +49,11 @@
 
   /* Text */
   --color-text-primary: #18181b;
-  --color-text-secondary: #71717a;
+  --color-text-secondary: #52525b;
   --color-text-info: #1e40af;
-  --color-text-success: #16a34a;
+  --color-text-success: #166534;
   --color-text-warning: #b45309;
-  --color-text-critical: #dc2626;
+  --color-text-critical: #b91c1c;
   --color-text-on-primary: #ffffff;
   --color-text-inverse: #ffffff;
 
