@@ -15,6 +15,7 @@ import {
   BanknotesIcon,
   ClipboardDocumentCheckIcon,
   DocumentTextIcon,
+  ShieldCheckIcon,
   ExclamationTriangleIcon,
   ArrowRightOnRectangleIcon,
   SunIcon,
@@ -43,6 +44,7 @@ const Loans = React.lazy(() => import('../pages/Loans'));
 const Settings = React.lazy(() => import('../pages/Settings'));
 const SHU = React.lazy(() => import('../pages/SHU'));
 const Roles = React.lazy(() => import('../pages/Roles'));
+const LegalDocuments = React.lazy(() => import('../pages/LegalDocuments'));
 const Savings = React.lazy(() => import('../pages/Savings'));
 const LoansTx = React.lazy(() => import('../pages/LoansTx'));
 const Cashflow = React.lazy(() => import('../pages/Cashflow'));
@@ -241,12 +243,6 @@ export default function Shell() {
                 <Badge variant="warning" label={String(pendingLoansCount)} />
               ) : undefined}
             />
-            <SideNavItem
-              label="Buku Agenda Surat"
-              icon={DocumentTextIcon}
-              isSelected={path === '/letters'}
-              onClick={() => navigate('/letters')}
-            />
             {hasPermission('read:npl') && (
               <SideNavItem
                 label="Kredit Macet (NPL)"
@@ -258,6 +254,20 @@ export default function Shell() {
                 ) : undefined}
               />
             )}
+          </SideNavSection>
+          <SideNavSection title="Dokumen & Legalitas">
+            <SideNavItem
+              label="Legalitas & Tata Kelola"
+              icon={ShieldCheckIcon}
+              isSelected={path === '/documents'}
+              onClick={() => navigate('/documents')}
+            />
+            <SideNavItem
+              label="Buku Agenda Surat"
+              icon={DocumentTextIcon}
+              isSelected={path === '/letters'}
+              onClick={() => navigate('/letters')}
+            />
           </SideNavSection>
           <SideNavSection title="Pengaturan">
             <SideNavItem
@@ -323,6 +333,7 @@ export default function Shell() {
           <Route path="/dashboard" element={<App />} />
           <Route path="/members" element={<Members />} />
           <Route path="/loans" element={<Loans />} />
+          <Route path="/documents" element={<ProtectedRoute permission="read:documents"><LegalDocuments /></ProtectedRoute>} />
           <Route path="/letters" element={<Letters />} />
           <Route path="/settings" element={<Settings />} />
           <Route path="/shu" element={<SHU />} />

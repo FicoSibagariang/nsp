@@ -10,6 +10,7 @@ const protectedFiles = new Hono();
 const LOANS_DIR = join(process.cwd(), 'uploads', 'loans');
 const SAVINGS_DIR = join(process.cwd(), 'uploads', 'savings');
 const FEEDBACKS_DIR = join(process.cwd(), 'uploads', 'feedbacks');
+const DOCUMENTS_DIR = join(process.cwd(), 'uploads', 'documents');
 
 const MIME_MAP: Record<string, string> = {
   '.pdf': 'application/pdf',
@@ -253,6 +254,33 @@ protectedFiles.get('/feedbacks/:filename', async (c) => {
   }
 
   const response = serveProtectedFile(join(FEEDBACKS_DIR, safeName), safeName);
+  if (!response) {
+    return c.json({ success: false, message: 'File tidak ditemukan' }, 404);
+  }
+  return response;
+});
+
+/**
+ * Serves legal & governance documents after authentication and role check.
+ */
+protectedFiles.get('/documents/:filename', async (c) => {
+  const rawFilename = c.req.param('filename');
+  const safeName = basename(rawFilename);
+
+  const auth = await authenticateFileRequest(c);
+  if (!auth.authenticated || !auth.user) {
+    return c.json(
+      { success: false, message: auth.errorMessage || 'Unauthorized' },
+      (auth.errorStatus || 401) as 401
+    );
+  }
+
+  const { role } = auth.user;
+  if (role !== 'viewer' && role !== 'admin' && role !== 'superadmin') {
+    return c.json({ success: false, message: 'Akses ditolak: Dokumen khusus pengurus/admin' }, 403);
+  }
+
+  const response = serveProtectedFile(join(DOCUMENTS_DIR, safeName), safeName);
   if (!response) {
     return c.json({ success: false, message: 'File tidak ditemukan' }, 404);
   }

@@ -2,6 +2,7 @@ import { Hono } from 'hono';
 import { existsSync, mkdirSync } from 'node:fs';
 import { join, extname } from 'node:path';
 import { validateFileBufferWithExtension } from '../lib/fileValidation';
+import { requirePermission } from '../middleware';
 
 const upload = new Hono();
 
@@ -13,6 +14,11 @@ if (!existsSync(LOANS_DIR)) {
 const SAVINGS_DIR = join(process.cwd(), 'uploads', 'savings');
 if (!existsSync(SAVINGS_DIR)) {
   mkdirSync(SAVINGS_DIR, { recursive: true });
+}
+
+const DOCUMENTS_DIR = join(process.cwd(), 'uploads', 'documents');
+if (!existsSync(DOCUMENTS_DIR)) {
+  mkdirSync(DOCUMENTS_DIR, { recursive: true });
 }
 
 const ALLOWED_EXTENSIONS = new Set(['.pdf', '.png', '.jpg', '.jpeg', '.webp', '.heic']);
@@ -132,6 +138,63 @@ upload.post('/savings-proof', async (c) => {
     return c.json({
       success: false,
       message: err instanceof Error ? err.message : 'Gagal mengunggah bukti transfer'
+    }, 500);
+  }
+});
+
+upload.post('/legal-document', requirePermission('manage:documents'), async (c) => {
+  try {
+    const body = await c.req.parseBody();
+    const file = body['file'];
+
+    if (!file || !(file instanceof File)) {
+      return c.json({ success: false, message: 'File dokumen tidak ditemukan' }, 400);
+    }
+
+    if (file.size > MAX_FILE_SIZE) {
+      return c.json({ success: false, message: 'Ukuran file maksimal adalah 10 MB' }, 400);
+    }
+
+    const rawExt = extname(file.name).toLowerCase();
+    if (!ALLOWED_EXTENSIONS.has(rawExt)) {
+      return c.json({
+        success: false,
+        message: 'Format file tidak didukung. Hanya file PDF, JPG, PNG, dan WebP yang diizinkan.',
+      }, 400);
+    }
+
+    const buffer = await file.arrayBuffer();
+    const validation = validateFileBufferWithExtension(buffer, rawExt);
+    if (!validation.valid) {
+      return c.json({
+        success: false,
+        message: validation.error || 'Format file tidak sesuai dengan konten biner dokumen.',
+      }, 400);
+    }
+
+    const jwtPayload = c.get('jwtPayload');
+    const ownerId = jwtPayload?.sub || 'admin';
+    const safeOwnerId = ownerId.replace(/[^a-zA-Z0-9_-]/g, '');
+    const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+    const uniqueName = `${Date.now()}_${safeOwnerId}_${crypto.randomUUID().slice(0, 8)}_${safeName}`;
+    const targetPath = join(DOCUMENTS_DIR, uniqueName);
+
+    await Bun.write(targetPath, buffer);
+
+    return c.json({
+      success: true,
+      data: {
+        url: `/uploads/documents/${uniqueName}`,
+        name: file.name,
+        size: file.size,
+        type: validation.detectedMime || file.type,
+      },
+    });
+  } catch (err) {
+    console.error('Error handling legal document upload:', err);
+    return c.json({
+      success: false,
+      message: err instanceof Error ? err.message : 'Gagal mengunggah dokumen legalitas',
     }, 500);
   }
 });

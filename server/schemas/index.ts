@@ -734,3 +734,33 @@ export const updateFeedbackStatusSchema = z.object({
   adminNotes: z.string().max(2000).transform(sanitize).optional().nullable(),
 });
 
+export const legalDocumentCategorySchema = z.enum(['legalitas', 'ad_art', 'sop']);
+export const legalDocumentSubTypeSchema = z.enum([
+  'akta_pendirian',
+  'akta_perubahan',
+  'sk_pengesahan',
+  'npwp',
+  'nib',
+  'izin_simpan_pinjam',
+  'ad_art',
+  'sop',
+  'lainnya',
+]);
+
+export const legalDocumentCreateSchema = z.object({
+  category: legalDocumentCategorySchema,
+  subType: legalDocumentSubTypeSchema,
+  title: z.string().min(2, "Judul dokumen minimal 2 karakter").max(300).transform(sanitize),
+  documentNumber: z.string().max(150).transform(sanitize).optional().nullable(),
+  version: z.string().max(50).transform(sanitize).optional().nullable(),
+  issuedDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Format tanggal terbit harus YYYY-MM-DD").optional().nullable().or(z.literal("")),
+  expiresAt: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Format tanggal kedaluwarsa harus YYYY-MM-DD").optional().nullable().or(z.literal("")),
+  status: z.enum(['Aktif', 'Arsip']).default('Aktif'),
+  isMemberVisible: z.boolean().optional().default(false),
+  fileUrl: z.string().min(1, "File dokumen wajib diunggah").transform(sanitize),
+  fileName: z.string().min(1, "Nama file dokumen wajib diisi").transform(sanitize),
+  notes: z.string().max(2000).transform(sanitize).optional().nullable(),
+});
+
+export const legalDocumentUpdateSchema = legalDocumentCreateSchema.partial();
+

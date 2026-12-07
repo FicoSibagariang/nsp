@@ -122,4 +122,14 @@ describe("Shell Component", () => {
     // Button label updates to allow deactivation
     expect(screen.getByLabelText(/Nonaktifkan Mode Demo/i)).toBeTruthy();
   });
+
+  test("shows Dokumen & Legalitas section with Legalitas & Tata Kelola and Buku Agenda Surat (#403)", async () => {
+    localStorage.setItem("token", "test-token");
+    localStorage.setItem("role", "admin");
+    spyOn(apiModule.api, "get").mockResolvedValue({});
+    renderShell();
+    await waitFor(() => expect(screen.getByText("Dokumen & Legalitas")).toBeTruthy());
+    expect(screen.getByText("Legalitas & Tata Kelola")).toBeTruthy();
+    expect(screen.getByText("Buku Agenda Surat")).toBeTruthy();
+  });
 });
