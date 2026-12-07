@@ -533,4 +533,38 @@ export interface JournalEntryRow extends Record<string, unknown> {
   created_at?: string | null;
 }
 
+export type LegalDocumentCategory = 'legalitas' | 'ad_art' | 'sop';
+
+export type LegalDocumentSubType =
+  | 'akta_pendirian'
+  | 'akta_perubahan'
+  | 'sk_pengesahan'
+  | 'npwp'
+  | 'nib'
+  | 'izin_simpan_pinjam'
+  | 'ad_art'
+  | 'sop'
+  | 'lainnya';
+
+export type LegalDocumentStatus = 'Aktif' | 'Arsip';
+
+export interface LegalDocumentRow extends Record<string, unknown> {
+  id: string;
+  category: LegalDocumentCategory;
+  subType: LegalDocumentSubType;
+  title: string;
+  documentNumber?: string | null;
+  version?: string | null;
+  issuedDate?: string | null;
+  expiresAt?: string | null;
+  status: LegalDocumentStatus;
+  isMemberVisible: boolean;
+  fileUrl: string;
+  fileName: string;
+  notes?: string | null;
+  uploadedBy?: string | null;
+  createdAt: string;
+  updatedAt: string;
+}
+
 

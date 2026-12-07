@@ -25,6 +25,7 @@ import ewaRoutes from './routes/ewa'
 import uploadRoutes from './routes/upload'
 import lettersRoutes from './routes/letters'
 import feedbacksRoutes from './routes/feedbacks'
+import legalDocumentsRoutes from './routes/legalDocuments'
 import protectedFilesRoutes from './routes/protectedFiles'
 import mobileRoutes from './mobile'
 import { registerLegacyAuthAliases } from './lib/authLegacy'
@@ -199,6 +200,7 @@ const apiRoutes = new Hono()
   .route('/upload', uploadRoutes)
   .route('/letters', lettersRoutes)
   .route('/feedbacks', feedbacksRoutes)
+  .route('/documents', legalDocumentsRoutes)
 
 app.route('/api/v1', apiRoutes)
 registerLegacyAuthAliases(app)

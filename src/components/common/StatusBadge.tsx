@@ -3,6 +3,9 @@ import { Badge, type BadgeVariant } from '@astryxdesign/core/Badge';
 export type StatusType =
   // Member status
   | 'Aktif'
+  | 'Arsip'
+  | 'Kedaluwarsa'
+  | 'Segera Habis'
   | 'Pasif'
   | 'Non-aktif'
   // Loan status
@@ -81,6 +84,9 @@ export interface StatusBadgeProps {
 const statusConfig: Record<string, { variant: BadgeVariant; label?: string }> = {
   // Member status
   Aktif: { variant: 'success', label: 'Aktif' },
+  Arsip: { variant: 'neutral', label: 'Arsip' },
+  Kedaluwarsa: { variant: 'error', label: 'Kedaluwarsa' },
+  'Segera Habis': { variant: 'warning', label: 'Segera Habis' },
   Pasif: { variant: 'neutral', label: 'Pasif' },
   'Non-aktif': { variant: 'neutral', label: 'Non-aktif' },
 

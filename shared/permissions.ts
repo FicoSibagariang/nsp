@@ -9,6 +9,7 @@ export type Permission =
   | 'read:shu'
   | 'read:settings' | 'update:settings'
   | 'read:accounting' | 'create:accounting' | 'manage:accounting' | 'delete:accounting'
+  | 'read:documents' | 'manage:documents'
   | 'manage:users';
 
 export const ROLE_PERMISSIONS: Record<string, Permission[]> = {
@@ -18,6 +19,7 @@ export const ROLE_PERMISSIONS: Record<string, Permission[]> = {
     'read:loans',
     'read:shu',
     'read:settings',
+    'read:documents',
   ],
   admin: [
     'read:stats',
@@ -30,6 +32,7 @@ export const ROLE_PERMISSIONS: Record<string, Permission[]> = {
     'read:shu',
     'read:settings',
     'read:accounting', 'create:accounting', 'manage:accounting',
+    'read:documents', 'manage:documents',
   ],
   superadmin: [
     'read:stats',
@@ -42,6 +45,7 @@ export const ROLE_PERMISSIONS: Record<string, Permission[]> = {
     'read:shu',
     'read:settings', 'update:settings',
     'read:accounting', 'create:accounting', 'manage:accounting', 'delete:accounting',
+    'read:documents', 'manage:documents',
     'manage:users',
   ],
 };

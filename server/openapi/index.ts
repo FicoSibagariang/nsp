@@ -16,6 +16,10 @@ export const contractApp = new OpenAPIHono()
   .openapi(routes.adminDeleteRoute, dummyHandler)
   .openapi(routes.adminUpdateRoute, dummyHandler)
   .openapi(routes.adminsListRoute, dummyHandler)
+  .openapi(routes.documentsListRoute, dummyHandler)
+  .openapi(routes.documentCreateRoute, dummyHandler)
+  .openapi(routes.documentUpdateRoute, dummyHandler)
+  .openapi(routes.documentDeleteRoute, dummyHandler)
   .openapi(routes.cashflowRoute, dummyHandler)
   .openapi(routes.feedbackCreateRoute, dummyHandler)
   .openapi(routes.feedbackDeleteRoute, dummyHandler)
@@ -122,6 +126,7 @@ export function getOpenApiDocument(): OpenApiDocument {
       { name: 'admins', description: 'Manajemen Pengurus & Superadmin' },
       { name: 'feedbacks', description: 'Laporan Bug & Masukan Pengguna' },
       { name: 'letters', description: 'Manajemen Surat Resmi Koperasi' },
+      { name: 'documents', description: 'Dokumen Legalitas & Tata Kelola Koperasi' },
     ],
   })
 

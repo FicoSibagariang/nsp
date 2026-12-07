@@ -826,3 +826,82 @@ export const adminDeleteRoute = createRoute({
   },
 })
 
+// ---------------------------------------------------------------------------
+// 13. Legal & Governance Documents Routes
+// ---------------------------------------------------------------------------
+
+export const documentsListRoute = createRoute({
+  method: 'get',
+  path: '/documents',
+  tags: ['documents'],
+  summary: 'Mendapatkan daftar dokumen legalitas & tata kelola koperasi',
+  request: {
+    query: z.object({
+      category: z.enum(['legalitas', 'ad_art', 'sop']).optional(),
+      status: z.enum(['Aktif', 'Arsip']).optional(),
+      search: z.string().optional(),
+    }),
+  },
+  responses: {
+    200: { content: { 'application/json': { schema: schemas.ApiDataEnvelope } }, description: 'Daftar dokumen legalitas' },
+  },
+})
+
+export const documentCreateRoute = createRoute({
+  method: 'post',
+  path: '/documents',
+  tags: ['documents'],
+  summary: 'Menambahkan dokumen legalitas & tata kelola baru',
+  request: {
+    body: {
+      content: {
+        'application/json': {
+          schema: z.object({
+            category: z.enum(['legalitas', 'ad_art', 'sop']),
+            subType: z.string(),
+            title: z.string(),
+            documentNumber: z.string().optional().nullable(),
+            version: z.string().optional().nullable(),
+            issuedDate: z.string().optional().nullable(),
+            expiresAt: z.string().optional().nullable(),
+            status: z.enum(['Aktif', 'Arsip']).optional(),
+            isMemberVisible: z.boolean().optional(),
+            fileUrl: z.string(),
+            fileName: z.string(),
+            notes: z.string().optional().nullable(),
+          }),
+        },
+      },
+    },
+  },
+  responses: {
+    201: { content: { 'application/json': { schema: schemas.ApiDataEnvelope } }, description: 'Dokumen legalitas berhasil disimpan' },
+  },
+})
+
+export const documentUpdateRoute = createRoute({
+  method: 'put',
+  path: '/documents/{id}',
+  tags: ['documents'],
+  summary: 'Memperbarui metadata atau status dokumen legalitas',
+  request: {
+    params: z.object({ id: z.string().openapi({ param: { name: 'id', in: 'path' } }) }),
+  },
+  responses: {
+    200: { content: { 'application/json': { schema: schemas.ApiDataEnvelope } }, description: 'Dokumen legalitas diperbarui' },
+  },
+})
+
+export const documentDeleteRoute = createRoute({
+  method: 'delete',
+  path: '/documents/{id}',
+  tags: ['documents'],
+  summary: 'Menghapus dokumen legalitas (soft delete)',
+  request: {
+    params: z.object({ id: z.string().openapi({ param: { name: 'id', in: 'path' } }) }),
+  },
+  responses: {
+    200: { content: { 'application/json': { schema: schemas.ApiMessageEnvelope } }, description: 'Dokumen legalitas dihapus' },
+  },
+})
+
